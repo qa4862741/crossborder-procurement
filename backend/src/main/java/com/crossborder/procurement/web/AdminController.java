@@ -7,6 +7,7 @@ import com.crossborder.procurement.service.AdminService;
 import com.crossborder.procurement.service.DemandService;
 import com.crossborder.procurement.service.MetricsService;
 import com.crossborder.procurement.service.QuoteService;
+import com.crossborder.procurement.service.QuoteShippingStandardService;
 import com.crossborder.procurement.web.dto.AdminDtos;
 import com.crossborder.procurement.web.dto.DemandDtos;
 import com.crossborder.procurement.web.dto.OpsDtos;
@@ -30,6 +31,7 @@ public class AdminController {
     private final AdminService adminService;
     private final DemandService demandService;
     private final QuoteService quoteService;
+    private final QuoteShippingStandardService shippingStandardService;
     private final MetricsService metricsService;
     private final CurrentUser currentUser;
 
@@ -101,5 +103,12 @@ public class AdminController {
     public QuoteDtos.Detail withdrawQuote(@PathVariable Long id,
                                           @Valid @RequestBody QuoteDtos.WithdrawRequest request) {
         return quoteService.withdraw(currentUser.require(), id, request.reason());
+    }
+
+    @PutMapping("/quotes/{id}/shipping-standard")
+    public QuoteDtos.ShippingStandardView saveShippingStandard(
+            @PathVariable Long id,
+            @Valid @RequestBody QuoteDtos.ShippingStandardSaveRequest request) {
+        return shippingStandardService.save(currentUser.require(), id, request);
     }
 }

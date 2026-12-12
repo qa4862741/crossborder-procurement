@@ -128,6 +128,25 @@ public final class QuoteDtos {
     ) {
     }
 
+    public record ShippingStandardView(
+            Long id,
+            Long quoteId,
+            String note,
+            Long uploadedBy,
+            String uploadedByName,
+            Instant uploadedAt,
+            Instant updatedAt,
+            List<DemandDtos.AttachmentView> attachments
+    ) {
+    }
+
+    public record ShippingStandardSaveRequest(
+            @Size(max = 4000, message = "出货标准说明不能超过 4000 字")
+            String note,
+            List<Long> attachmentIds
+    ) {
+    }
+
     public record Detail(
             Long id,
             String quoteNo,
@@ -135,7 +154,8 @@ public final class QuoteDtos {
             String status,
             Integer currentVersionNo,
             VersionView currentVersion,
-            List<VersionView> history
+            List<VersionView> history,
+            ShippingStandardView shippingStandard
     ) {
     }
 

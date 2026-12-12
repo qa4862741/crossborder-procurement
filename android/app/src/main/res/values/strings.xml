@@ -366,4 +366,8 @@
     <string name="shipping_pickup">Customer pickup</string>
     <string name="shipping_method_hint">e.g. DHL, FedEx, SF Express</string>
     <string name="shipping_method_helper">Enter the courier or freight service name.</string>
+    <string name="shipping_standard">Shipping standard</string>
+    <string name="shipping_standard_no_note">No additional shipping notes.</string>
+    <string name="shipping_standard_no_attachments">No attachments.</string>
+    <string name="shipping_standard_uploader">Uploaded by %1$s · %2$s</string>
 </resources>

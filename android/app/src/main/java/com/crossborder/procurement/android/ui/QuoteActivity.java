@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -145,6 +147,49 @@ public class QuoteActivity extends AppCompatActivity {
         boolean canRespond = "SENT".equals(data.status);
         binding.adjustButton.setVisibility(canRespond && acceptable ? View.VISIBLE : View.GONE);
         binding.declineButton.setVisibility(canRespond ? View.VISIBLE : View.GONE);
+        renderShippingStandard(data);
+    }
+
+    private void renderShippingStandard(Models.QuoteDetail data) {
+        Models.ShippingStandard standard = data.shippingStandard;
+        boolean visible = standard != null && "ACCEPTED".equals(data.status);
+        binding.shippingStandardSection.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (!visible) {
+            return;
+        }
+        if (standard.note == null || standard.note.trim().isEmpty()) {
+            binding.shippingNoteText.setText(R.string.shipping_standard_no_note);
+        } else {
+            binding.shippingNoteText.setText(standard.note);
+        }
+        binding.shippingAttachmentsContainer.removeAllViews();
+        if (standard.attachments == null || standard.attachments.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText(R.string.shipping_standard_no_attachments);
+            empty.setTextAppearance(R.style.Text_Caption);
+            binding.shippingAttachmentsContainer.addView(empty);
+        } else {
+            for (Models.Attachment attachment : standard.attachments) {
+                TextView link = new TextView(this);
+                link.setText("📎 " + attachment.fileName);
+                link.setTextColor(getColor(R.color.brand_dark));
+                link.setTextSize(14f);
+                link.setPadding(0, dp(6), 0, dp(6));
+                link.setOnClickListener(v -> {
+                    Intent intent = new Intent(QuoteActivity.this, AttachmentActivity.class);
+                    intent.putExtra("attachmentId", attachment.id);
+                    startActivity(intent);
+                });
+                binding.shippingAttachmentsContainer.addView(link);
+            }
+        }
+        String uploader = standard.uploadedByName == null ? "-" : standard.uploadedByName;
+        binding.shippingMetaText.setText(getString(R.string.shipping_standard_uploader,
+                uploader, Fmt.date(standard.updatedAt, null)));
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private boolean isImportTax(String name) {

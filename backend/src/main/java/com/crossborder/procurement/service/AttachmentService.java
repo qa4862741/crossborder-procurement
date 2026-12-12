@@ -7,6 +7,7 @@ import com.crossborder.procurement.domain.GroupBuy;
 import com.crossborder.procurement.domain.enums.AttachmentOwnerType;
 import com.crossborder.procurement.domain.enums.GroupBuyStatus;
 import com.crossborder.procurement.domain.enums.ProductStatus;
+import com.crossborder.procurement.domain.enums.QuoteStatus;
 import com.crossborder.procurement.repo.AttachmentRepository;
 import com.crossborder.procurement.repo.DemandRepository;
 import com.crossborder.procurement.repo.ExceptionCaseRepository;
@@ -14,6 +15,7 @@ import com.crossborder.procurement.repo.FollowUpOrderRepository;
 import com.crossborder.procurement.repo.GroupBuyRepository;
 import com.crossborder.procurement.repo.ProductRepository;
 import com.crossborder.procurement.repo.QuoteRepository;
+import com.crossborder.procurement.repo.QuoteShippingStandardRepository;
 import com.crossborder.procurement.security.AuthUser;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -29,8 +31,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -48,6 +53,7 @@ public class AttachmentService {
     private final ExceptionCaseRepository exceptionCaseRepository;
     private final GroupBuyRepository groupBuyRepository;
     private final ProductRepository productRepository;
+    private final QuoteShippingStandardRepository quoteShippingStandardRepository;
 
     private Path root;
 
@@ -172,6 +178,58 @@ public class AttachmentService {
         attachmentRepository.saveAll(attachments);
     }
 
+    /**
+     * Reconciles the attachment list of an owner: new TEMP uploads are bound,
+     * existing attachments stay, and removed attachments are released back to
+     * TEMP so the same object can be re-used or replaced later.
+     */
+    @Transactional
+    public List<Attachment> sync(List<Long> attachmentIds, AttachmentOwnerType ownerType, Long ownerId,
+                                 AuthUser user) {
+        List<Long> desired = attachmentIds == null ? List.of()
+                : attachmentIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
+        int max = properties.getUpload().getMaxFiles();
+        if (desired.size() > max) {
+            throw ApiException.badRequest("TOO_MANY_FILES", "单个对象最多上传 " + max + " 个附件");
+        }
+        List<Attachment> existing = attachmentRepository
+                .findByOwnerTypeAndOwnerIdOrderByIdAsc(ownerType, ownerId);
+        Set<Long> desiredIds = new HashSet<>(desired);
+        List<Attachment> released = new ArrayList<>();
+        for (Attachment attachment : existing) {
+            if (!desiredIds.contains(attachment.getId())) {
+                attachment.setOwnerType(AttachmentOwnerType.TEMP);
+                attachment.setOwnerId(0L);
+                released.add(attachment);
+            }
+        }
+        if (!released.isEmpty()) {
+            attachmentRepository.saveAll(released);
+        }
+        Set<Long> ownedIds = existing.stream().map(Attachment::getId).collect(java.util.stream.Collectors.toSet());
+        List<Attachment> toBind = new ArrayList<>();
+        for (Long id : desired) {
+            if (ownedIds.contains(id)) {
+                continue;
+            }
+            Attachment attachment = attachmentRepository.findById(id)
+                    .orElseThrow(() -> ApiException.notFound("部分附件不存在"));
+            if (!attachment.getUploadedBy().equals(user.id())) {
+                throw ApiException.forbidden("无权使用他人上传的附件");
+            }
+            if (attachment.getOwnerType() != AttachmentOwnerType.TEMP) {
+                throw ApiException.conflict("ATTACHMENT_ALREADY_BOUND", "附件已绑定到其他业务对象");
+            }
+            attachment.setOwnerType(ownerType);
+            attachment.setOwnerId(ownerId);
+            toBind.add(attachment);
+        }
+        if (!toBind.isEmpty()) {
+            attachmentRepository.saveAll(toBind);
+        }
+        return attachmentRepository.findByOwnerTypeAndOwnerIdOrderByIdAsc(ownerType, ownerId);
+    }
+
     public Attachment requireAuthorized(Long id, AuthUser user) {
         Attachment attachment = attachmentRepository.findById(id)
                 .orElseThrow(() -> ApiException.notFound("附件不存在或无权访问"));
@@ -203,6 +261,11 @@ public class AttachmentService {
             case GROUP_BUY -> groupBuyRepository.findById(attachment.getOwnerId())
                     .map(GroupBuy::getStatus)
                     .map(status -> status != GroupBuyStatus.DRAFT).orElse(false);
+            case QUOTE_SHIPPING_STANDARD -> quoteShippingStandardRepository.findById(attachment.getOwnerId())
+                    .flatMap(standard -> quoteRepository.findById(standard.getQuoteId()))
+                    .filter(quote -> quote.getStatus() == QuoteStatus.ACCEPTED)
+                    .flatMap(quote -> demandRepository.findById(quote.getDemandId()))
+                    .map(demand -> demand.getCustomerId().equals(customerId)).orElse(false);
         };
     }
 

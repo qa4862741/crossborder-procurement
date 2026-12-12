@@ -70,7 +70,8 @@ public class QuoteService {
     @Transactional(readOnly = true)
     public QuoteDtos.Detail customerDetail(AuthUser user, Long quoteId) {
         Quote quote = accessService.customerQuote(quoteId, user);
-        return assembler.detail(quote);
+        // Shipping standards are only exposed to the customer once the quote is accepted.
+        return assembler.detail(quote, quote.getStatus() == QuoteStatus.ACCEPTED);
     }
 
     @Transactional(readOnly = true)

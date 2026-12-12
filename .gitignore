@@ -1,10 +1,13 @@
 /.m2repo/
+/.gradle-home/
+/.android-home/
 **/target/
 **/build/
 **/.gradle/
 **/local.properties
-**/data/
-**/storage/
+# Runtime state only; keep source packages such as .../android/data/ tracked.
+backend/data/
+backend/storage/
 **/.idea/
 **/*.iml
 *.log

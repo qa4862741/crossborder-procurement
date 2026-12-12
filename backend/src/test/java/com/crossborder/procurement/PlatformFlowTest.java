@@ -74,9 +74,9 @@ class PlatformFlowTest {
     void setUp() {
         for (String table : List.of("demand_message", "attachment", "sourcing_record", "quote_fee",
                 "quote_acceptance", "follow_up_event", "follow_up_order", "group_participation",
-                "group_buy", "quote_version", "quote", "demand_version", "demand", "exception_case",
-                "notification", "audit_log", "idempotency_record", "app_user", "customer", "biz_sequence",
-                "product")) {
+                "group_buy", "quote_shipping_standard", "quote_version", "quote", "demand_version",
+                "demand", "exception_case", "notification", "audit_log", "idempotency_record",
+                "app_user", "customer", "biz_sequence", "product")) {
             jdbcTemplate.execute("DELETE FROM " + table);
         }
         Customer c1 = customer("TR-C1", "Customer One");
@@ -389,6 +389,87 @@ class PlatformFlowTest {
     }
 
     @Test
+    void shippingStandardIsVisibleAndDownloadableAfterAcceptance() throws Exception {
+        String customer = login("customer1", "customer123");
+        String otherCustomer = login("customer2", "customer123");
+        String operator = login("operator", "operator123");
+        long demandId = createDemand(customer);
+        long quoteId = publishQuote(operator, demandId, new BigDecimal("10"), new BigDecimal("10"));
+        json(postJson("/api/customer/quotes/" + quoteId + "/accept", customer,
+                Map.of("versionNo", 1, "expectedDemandVersionNo", 1), "shipping-accept-1"));
+
+        long attachmentId = uploadDocx(operator, "shipping-standard.docx");
+        JsonNode saved = json(apiPut("/api/admin/quotes/" + quoteId + "/shipping-standard", operator,
+                Map.of("note", "Cartons 40x30x30, shipping marks required",
+                        "attachmentIds", List.of(attachmentId))));
+        assertThat(saved.get("note").asText()).contains("Cartons");
+        assertThat(saved.get("attachments")).hasSize(1);
+        assertThat(saved.get("uploadedByName").asText()).isEqualTo("operator");
+        assertThat(saved.get("uploadedAt").asText()).isNotBlank();
+
+        JsonNode adminView = json(apiGet("/api/admin/quotes/" + quoteId, operator));
+        assertThat(adminView.get("shippingStandard").get("note").asText()).contains("Cartons");
+        JsonNode customerView = json(apiGet("/api/customer/quotes/" + quoteId, customer));
+        assertThat(customerView.get("shippingStandard").get("note").asText()).contains("Cartons");
+        JsonNode customerAttachment = customerView.get("shippingStandard").get("attachments").get(0);
+        assertThat(customerAttachment.get("fileName").asText()).isEqualTo("shipping-standard.docx");
+
+        MvcResult download = mockMvc.perform(get(customerAttachment.get("url").asText())
+                .header("Authorization", bearer(customer))).andReturn();
+        assertThat(download.getResponse().getStatus()).isEqualTo(200);
+        assertThat(download.getResponse().getContentAsByteArray()).isNotEmpty();
+
+        MvcResult foreignDownload = mockMvc.perform(get(customerAttachment.get("url").asText())
+                .header("Authorization", bearer(otherCustomer))).andReturn();
+        assertThat(foreignDownload.getResponse().getStatus()).isEqualTo(404);
+        MvcResult foreignQuote = apiGet("/api/customer/quotes/" + quoteId, otherCustomer);
+        assertThat(foreignQuote.getResponse().getStatus()).isEqualTo(404);
+    }
+
+    @Test
+    void shippingStandardCannotBeUploadedBeforeAcceptance() throws Exception {
+        String customer = login("customer1", "customer123");
+        String operator = login("operator", "operator123");
+        long demandId = createDemand(customer);
+        long quoteId = publishQuote(operator, demandId, new BigDecimal("10"), new BigDecimal("10"));
+        long attachmentId = uploadDocx(operator, "too-early.docx");
+
+        MvcResult blocked = apiPut("/api/admin/quotes/" + quoteId + "/shipping-standard", operator,
+                Map.of("note", "Should be rejected", "attachmentIds", List.of(attachmentId)));
+        assertThat(blocked.getResponse().getStatus()).isEqualTo(422);
+        assertThat(blocked.getResponse().getContentAsString()).contains("QUOTE_NOT_ACCEPTED");
+
+        JsonNode customerView = json(apiGet("/api/customer/quotes/" + quoteId, customer));
+        assertThat(customerView.path("shippingStandard").isMissingNode()
+                || customerView.path("shippingStandard").isNull()).isTrue();
+    }
+
+    @Test
+    void shippingStandardCanBeReplacedAndAttachmentsRemoved() throws Exception {
+        String customer = login("customer1", "customer123");
+        String operator = login("operator", "operator123");
+        long demandId = createDemand(customer);
+        long quoteId = publishQuote(operator, demandId, new BigDecimal("10"), new BigDecimal("10"));
+        json(postJson("/api/customer/quotes/" + quoteId + "/accept", customer,
+                Map.of("versionNo", 1, "expectedDemandVersionNo", 1), "shipping-accept-2"));
+
+        long first = uploadDocx(operator, "first-standard.docx");
+        long second = uploadDocx(operator, "second-standard.docx");
+        json(apiPut("/api/admin/quotes/" + quoteId + "/shipping-standard", operator,
+                Map.of("note", "version one", "attachmentIds", List.of(first))));
+
+        JsonNode replaced = json(apiPut("/api/admin/quotes/" + quoteId + "/shipping-standard", operator,
+                Map.of("note", "version two", "attachmentIds", List.of(second))));
+        assertThat(replaced.get("note").asText()).isEqualTo("version two");
+        assertThat(replaced.get("attachments")).hasSize(1);
+        assertThat(replaced.get("attachments").get(0).get("id").asLong()).isEqualTo(second);
+
+        JsonNode cleared = json(apiPut("/api/admin/quotes/" + quoteId + "/shipping-standard", operator,
+                Map.of("note", "", "attachmentIds", List.of())));
+        assertThat(cleared.get("attachments")).isEmpty();
+    }
+
+    @Test
     void docxAttachmentCanBeUploadedAndBoundToDemand() throws Exception {
         String customer = login("customer1", "customer123");
         org.springframework.mock.web.MockMultipartFile file = new org.springframework.mock.web.MockMultipartFile(
@@ -496,6 +577,16 @@ class PlatformFlowTest {
 
     private long createDemand(String token) throws Exception {
         return id(postJson("/api/customer/demands", token, demandPayload(new BigDecimal("10")), null));
+    }
+
+    private long uploadDocx(String token, String fileName) throws Exception {
+        org.springframework.mock.web.MockMultipartFile file = new org.springframework.mock.web.MockMultipartFile(
+                "file", fileName,
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document", docxBytes());
+        MvcResult upload = mockMvc.perform(multipart("/api/attachments")
+                .file(file).header("Authorization", bearer(token))).andReturn();
+        assertThat(upload.getResponse().getStatus()).isEqualTo(200);
+        return json(upload).get("id").asLong();
     }
 
     private byte[] docxBytes() throws Exception {

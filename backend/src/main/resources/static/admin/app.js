@@ -517,7 +517,72 @@ const App = (() => {
                 <td>${money(item.totalAmount, item.currency)}</td><td>${badge(item.status)}</td>
                 <td class="muted">${fmtDate(item.publishedAt, item.validTimezone)}</td>
                 <td class="muted">${escapeHtml(item.withdrawReason || '')}</td></tr>`).join('')}</tbody></table>
+            ${quote.status === 'ACCEPTED' ? renderShippingStandard(quote) : ''}
         </div>`;
+    }
+
+    function renderShippingStandard(quote) {
+        const standard = quote.shippingStandard;
+        const files = standard && standard.attachments && standard.attachments.length
+            ? standard.attachments.map((file) => `
+                <a href="javascript:void(0)" onclick="App.attachment(${file.id})">${escapeHtml(file.fileName)} · ${Math.round(file.sizeBytes / 1024)}KB</a>`).join(' · ')
+            : '<span class="muted">无</span>';
+        return `<div class="section-title">出货标准</div>
+            ${standard ? `
+                <dl class="kv">
+                    <dt>说明</dt><dd class="pre">${escapeHtml(standard.note || '-')}</dd>
+                    <dt>附件</dt><dd>${files}</dd>
+                    <dt>上传人 / 更新时间</dt><dd>${escapeHtml(standard.uploadedByName || '-')} · ${fmtDate(standard.updatedAt)}</dd>
+                    <dt>首次上传</dt><dd>${fmtDate(standard.uploadedAt)}</dd>
+                </dl>` : '<div class="empty">尚未上传出货标准；客户接受报价后可上传</div>'}
+            <div class="flex" style="margin-top:12px">
+                <button class="btn small primary" onclick="App.shippingStandardEditor(${quote.id})">${standard ? '修改出货标准' : '上传出货标准'}</button>
+                <span class="muted">客户在 App 报价单详情可见并下载附件</span>
+            </div>`;
+    }
+
+    async function shippingStandardEditor(quoteId) {
+        const quote = await api(`/api/admin/quotes/${quoteId}`);
+        const standard = quote.shippingStandard || {};
+        const attachments = standard.attachments || [];
+        const keepRows = attachments.map((file) => `
+            <label class="checkline"><input type="checkbox" name="keep" value="${file.id}" checked>
+                保留 ${escapeHtml(file.fileName)} · ${Math.round(file.sizeBytes / 1024)}KB</label>`).join('');
+        openModal({
+            title: '出货标准',
+            subtitle: '仅客户已接受(ACCEPTED)的报价可上传；附件仅对该客户可见并可下载',
+            wide: true,
+            body: `<div class="form-grid">
+                <label class="full">说明（包装、装箱、唛头、装柜、出货文件要求等）
+                    <textarea name="note" rows="4" placeholder="例如：每箱 20 件，外箱唛头需含订单号与目的仓；提供装箱单与发票模板">${escapeHtml(standard.note || '')}</textarea>
+                </label>
+                <label class="full">新增附件（可多选；JPG/PNG/WEBP/PDF/DOCX/XLSX/PPTX，单个 ≤10MB）
+                    <input type="file" name="files" multiple
+                           accept="image/jpeg,image/png,image/webp,application/pdf,.docx,.xlsx,.pptx">
+                </label>
+                <div class="full">
+                    <div class="section-title" style="margin-top:4px">已有附件（取消勾选即移除）</div>
+                    ${keepRows || '<div class="muted">暂无附件</div>'}
+                </div>
+            </div>`,
+            submitText: '保存出货标准',
+            onSubmit: async (fd) => {
+                const keep = fd.getAll('keep').map((value) => Number(value));
+                const files = fd.getAll('files').filter((file) => file && file.size > 0);
+                const uploadedIds = [];
+                for (const file of files) {
+                    const uploaded = await uploadAttachment(file);
+                    uploadedIds.push(uploaded.id);
+                }
+                await api(`/api/admin/quotes/${quoteId}/shipping-standard`, {
+                    method: 'PUT',
+                    body: { note: fd.get('note'), attachmentIds: keep.concat(uploadedIds) }
+                });
+                toast('出货标准已保存');
+                closeModal();
+                route();
+            }
+        });
     }
 
     async function requestInfo(id) {
@@ -784,7 +849,7 @@ const App = (() => {
             body: data
         });
         if (!response.ok) {
-            let message = '图片上传失败';
+            let message = '附件上传失败';
             try { const json = await response.json(); message = json.message || message; } catch (e) { /* ignore */ }
             throw new Error(message);
         }
@@ -1574,7 +1639,7 @@ const App = (() => {
         filterDemands, filterProducts, filterGroups, filterFollowUps, filterExceptions, filterAudit,
         productEditor, publishProduct, archiveProduct,
         attachment: openAttachment,
-        requestInfo, internalNote, quoteEditor, publishQuote, withdrawQuote,
+        requestInfo, internalNote, quoteEditor, publishQuote, withdrawQuote, shippingStandardEditor,
         groupEditor, publishGroup, cancelGroup, groupResult, approveWithdrawal,
         releaseEditor, startProcurement, qcEditor, shipEditor, deliverOrder, closeOrder, cancelOrder,
         exceptionEditor, exceptionDetail,

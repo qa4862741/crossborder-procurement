@@ -25,7 +25,7 @@ Base URL：`http://<host>:8080`
 | PUT | `/api/customer/demands/{id}` | 生成需求新版本；需 `expectedVersionNo`；撤回旧报价 |
 | POST | `/api/customer/demands/{id}/messages` | 补充信息 `{content}` |
 | POST | `/api/customer/demands/{id}/cancel` | 接受前取消 `{reason}`；招募中会同步退出拼单 |
-| GET | `/api/customer/quotes/{id}` | 报价版本与费用边界 |
+| GET | `/api/customer/quotes/{id}` | 报价版本与费用边界；状态为 `ACCEPTED` 时额外返回 `shippingStandard`（说明 + 附件元数据/下载地址），其它状态为 `null` |
 | POST | `/api/customer/quotes/{id}/accept` | `{versionNo,expectedDemandVersionNo}`；生成确认与跟进单 |
 | POST | `/api/customer/quotes/{id}/request-adjustment` | `{note}`；撤回当前报价并转运营 |
 | POST | `/api/customer/quotes/{id}/decline` | `{reason?}`；转未成交关闭 |
@@ -64,7 +64,8 @@ Base URL：`http://<host>:8080`
 | PUT | `/api/admin/quotes/{id}` | 修改草稿 |
 | POST | `/api/admin/quotes/{id}/publish` | 发布；旧版替代；校验费用/有效期/需求完整性 |
 | POST | `/api/admin/quotes/{id}/withdraw` | `{reason}` 撤回未接受报价 |
-| GET | `/api/admin/quotes/{id}` | 报价详情 |
+| GET | `/api/admin/quotes/{id}` | 报价详情；含 `shippingStandard`（运营始终可见，未上传为 `null`） |
+| PUT | `/api/admin/quotes/{id}/shipping-standard` | 创建/替换出货标准 `{note,attachmentIds}`；仅 `ACCEPTED` 报价可写；附件先经 `POST /api/attachments` 上传；旧附件取消勾选即从标准移除 |
 | GET | `/api/admin/products?status=&q=` | 商品列表（含草稿/已下架） |
 | POST | `/api/admin/products` | 新建商品草稿 |
 | PUT | `/api/admin/products/{id}` | 编辑商品（下架商品不可编辑） |
@@ -111,7 +112,25 @@ Base URL：`http://<host>:8080`
 
 常用状态码：`400` 参数、`401` 未登录、`403` 无权限、`404` 不存在/越权（不泄露）、`409` 状态冲突/并发、`422` 业务规则不满足、`500` 未预期错误。
 
-关键业务码：`STALE_VERSION`、`STALE_DEMAND_VERSION`、`DEMAND_CHANGED`、`QUOTE_SUPERSEDED`、`QUOTE_EXPIRED`、`QUOTE_FEES_UNVERIFIED`、`MOQ_NOT_MET`、`GROUP_DEADLINE_REACHED`、`PROCUREMENT_POLICY_NOT_CONFIGURED`、`QC_NOT_PASSED`、`GROUP_PAUSED`、`IDEMPOTENCY_IN_PROGRESS`。
+关键业务码：`STALE_VERSION`、`STALE_DEMAND_VERSION`、`DEMAND_CHANGED`、`QUOTE_SUPERSEDED`、`QUOTE_EXPIRED`、`QUOTE_FEES_UNVERIFIED`、`QUOTE_NOT_ACCEPTED`、`MOQ_NOT_MET`、`GROUP_DEADLINE_REACHED`、`PROCUREMENT_POLICY_NOT_CONFIGURED`、`QC_NOT_PASSED`、`GROUP_PAUSED`、`IDEMPOTENCY_IN_PROGRESS`。
+
+出货标准响应示例（客户 `ACCEPTED` 报价）：
+
+```json
+{
+  "id": 1,
+  "quoteId": 10,
+  "note": "每箱 20 件，外箱唛头含订单号与目的仓",
+  "uploadedBy": 2,
+  "uploadedByName": "operator",
+  "uploadedAt": "2026-12-05T11:00:00Z",
+  "updatedAt": "2026-12-05T11:00:00Z",
+  "attachments": [
+    {"id": 21, "fileName": "packing-standard.pdf", "contentType": "application/pdf",
+     "sizeBytes": 10240, "url": "/api/attachments/21"}
+  ]
+}
+```
 
 ## 5. 主要枚举
 

@@ -71,7 +71,7 @@ java -jar target/procurement-backend.jar --spring.profiles.active=mysql
 
 ## 4. Android 客户端
 
-前置：JDK 17+、Android SDK（compileSdk 34）、Gradle 8.9（工程含 wrapper）。
+前置：JDK 17+、Android SDK（compileSdk 34）、Gradle 8.8（工程含 wrapper）。
 
 ```bash
 cd android
@@ -105,13 +105,13 @@ cd backend
 mvn test
 ```
 
-19 个测试全部通过（H2 内存库、MockMvc）：
+22 个测试全部通过（H2 内存库、MockMvc）：
 
 ```
-Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
 ```
 
-覆盖 AC01–AC05、AC07、AC09–AC12、AC17、AC19、AC22、AC26、AC29、AC30，客户注册与登录，商品草稿隐藏 / 发布可见 / 下架隐藏，以及 DOCX 附件上传并绑定需求；逐条映射见 [docs/03-验收映射.md](docs/03-验收映射.md)。
+覆盖 AC01–AC05、AC07、AC09–AC12、AC17、AC19、AC22、AC26、AC29、AC30，客户注册与登录，商品草稿隐藏 / 发布可见 / 下架隐藏，DOCX 附件上传并绑定需求，以及「谈妥后运营上传出货标准 → 客户报价详情可见并下载、未接受不可上传、跨客户 404、附件替换/删除」；逐条映射见 [docs/03-验收映射.md](docs/03-验收映射.md)。
 
 ## 6. 关键产品规则落点
 

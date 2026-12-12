@@ -181,6 +181,18 @@ public final class Models {
         public Integer currentVersionNo;
         public QuoteVersion currentVersion;
         public List<QuoteVersion> history;
+        public ShippingStandard shippingStandard;
+    }
+
+    public static class ShippingStandard {
+        public Long id;
+        public Long quoteId;
+        public String note;
+        public Long uploadedBy;
+        public String uploadedByName;
+        public String uploadedAt;
+        public String updatedAt;
+        public List<Attachment> attachments;
     }
 
     public static class QuoteVersion {

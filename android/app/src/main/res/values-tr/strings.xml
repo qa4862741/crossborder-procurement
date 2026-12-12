@@ -366,4 +366,8 @@
     <string name="shipping_pickup">Müşteri teslim alır</string>
     <string name="shipping_method_hint">örn. DHL, FedEx, SF Express</string>
     <string name="shipping_method_helper">Kurye veya nakliye hizmeti adını girin.</string>
+    <string name="shipping_standard">Sevkiyat standardı</string>
+    <string name="shipping_standard_no_note">Ek sevkiyat notu yok.</string>
+    <string name="shipping_standard_no_attachments">Ek yok.</string>
+    <string name="shipping_standard_uploader">Yükleyen: %1$s · %2$s</string>
 </resources>

@@ -91,7 +91,8 @@ public class DemandAssembler {
         List<DemandDtos.AttachmentView> attachmentViews = attachments.stream().map(this::attachmentView).toList();
 
         Quote quote = quoteRepository.findByDemandId(demand.getId()).orElse(null);
-        QuoteDtos.Detail quoteDetail = quote == null ? null : quoteAssembler.detail(quote);
+        QuoteDtos.Detail quoteDetail = quote == null ? null
+                : quoteAssembler.detail(quote, staff || quote.getStatus() == QuoteStatus.ACCEPTED);
 
         Long followUpId = null;
         Long groupBuyId = null;

@@ -8,5 +8,6 @@ public enum AttachmentOwnerType {
     PRODUCT,
     FOLLOW_UP,
     EXCEPTION,
-    GROUP_BUY
+    GROUP_BUY,
+    QUOTE_SHIPPING_STANDARD
 }
