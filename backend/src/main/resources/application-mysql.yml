@@ -1,0 +1,18 @@
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:procurement}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:procurement}
+    password: ${DB_PASSWORD:procurement}
+  jpa:
+    hibernate:
+      # Schema is owned by Flyway. Avoid dialect-specific validation failures
+      # (TEXT/BOOLEAN/DATETIME mappings) on MySQL 8 in production.
+      ddl-auto: none
+
+app:
+  demo:
+    enabled: ${DEMO_DATA:false}

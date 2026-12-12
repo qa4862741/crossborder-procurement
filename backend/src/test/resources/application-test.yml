@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:procurement_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    clean-disabled: false
+
+app:
+  demo:
+    enabled: false
+  upload:
+    dir: ./target/test-storage
+  jwt:
+    secret: test-only-secret-key-crossborder-procurement-2026-0123456789
+
+logging:
+  level:
+    root: WARN
+    com.crossborder.procurement: INFO

@@ -1,0 +1,19 @@
+package com.crossborder.procurement.domain.enums;
+
+public enum NotificationType {
+    DEMAND_SUBMITTED,
+    DEMAND_UPDATED,
+    QUOTE_ISSUED,
+    QUOTE_WITHDRAWN,
+    INFO_REQUIRED,
+    QUOTE_ACCEPTED,
+    DEMAND_CHANGED,
+    DEMAND_CANCELLED,
+    GROUP_PUBLISHED,
+    GROUP_CLOSED,
+    GROUP_RESULT,
+    GROUP_SHORTFALL,
+    FOLLOW_UP_UPDATED,
+    EXCEPTION_CREATED,
+    EXCEPTION_UPDATED
+}

@@ -1,0 +1,13 @@
+/.m2repo/
+**/target/
+**/build/
+**/.gradle/
+**/local.properties
+**/data/
+**/storage/
+**/.idea/
+**/*.iml
+*.log
+*.apk
+*.aab
+deliverables/*.jar

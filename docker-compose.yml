@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: procurement-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: procurement
+      MYSQL_USER: procurement
+      MYSQL_PASSWORD: procurement
+      MYSQL_ROOT_PASSWORD: root-change-me
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uprocurement", "-pprocurement"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: procurement-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: procurement
+      DB_USER: procurement
+      DB_PASSWORD: procurement
+      JWT_SECRET: change-me-to-a-32-byte-or-longer-random-secret
+      DEMO_DATA: "false"
+      STORAGE_DIR: /app/storage
+    ports:
+      - "8080:8080"
+    volumes:
+      - backend-storage:/app/storage
+
+volumes:
+  mysql-data:
+  backend-storage:

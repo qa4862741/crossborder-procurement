@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#2F6BFF</color>
+    <color name="brand_dark">#1D4ED8</color>
+    <color name="brand_soft">#E8F1FF</color>
+
+    <color name="background">#F2F7FF</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_alt">#F7FAFF</color>
+    <color name="ink">#0B1B33</color>
+    <color name="ink_secondary">#64748B</color>
+    <color name="line">#E1EBF7</color>
+    <color name="line_strong">#C9D9EC</color>
+
+    <color name="green">#0F7A55</color>
+    <color name="green_soft">#E5F8EF</color>
+    <color name="amber">#B54708</color>
+    <color name="amber_soft">#FFF4E5</color>
+    <color name="red">#C4322D</color>
+    <color name="red_soft">#FDECEA</color>
+    <color name="purple">#5B3DF5</color>
+    <color name="purple_soft">#EEE9FF</color>
+
+    <color name="lime">#D8F36B</color>
+    <color name="lime_dark">#3E5C00</color>
+    <color name="lime_soft">#F1FAD1</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+</resources>
+

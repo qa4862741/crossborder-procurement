@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>锐采 RiPick · 运营后台</title>
+    <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+<div id="login-screen" class="login-screen">
+    <div class="login-card">
+        <div class="brand-mark">RP</div>
+        <h1>锐采 RiPick</h1>
+        <p class="muted">跨境代采询报价与拼单平台 · 运营后台</p>
+        <form id="login-form">
+            <label>登录名<input name="username" autocomplete="username" required placeholder="operator"></label>
+            <label>密码<input name="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+            <button class="btn primary block" type="submit">登录</button>
+            <div id="login-error" class="error-text"></div>
+        </form>
+        <div class="demo-hint">演示账号：operator / operator123 · admin / admin123</div>
+    </div>
+</div>
+
+<div id="app" class="app hidden">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark small">RP</div>
+            <div><b>锐采 RiPick</b><span>运营工作台</span></div>
+        </div>
+        <nav id="nav">
+            <a href="#/workbench" data-route="workbench"><i>◧</i>工作台</a>
+            <a href="#/demands" data-route="demands"><i>▤</i>采购需求</a>
+            <a href="#/products" data-route="products"><i>▦</i>商品管理</a>
+            <a href="#/group-buys" data-route="group-buys"><i>◫</i>拼单管理</a>
+            <a href="#/follow-ups" data-route="follow-ups"><i>➜</i>采购跟进</a>
+            <a href="#/exceptions" data-route="exceptions"><i>!</i>异常与取消</a>
+            <div class="nav-sep">基础数据</div>
+            <a href="#/customers" data-route="customers"><i>◉</i>客户主体</a>
+            <a href="#/users" data-route="users"><i>◎</i>账号权限</a>
+            <a href="#/metrics" data-route="metrics"><i>◔</i>试点指标</a>
+            <a href="#/audit" data-route="audit"><i>≡</i>审计日志</a>
+            <a href="#/settings" data-route="settings"><i>⚙</i>系统设置</a>
+        </nav>
+        <div class="sidebar-foot">
+            <div id="current-user" class="current-user"></div>
+            <button class="btn ghost small" onclick="App.logout()">退出登录</button>
+        </div>
+    </aside>
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">工作台</h1>
+                <p id="page-subtitle" class="muted"></p>
+            </div>
+            <div class="top-actions">
+                <span id="storage-note" class="pill">数据实时</span>
+                <button class="btn ghost" onclick="App.refresh()">刷新</button>
+            </div>
+        </header>
+        <section id="view" class="view"></section>
+    </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" class="toast"></div>
+<script src="/admin/app.js"></script>
+</body>
+</html>
