@@ -161,4 +161,8 @@ git diff -- .gitignore               => 空
 ## 10. 提交与 compare
 
 - Compare：https://github.com/qa4862741/crossborder-procurement/compare/main...qa4862741/android-ui-redesign
-- 提交记录：见文件末尾「提交记录」小节（提交后回填）。
+- 基线：`88ffe2a`（本地 main）。
+- 主提交（代码 + 资源 + 27 张截图 + 设计说明 + 本报告初稿）：
+  `7a17fb1602ea55670673e9e58906af95badb6149`（短 `7a17fb1`）。
+- 文档回填提交：本文件回填 hash 后的小提交；分支最新 HEAD 见远端。
+- 未开 PR、未合并 main，等待主人批准后再由协调者安排。
