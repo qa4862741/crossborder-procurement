@@ -148,6 +148,14 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/editProfileButton"
+            style="@style/Widget.CrossBorder.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:text="@string/edit_profile_title" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/logoutButton"
             style="@style/Widget.CrossBorder.Button.Outline"
             android:layout_width="match_parent"

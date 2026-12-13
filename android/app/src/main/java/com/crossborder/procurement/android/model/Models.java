@@ -44,6 +44,20 @@ public final class Models {
         }
     }
 
+    public static class ProfileUpdate {
+        public String nickname;
+        public String country;
+        public String companyName;
+        public String username;
+
+        public ProfileUpdate(String nickname, String country, String companyName, String username) {
+            this.nickname = nickname;
+            this.country = country;
+            this.companyName = companyName;
+            this.username = username;
+        }
+    }
+
     public static class LoginResponse {
         public String token;
         public String tokenType;

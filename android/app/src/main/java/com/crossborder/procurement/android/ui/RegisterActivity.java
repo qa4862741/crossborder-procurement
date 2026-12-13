@@ -31,23 +31,15 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void submit() {
-        String company = text(binding.companyInput);
         String nickname = text(binding.contactInput);
-        String username = text(binding.usernameInput);
         String country = text(binding.countryInput).toUpperCase();
         String email = text(binding.contactChannelInput);
-        String areaCode = text(binding.areaCodeInput);
-        String phoneNo = text(binding.phoneInput);
         String password = text(binding.passwordInput);
         String confirm = text(binding.confirmInput);
         binding.errorText.setText("");
 
-        if (company.isEmpty() || nickname.isEmpty()) {
+        if (nickname.isEmpty()) {
             binding.errorText.setText(R.string.required);
-            return;
-        }
-        if (!username.matches("[A-Za-z0-9._-]{4,32}")) {
-            binding.errorText.setText(R.string.register_username_invalid);
             return;
         }
         if (country.length() < 2) {
@@ -71,12 +63,12 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        String phonePart = (areaCode + " " + phoneNo).trim();
-        String channel = phonePart.isEmpty() ? email : email + " | " + phonePart;
+        String username = generateUsername(email);
+        String company = nickname;
 
         setLoading(true);
         Models.RegisterRequest request = new Models.RegisterRequest(company, nickname, username,
-                password, country, channel, TimeZone.getDefault().getID());
+                password, country, email, TimeZone.getDefault().getID());
         ApiClient.api().register(request).enqueue(new ApiCallback<Models.LoginResponse>(this) {
             @Override
             public void onSuccess(Models.LoginResponse data) {
@@ -111,5 +103,19 @@ public class RegisterActivity extends AppCompatActivity {
 
     private String text(android.widget.EditText input) {
         return input.getText() == null ? "" : input.getText().toString().trim();
+    }
+
+    private String generateUsername(String email) {
+        String local = email.substring(0, email.indexOf('@')).toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9._-]", "");
+        if (local.length() > 20) {
+            local = local.substring(0, 20);
+        }
+        if (local.length() < 4) {
+            local = "user" + local;
+        }
+        String suffix = java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 6);
+        String username = local + "_" + suffix;
+        return username.length() > 32 ? username.substring(0, 32) : username;
     }
 }

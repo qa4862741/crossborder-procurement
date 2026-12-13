@@ -94,6 +94,13 @@ public final class SessionManager {
         }
     }
 
+    public void updateAccount(Models.User user, Models.Customer customer) {
+        if (user != null) {
+            preferences.edit().putString(KEY_USER, gson.toJson(user)).apply();
+        }
+        updateCustomer(customer);
+    }
+
     public void clear() {
         preferences.edit().remove(KEY_TOKEN).remove(KEY_USER).remove(KEY_CUSTOMER).apply();
     }

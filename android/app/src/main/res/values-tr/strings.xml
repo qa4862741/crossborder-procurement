@@ -24,6 +24,7 @@
     <string name="register_area_code_hint">+90</string>
     <string name="register_phone_hint">555 123 4567</string>
     <string name="register_email_invalid">Geçerli bir e-posta girin</string>
+    <string name="register_profile_edit_hint">Şirket adı ve kullanıcı adı daha sonra Profil\'den düzenlenebilir.</string>
     <string name="register_username">Kullanıcı adı</string>
     <string name="register_country">Ülke</string>
     <string name="register_contact_channel">E-posta veya telefon</string>
@@ -207,6 +208,11 @@
     <string name="all_read">Tüm bildirimler okundu olarak işaretlendi</string>
 
     <string name="profile">Profil</string>
+    <string name="nickname">Takma ad</string>
+    <string name="company_name">Şirket adı</string>
+    <string name="edit_profile_title">Profili düzenle</string>
+    <string name="profile_saved">Profil güncellendi</string>
+    <string name="profile_update_failed">Profil güncellenemedi</string>
     <string name="account">Hesap</string>
     <string name="role">Rol</string>
     <string name="customer">Müşteri</string>

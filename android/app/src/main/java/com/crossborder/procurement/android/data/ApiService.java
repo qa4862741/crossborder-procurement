@@ -28,6 +28,9 @@ public interface ApiService {
     @GET("api/auth/me")
     Call<LoginEnvelope> me();
 
+    @PUT("api/auth/me")
+    Call<LoginEnvelope> updateProfile(@Body Models.ProfileUpdate request);
+
     @POST("api/auth/logout")
     Call<Void> logout();
 

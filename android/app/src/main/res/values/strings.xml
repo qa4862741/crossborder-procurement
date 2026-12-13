@@ -24,6 +24,7 @@
     <string name="register_area_code_hint">+90</string>
     <string name="register_phone_hint">555 123 4567</string>
     <string name="register_email_invalid">Enter a valid email address</string>
+    <string name="register_profile_edit_hint">Company name and username can be edited later in Profile.</string>
     <string name="register_username">Username</string>
     <string name="register_country">Country</string>
     <string name="register_contact_channel">Email or phone</string>
@@ -207,6 +208,11 @@
     <string name="all_read">All updates marked as read</string>
 
     <string name="profile">Profile</string>
+    <string name="nickname">Nickname</string>
+    <string name="company_name">Company name</string>
+    <string name="edit_profile_title">Edit profile</string>
+    <string name="profile_saved">Profile updated</string>
+    <string name="profile_update_failed">Could not update profile</string>
     <string name="account">Account</string>
     <string name="role">Role</string>
     <string name="customer">Customer</string>

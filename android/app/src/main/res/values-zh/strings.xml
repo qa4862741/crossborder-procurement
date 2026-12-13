@@ -24,6 +24,7 @@
     <string name="register_area_code_hint">+90</string>
     <string name="register_phone_hint">555 123 4567</string>
     <string name="register_email_invalid">请输入有效的邮箱</string>
+    <string name="register_profile_edit_hint">公司名称和用户名稍后可在 Profile 中编辑。</string>
     <string name="register_username">用户名</string>
     <string name="register_country">国家</string>
     <string name="register_contact_channel">邮箱或电话</string>
@@ -207,6 +208,11 @@
     <string name="all_read">所有通知已标为已读</string>
 
     <string name="profile">我的</string>
+    <string name="nickname">昵称</string>
+    <string name="company_name">公司名称</string>
+    <string name="edit_profile_title">编辑资料</string>
+    <string name="profile_saved">资料已更新</string>
+    <string name="profile_update_failed">资料更新失败</string>
     <string name="account">账户</string>
     <string name="role">角色</string>
     <string name="customer">客户</string>
