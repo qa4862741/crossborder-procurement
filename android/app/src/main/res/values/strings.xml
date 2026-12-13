@@ -415,6 +415,8 @@
     <string name="add_image">Add image</string>
     <string name="remove_image">Remove image</string>
     <string name="helper_product_image">Optional. Shown with this product.</string>
+    <string name="product_image_hint">JPG, PNG or WEBP photos.</string>
+    <string name="product_images_count">%1$d / %2$d photos</string>
     <string name="attachments_first_product">Attachments are linked to the first product only.</string>
     <string name="demands_created">%1$d demands created</string>
     <string name="label_shipping_method">Shipping method</string>

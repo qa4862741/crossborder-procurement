@@ -415,6 +415,8 @@
     <string name="add_image">Görsel ekle</string>
     <string name="remove_image">Görseli kaldır</string>
     <string name="helper_product_image">İsteğe bağlı. Bu ürünle gösterilir.</string>
+    <string name="product_image_hint">JPG, PNG veya WEBP görseller.</string>
+    <string name="product_images_count">%1$d / %2$d görsel</string>
     <string name="attachments_first_product">Ekler yalnızca ilk ürüne bağlanır.</string>
     <string name="demands_created">%1$d talep oluşturuldu</string>
     <string name="label_shipping_method">Gönderim yöntemi</string>

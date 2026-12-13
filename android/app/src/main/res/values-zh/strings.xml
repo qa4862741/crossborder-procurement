@@ -413,6 +413,8 @@
     <string name="add_image">添加图片</string>
     <string name="remove_image">移除图片</string>
     <string name="helper_product_image">选填，随该产品一起展示。</string>
+    <string name="product_image_hint">支持 JPG、PNG 或 WEBP 图片。</string>
+    <string name="product_images_count">%1$d / %2$d 张图片</string>
     <string name="attachments_first_product">附件仅关联第一个产品。</string>
     <string name="demands_created">已创建 %1$d 个需求</string>
     <string name="label_shipping_method">出货方式</string>
