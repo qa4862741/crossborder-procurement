@@ -1,6 +1,8 @@
 /.m2repo/
 /.gradle-home/
 /.android-home/
+/.android-avd/
+/.android-emulator-home/
 **/target/
 **/build/
 **/.gradle/
@@ -15,4 +17,12 @@ backend/storage/
 *.aab
 deliverables/*.jar
 /.backend-run/
+
+# Release signing material — local only, never commit (losing the key breaks upgrades).
+android/keystore.properties
+android/keystore/
+android/*.jks
+android/*.keystore
+
+# Scratch space for local builds / downloads.
 /.tmp/

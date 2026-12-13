@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiPick 下载 · 跨境代采与拼单平台</title>
+<meta name="description" content="RiPick（锐配）Android 客户端下载：跨境代采、询报价与拼单平台。">
+<!--
+  ============================================================================
+  RELEASE EDIT BLOCK  —— 每次发版只需要改这一块（以及下方带 @release 标记的行）
+
+    VERSION      : 1.0.1
+    VERSION_CODE : 2
+    RELEASE_DATE : 2026-12-13
+    APK_FILE     : ripick-1.0.1.apk        （与本文件同目录）
+    SHA256       : c80d5a82197951732fd501b57dd73f02476fb11c3bff0795720fd72ea36de034
+    CHANGELOG    : 见下方 <ul class="changelog"> 列表
+
+  改完后：
+    1. 把新 APK 放到 download/ 目录，文件名与 APK_FILE 一致；
+    2. 用 Get-FileHash 算 SHA-256，替换页面里的 SHA256 值；
+    3. 本地验证：powershell -ExecutionPolicy Bypass -File scripts\serve-download.ps1
+    4. 上传 index.html + APK 到静态托管（见 docs/12-发布手册.md）。
+  ============================================================================
+-->
+<style>
+  :root {
+    --brand: #0f6b5c;
+    --brand-strong: #0a4d42;
+    --brand-soft: #e6f2ef;
+    --ink: #14201d;
+    --muted: #5d6f6a;
+    --line: #dfe8e5;
+    --bg: #f5f8f7;
+    --card: #ffffff;
+    --amber: #b4690e;
+    --radius: 18px;
+    --shadow: 0 18px 40px rgba(16, 54, 45, .10);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 520px at 85% -10%, #d7ece6 0%, rgba(215, 236, 230, 0) 60%),
+      radial-gradient(900px 480px at 0% 0%, #eaf3f0 0%, rgba(234, 243, 240, 0) 55%),
+      var(--bg);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--brand); }
+  .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 26px 0 8px;
+    gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(145deg, var(--brand), #1f9c85);
+    display: grid; place-items: center; color: #fff;
+    font-weight: 800; font-size: 19px; letter-spacing: -.5px;
+    box-shadow: 0 8px 18px rgba(15, 107, 92, .28);
+  }
+  .brand-name { font-size: 20px; font-weight: 800; letter-spacing: -.4px; }
+  .brand-sub { font-size: 12px; color: var(--muted); margin-top: -2px; }
+  .top-note {
+    font-size: 12px; color: var(--muted); text-align: right;
+  }
+  .top-note strong { color: var(--brand-strong); }
+
+  main { padding: 18px 0 8px; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+    gap: 40px;
+    align-items: center;
+    padding: 46px 0 42px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--brand-soft); color: var(--brand-strong);
+    border: 1px solid #cfe6df; border-radius: 999px;
+    padding: 6px 14px; font-size: 12.5px; font-weight: 700;
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #16a085; }
+  h1 {
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -1.5px;
+    margin: 20px 0 14px;
+    font-weight: 850;
+  }
+  h1 span { color: var(--brand); }
+  .lead {
+    font-size: 17px; color: var(--muted); max-width: 34em; margin: 0 0 26px;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 10px; border-radius: 14px; padding: 15px 24px;
+    font-weight: 750; font-size: 15.5px; text-decoration: none;
+    border: 1px solid transparent; cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary {
+    background: linear-gradient(145deg, var(--brand), var(--brand-strong));
+    color: #fff; box-shadow: 0 14px 26px rgba(15, 107, 92, .28);
+  }
+  .btn-primary:hover { box-shadow: 0 18px 32px rgba(15, 107, 92, .34); }
+  .btn-ghost {
+    background: #fff; color: var(--brand-strong); border-color: #cfe0db;
+  }
+  .btn svg { flex: none; }
+
+  .meta-line {
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    margin-top: 18px; color: var(--muted); font-size: 13px;
+  }
+  .meta-line b { color: var(--ink); font-weight: 700; }
+
+  .phone-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    padding: 22px;
+    position: relative;
+    max-width: 330px;
+    margin-left: auto;
+  }
+  .phone-card::before {
+    content: "";
+    position: absolute; inset: 12px;
+    border: 1px dashed #d8e6e1; border-radius: 18px; pointer-events: none;
+  }
+  .qr-box {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px; display: grid; place-items: center; min-height: 218px;
+  }
+  .qr-box img { width: 100%; max-width: 200px; height: auto; display: block; }
+  .qr-fallback {
+    font-size: 12.5px; color: var(--muted); text-align: center; padding: 18px 8px;
+    display: none;
+  }
+  .qr-caption { text-align: center; font-size: 12.5px; color: var(--muted); margin: 12px 4px 0; }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: 0 8px 24px rgba(16, 54, 45, .05);
+    padding: 28px 30px;
+  }
+
+  .release {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 24px; margin-bottom: 26px;
+  }
+  h2 { font-size: 20px; letter-spacing: -.3px; margin: 0 0 6px; }
+  .subtle { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; }
+  .changelog { margin: 0; padding-left: 20px; }
+  .changelog li { margin: 7px 0; }
+  .tag {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    background: var(--brand-soft); color: var(--brand-strong);
+    border-radius: 999px; padding: 2px 9px; margin-left: 6px; vertical-align: 1px;
+  }
+  .tag.fix { background: #fdf1df; color: var(--amber); }
+
+  .facts { display: grid; gap: 12px; }
+  .fact {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 11px 0; border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .fact:last-child { border-bottom: 0; }
+  .fact span:first-child { color: var(--muted); flex: none; }
+  .fact span:last-child { text-align: right; font-weight: 650; word-break: break-all; }
+
+  .hash {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size: 12px; font-weight: 500 !important; color: var(--brand-strong);
+    background: #f2f7f5; border: 1px solid #dcebe6; border-radius: 8px;
+    padding: 6px 8px; display: inline-block;
+  }
+  .copy-btn {
+    margin-top: 8px; font: inherit; font-size: 12px; font-weight: 700;
+    color: var(--brand-strong); background: var(--brand-soft);
+    border: 1px solid #cfe6df; border-radius: 8px; padding: 5px 12px; cursor: pointer;
+  }
+
+  .steps { counter-reset: step; display: grid; gap: 14px; margin-top: 6px; }
+  .step {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px;
+    align-items: start;
+  }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--brand-soft); color: var(--brand-strong);
+    display: grid; place-items: center; font-weight: 800; font-size: 14px;
+  }
+  .step h3 { margin: 4px 0 2px; font-size: 15px; }
+  .step p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  .callout {
+    margin-top: 18px; border-left: 3px solid var(--brand);
+    background: #f1f8f6; border-radius: 0 12px 12px 0;
+    padding: 13px 16px; font-size: 13.5px; color: #33514a;
+  }
+  .callout.warn { border-left-color: var(--amber); background: #fdf6ea; color: #6b4a17; }
+  .callout code { font-size: 12.5px; background: rgba(0,0,0,.05); padding: 1px 5px; border-radius: 4px; }
+
+  footer {
+    padding: 34px 0 44px; color: var(--muted); font-size: 12.5px;
+    display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between;
+    border-top: 1px solid var(--line); margin-top: 34px;
+  }
+
+  @media (max-width: 820px) {
+    .hero, .release { grid-template-columns: 1fr; gap: 26px; }
+    .phone-card { margin: 0 auto; }
+    .top-note { display: none; }
+    .panel { padding: 22px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">R</div>
+      <div>
+        <div class="brand-name">RiPick <span style="font-weight:600;color:#5d6f6a">锐配</span></div>
+        <div class="brand-sub">跨境代采 · 询报价 · 拼单</div>
+      </div>
+    </div>
+    <div class="top-note">
+      Android 客户端 · 直接下载安装<br>
+      <strong>无需 Google Play</strong>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Android APK · 正式签名版</span>
+        <!-- @release:headline -->
+        <h1>把跨境采购<br>装进<span>口袋</span></h1>
+        <p class="lead">
+          RiPick 连接土耳其采购需求与中国供应链：提交需求、接收报价、参与拼单、跟踪物流。
+          本页提供官方签名的 Android 安装包，下载后直接安装即可。
+        </p>
+        <div class="cta-row">
+          <!-- @release:apk -->
+          <a class="btn btn-primary" href="ripick-1.0.1.apk" download="ripick-1.0.1.apk">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            下载 Android APK
+          </a>
+          <a class="btn btn-ghost" href="#install">安装说明</a>
+        </div>
+        <div class="meta-line">
+          <!-- @release:version-date -->
+          <span>版本 <b>v1.0.1</b></span>
+          <span>更新于 <b>2026-12-13</b></span>
+          <span>大小 <b id="apkSize">约 6.0 MB</b></span>
+          <span>Android <b>7.0+</b></span>
+        </div>
+      </div>
+
+      <aside class="phone-card" aria-label="下载二维码">
+        <div class="qr-box">
+          <img id="qrImage" alt="RiPick 下载页二维码" width="200" height="200"
+               src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;margin=0&amp;data=https%3A%2F%2Fexample.com%2Fripick%2F">
+          <div class="qr-fallback" id="qrFallback">
+            二维码服务暂时不可用。<br>请直接在手机浏览器打开本页地址下载。
+          </div>
+        </div>
+        <p class="qr-caption">扫码用手机打开本页 · 二维码依赖 <b>api.qrserver.com</b></p>
+      </aside>
+    </section>
+
+    <section class="release">
+      <div class="panel">
+        <h2>本次更新</h2>
+        <p class="subtle">版本 1.0.1 · 2026-12-13</p>
+        <!-- @release:changelog -->
+        <ul class="changelog">
+          <li>接入正式公网后端（HTTPS），登录、首页、报价单均走线上地址 <span class="tag">新</span></li>
+          <li>首个正式签名版本，支持后续版本直接覆盖升级</li>
+          <li>首页需求流、商品目录与分类筛选</li>
+          <li>新增需求：多产品录入、附件上传、草稿与校验</li>
+          <li>报价查看 / 接受 / 议价，拼单参与与退出</li>
+          <li>跟进、物流、通知与个人资料</li>
+          <li>修复登录态与若干界面细节 <span class="tag fix">修</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2>文件信息</h2>
+        <p class="subtle">下载后建议核对 SHA-256，确认安装包完整。</p>
+        <div class="facts">
+          <div class="fact"><span>文件名</span><span>ripick-1.0.1.apk</span></div>
+          <div class="fact"><span>包名</span><span>com.crossborder.procurement.android</span></div>
+          <!-- @release:sha -->
+          <div class="fact" style="display:block">
+            <span style="display:block;margin-bottom:6px">SHA-256</span>
+            <span class="hash" id="sha256">c80d5a82197951732fd501b57dd73f02476fb11c3bff0795720fd72ea36de034</span><br>
+            <button class="copy-btn" type="button" id="copyHash">复制校验值</button>
+          </div>
+        </div>
+        <div class="callout">
+          安装包使用固定 release 证书签名。后续版本只要仍用同一证书签名，即可直接覆盖安装、保留登录态与数据。
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="install" style="margin-bottom:26px">
+      <h2>安装说明</h2>
+      <p class="subtle">Android 7.0 及以上。首次安装需要允许「未知来源」应用安装。</p>
+      <div class="steps">
+        <div class="step">
+          <div>
+            <h3>下载 APK</h3>
+            <p>点击上方「下载 Android APK」，或用手机浏览器打开本页下载。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <h3>允许安装未知应用</h3>
+            <p>系统提示时，进入「设置 → 应用 → 特殊权限 → 安装未知应用」，允许你使用的浏览器安装应用。
+               部分机型路径为「设置 → 安全 → 未知来源」。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <h3>安装并打开</h3>
+            <p>在通知栏或文件管理器中点击 <code>ripick-1.0.1.apk</code> 完成安装，打开 RiPick。
+               已安装旧版时会直接覆盖升级，无需先卸载。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <h3>登录使用</h3>
+            <p>使用客户账号登录。本版已接入正式公网后端（HTTPS），安装后直接登录即可使用。</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout warn">
+        安全提示：请只从本页下载安装包，并核对 SHA-256。不要安装来源不明的「RiPick」APK，签名不一致会导致无法覆盖升级。
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 RiPick · 跨境代采与拼单平台</span>
+    <span>安装遇到问题？请联系运营获取支持。</span>
+  </footer>
+</div>
+
+<script>
+  // ---------------------------------------------------------------------------
+  // QR code: generated by the public api.qrserver.com service (requires network).
+  // It encodes the current page URL, so the same page works on any domain.
+  // If the service is unreachable the <div class="qr-fallback"> is shown.
+  // ---------------------------------------------------------------------------
+  (function () {
+    var img = document.getElementById('qrImage');
+    var fallback = document.getElementById('qrFallback');
+    if (!img) return;
+    var target = window.location.href.split('#')[0];
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=0&data=' +
+              encodeURIComponent(target);
+    img.addEventListener('error', function () {
+      img.style.display = 'none';
+      if (fallback) fallback.style.display = 'block';
+    });
+  })();
+
+  // Copy SHA-256 helper.
+  (function () {
+    var btn = document.getElementById('copyHash');
+    var hash = document.getElementById('sha256');
+    if (!btn || !hash) return;
+    btn.addEventListener('click', function () {
+      var text = hash.textContent.trim();
+      function done() {
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = '复制校验值'; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var range = document.createRange();
+        range.selectNodeContents(hash);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try { document.execCommand('copy'); } catch (e) {}
+        done();
+      }
+    });
+  })();
+
+  // Show the real APK size when the file is reachable (HEAD request).
+  (function () {
+    var el = document.getElementById('apkSize');
+    if (!el || !window.fetch) return;
+    fetch('ripick-1.0.1.apk', { method: 'HEAD' })
+      .then(function (r) {
+        var len = r.headers.get('Content-Length');
+        if (!r.ok || !len) return;
+        el.textContent = (len / (1024 * 1024)).toFixed(1) + ' MB';
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>

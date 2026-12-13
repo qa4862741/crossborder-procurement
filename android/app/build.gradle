@@ -2,9 +2,35 @@ plugins {
     id 'com.android.application'
 }
 
-// Backend base URL injected into BuildConfig. Override from the command line:
-//   ./gradlew assembleDebug -PapiBaseUrl=http://192.168.1.10:8081/
-//   ./gradlew assembleRelease -PapiBaseUrl=https://ripick.duckdns.org/
+// ---------------------------------------------------------------------------
+// Release signing.
+//
+// The credentials live in android/keystore.properties (git-ignored). Generate
+// them once with:  scripts\make-release-keystore.ps1
+// Never commit the .jks / keystore.properties and never regenerate the key:
+// an existing install can only be upgraded by an APK signed with the SAME key.
+// ---------------------------------------------------------------------------
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def releaseStoreFile = keystoreProperties.getProperty('storeFile')
+def releaseKeystoreFile = releaseStoreFile ? rootProject.file(releaseStoreFile) : null
+def hasReleaseKeystore = releaseKeystoreFile != null && releaseKeystoreFile.exists()
+
+// ---------------------------------------------------------------------------
+// Build parameters.
+//
+//   -PapiBaseUrl=http://192.168.1.10:8081/   API base URL baked into the APK
+//   -PversionCode=2 -PversionName=1.0.1       release version override
+//
+// Defaults: debug -> http://10.0.2.2:8080/ (emulator host loopback),
+//           release -> https://procurement.example.com/ (placeholder; rebuild
+//           with -PapiBaseUrl=... once the public backend address is known).
+// ---------------------------------------------------------------------------
+def versionCodeOverride = project.findProperty('versionCode')
+def versionNameOverride = project.findProperty('versionName')
 def apiBaseUrlOverride = project.findProperty('apiBaseUrl')
 def debugApiBaseUrl = apiBaseUrlOverride ?: 'http://10.0.2.2:8080/'
 def releaseApiBaseUrl = apiBaseUrlOverride ?: 'https://procurement.example.com/'
@@ -17,11 +43,21 @@ android {
         applicationId "com.crossborder.procurement.android"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0.0"
-        buildConfigField "String", "API_BASE_URL", "\"${debugApiBaseUrl}\""
+        versionCode versionCodeOverride ? versionCodeOverride.toInteger() : 1
+        versionName versionNameOverride ?: "1.0.0"
         vectorDrawables {
             useSupportLibrary true
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKeystore) {
+                storeFile releaseKeystoreFile
+                storePassword keystoreProperties.getProperty('storePassword')
+                keyAlias keystoreProperties.getProperty('keyAlias')
+                keyPassword keystoreProperties.getProperty('keyPassword')
+            }
         }
     }
 
@@ -36,6 +72,9 @@ android {
             // Release builds must use HTTPS; the network security config also
             // rejects cleartext traffic for this variant.
             buildConfigField "String", "API_BASE_URL", "\"${releaseApiBaseUrl}\""
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
@@ -49,6 +88,27 @@ android {
         viewBinding true
         buildConfig true
     }
+}
+
+// Fail fast (and with a useful message) when a release build is requested on a
+// machine that does not have the release keystore yet. Debug builds keep working.
+tasks.register('checkReleaseKeystore') {
+    doFirst {
+        if (!hasReleaseKeystore) {
+            throw new GradleException(
+                    "Release signing is not configured.\n" +
+                    "Expected ${keystorePropertiesFile} with storeFile/storePassword/keyAlias/keyPassword.\n" +
+                    "Run scripts\\make-release-keystore.ps1 once to create the keystore, then rebuild.")
+        }
+        ['storePassword', 'keyAlias', 'keyPassword'].each { key ->
+            if (!keystoreProperties.getProperty(key)) {
+                throw new GradleException("${keystorePropertiesFile} is missing '${key}'.")
+            }
+        }
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    dependsOn 'checkReleaseKeystore'
 }
 
 dependencies {
