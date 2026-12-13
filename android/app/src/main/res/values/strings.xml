@@ -348,6 +348,12 @@
     <string name="section_products">Products &amp; quantity</string>
     <string name="section_delivery">Delivery &amp; shipping</string>
     <string name="section_attachments">Images &amp; files</string>
+    <string name="section_review">Review detail</string>
+    <string name="step_progress">Step %1$d of %2$d</string>
+    <string name="step_products_subtitle">What do you need, and how many?</string>
+    <string name="step_delivery_subtitle">Where should we deliver, and how?</string>
+    <string name="saved_hint">Saved</string>
+    <string name="review_edit_hint">Use Back to change any step before submitting.</string>
     <string name="helper_brand">Optional. Leave empty for “No brand”.</string>
     <string name="helper_model">Model, material or the specs that decide the price.</string>
     <string name="helper_quantity">How many do you need? Leave empty if undecided.</string>

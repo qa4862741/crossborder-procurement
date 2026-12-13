@@ -1,9 +1,13 @@
 package com.crossborder.procurement.android.ui;
 
 import android.app.AlertDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -33,6 +37,7 @@ import com.crossborder.procurement.android.databinding.ItemAttachmentThumbBindin
 import com.crossborder.procurement.android.databinding.ItemDemandProductBinding;
 import com.crossborder.procurement.android.model.Models;
 import com.crossborder.procurement.android.util.ImageLoader;
+import com.google.gson.Gson;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -47,13 +52,33 @@ import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 
 /**
- * New demand / edit demand: one mobile column, flat sections, fixed actions.
+ * New demand / edit demand: four-step mobile wizard.
  *
- * <p>Business behaviour is unchanged: the same product fields are validated and
- * the same create/update calls are made. Only the information architecture was
- * rebuilt (no step wizard, no draft button, no fake attachment limit).</p>
+ * <p>01 Products &amp; quantity → 02 Delivery &amp; shipping → 03 Images &amp; files →
+ * 04 Review detail. Each Next commits the current step, keeps every field in the
+ * form state, and stores a local draft so the user can step back and forth
+ * without losing information. The final step shows the review and submits from
+ * the button directly below it.</p>
  */
 public class DemandCreateActivity extends AppCompatActivity {
+
+    private static final int STEP_COUNT = 4;
+    private static final int STEP_PRODUCTS = 0;
+    private static final int STEP_DELIVERY = 1;
+    private static final int STEP_FILES = 2;
+    private static final int STEP_REVIEW = 3;
+
+    private static final int[] STEP_TITLES = {
+            R.string.section_products, R.string.section_delivery,
+            R.string.section_attachments, R.string.section_review
+    };
+    private static final int[] STEP_SUBTITLES = {
+            R.string.step_products_subtitle, R.string.step_delivery_subtitle,
+            R.string.step_files_subtitle, R.string.step_review_subtitle
+    };
+
+    private static final String DRAFT_PREFS = "demand_draft";
+    private static final String DRAFT_KEY = "new_demand";
 
     /** Backend: app.upload.max-files = 9. Keep the two numbers in sync. */
     private static final int MAX_ATTACHMENTS = 9;
@@ -76,12 +101,16 @@ public class DemandCreateActivity extends AppCompatActivity {
     private final List<AttachmentItem> attachments = new ArrayList<>();
     private AttachmentAdapter attachmentAdapter;
     private final String idempotencyKey = UUID.randomUUID().toString();
+    private final Gson gson = new Gson();
+    private final Handler saveHintHandler = new Handler(Looper.getMainLooper());
+    private SharedPreferences draftPrefs;
     private long demandId;
     private boolean editMode;
     private int expectedVersionNo;
     private boolean loading;
     private boolean uploadInFlight;
     private String initialSnapshot;
+    private int currentStep;
 
     private final androidx.activity.result.ActivityResultLauncher<PickVisualMediaRequest> imagePicker =
             registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(MAX_ATTACHMENTS), uris -> {
@@ -104,15 +133,16 @@ public class DemandCreateActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         demandId = getIntent().getLongExtra("demandId", 0L);
         editMode = demandId > 0;
+        draftPrefs = getSharedPreferences(DRAFT_PREFS, Context.MODE_PRIVATE);
 
         binding.formTitle.setText(editMode ? R.string.edit_demand : R.string.add_demand_title);
-        binding.backButton.setOnClickListener(v -> attemptClose());
-        binding.cancelButton.setOnClickListener(v -> attemptClose());
-        binding.submitButton.setOnClickListener(v -> submit());
+        binding.backButton.setOnClickListener(v -> previous());
+        binding.cancelButton.setOnClickListener(v -> previous());
+        binding.submitButton.setOnClickListener(v -> next());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                attemptClose();
+                previous();
             }
         });
 
@@ -126,16 +156,29 @@ public class DemandCreateActivity extends AppCompatActivity {
 
         setupAttachmentGrid();
         addProductRow("", "", "", "");
-        updateProductLabels();
-        updateSubmitLabel();
 
         if (editMode) {
+            showStep(STEP_PRODUCTS);
             loadDemand();
         } else {
-            prefillFromProduct();
+            boolean hasPrefill = getIntent().hasExtra("prefillTitle");
+            if (hasPrefill) {
+                clearDraft();
+            }
+            boolean restored = !hasPrefill && restoreDraft();
+            if (!restored) {
+                prefillFromProduct();
+                showStep(STEP_PRODUCTS);
+            }
             initialSnapshot = snapshot();
         }
         updateAttachmentSummary();
+    }
+
+    @Override
+    protected void onDestroy() {
+        saveHintHandler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     private void setupAttachmentGrid() {
@@ -290,9 +333,240 @@ public class DemandCreateActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.discard_title)
                 .setMessage(R.string.discard_message)
-                .setPositiveButton(R.string.discard, (dialog, which) -> finish())
+                .setPositiveButton(R.string.discard, (dialog, which) -> {
+                    if (!editMode) {
+                        clearDraft();
+                    }
+                    finish();
+                })
                 .setNegativeButton(R.string.keep_editing, null)
                 .show();
+    }
+
+    private void next() {
+        if (loading) {
+            return;
+        }
+        if (currentStep == STEP_PRODUCTS && !validateProducts()) {
+            return;
+        }
+        if (currentStep == STEP_FILES && hasUploading()) {
+            showFormError(getString(R.string.error_attachment_uploading));
+            return;
+        }
+        if (currentStep < STEP_REVIEW) {
+            saveDraft(currentStep + 1);
+            showStep(currentStep + 1);
+            flashSaved();
+        } else {
+            submit();
+        }
+    }
+
+    private void previous() {
+        if (loading) {
+            return;
+        }
+        if (currentStep > STEP_PRODUCTS) {
+            saveDraft(currentStep - 1);
+            showStep(currentStep - 1);
+            flashSaved();
+        } else {
+            attemptClose();
+        }
+    }
+
+    private void showStep(int step) {
+        currentStep = Math.max(STEP_PRODUCTS, Math.min(STEP_REVIEW, step));
+        binding.stepProducts.setVisibility(currentStep == STEP_PRODUCTS ? View.VISIBLE : View.GONE);
+        binding.stepDelivery.setVisibility(currentStep == STEP_DELIVERY ? View.VISIBLE : View.GONE);
+        binding.stepFiles.setVisibility(currentStep == STEP_FILES ? View.VISIBLE : View.GONE);
+        binding.stepReview.setVisibility(currentStep == STEP_REVIEW ? View.VISIBLE : View.GONE);
+
+        binding.stepCounter.setText(getString(R.string.step_progress, currentStep + 1, STEP_COUNT));
+        binding.stepName.setText(STEP_TITLES[currentStep]);
+        binding.stepSubtitle.setText(STEP_SUBTITLES[currentStep]);
+        binding.cancelButton.setText(currentStep == STEP_PRODUCTS ? R.string.cancel : R.string.back);
+
+        View[] bars = {binding.stepBar1, binding.stepBar2, binding.stepBar3, binding.stepBar4};
+        int active = ContextCompat.getColor(this, R.color.brand);
+        int inactive = ContextCompat.getColor(this, R.color.line);
+        for (int i = 0; i < bars.length; i++) {
+            bars[i].setBackgroundColor(i <= currentStep ? active : inactive);
+        }
+
+        if (currentStep == STEP_REVIEW) {
+            populateSummary();
+        }
+        updateSubmitLabel();
+        hideFormError();
+        binding.formScroll.post(() -> binding.formScroll.scrollTo(0, 0));
+    }
+
+    private void populateSummary() {
+        String title = productRows.size() == 1
+                ? text(productRows.get(0).binding.lineTitle)
+                : getString(R.string.products_section) + " (" + productRows.size() + ")";
+        binding.summaryTitle.setText(title.isEmpty() ? getString(R.string.section_products) : title);
+
+        StringBuilder meta = new StringBuilder();
+        for (ProductRow row : productRows) {
+            String productTitle = text(row.binding.lineTitle);
+            String brand = text(row.binding.lineBrand);
+            String model = text(row.binding.lineSpec);
+            String qty = text(row.binding.lineQty);
+            String unit = text(row.binding.lineUnit);
+            String description = text(row.binding.lineDescription);
+            meta.append("• ").append(productTitle.isEmpty() ? "-" : productTitle)
+                    .append("  ·  ").append(brand.isEmpty() ? "No Brand" : brand)
+                    .append("  ·  ").append(model.isEmpty() ? "-" : model)
+                    .append("  ·  ").append(qty.isEmpty() ? "-" : qty)
+                    .append(" ").append(unit.isEmpty() ? "pcs" : unit);
+            if (!description.isEmpty()) {
+                meta.append("\n  ").append(description);
+            }
+            meta.append("\n");
+        }
+        binding.summaryMeta.setText(meta.toString().trim());
+
+        StringBuilder destination = new StringBuilder();
+        appendPart(destination, text(binding.countryInput));
+        appendPart(destination, text(binding.cityInput));
+        appendPart(destination, text(binding.detailInput));
+        String shipping = text(binding.shippingInput);
+        binding.summaryDestination.setText(getString(R.string.summary_destination) + ": "
+                + (destination.length() == 0 ? "-" : destination.toString())
+                + (shipping.isEmpty() ? "" : " · " + shipping));
+        String files = getString(R.string.summary_attachments) + ": " + currentAttachmentIds().size();
+        if (productRows.size() > 1) {
+            files += " · " + getString(R.string.attachments_first_product);
+        }
+        binding.summaryFiles.setText(files);
+    }
+
+    private void appendPart(StringBuilder builder, String value) {
+        if (value == null || value.isBlank()) {
+            return;
+        }
+        if (builder.length() > 0) {
+            builder.append(" / ");
+        }
+        builder.append(value);
+    }
+
+    private void flashSaved() {
+        binding.saveHint.setVisibility(View.VISIBLE);
+        binding.saveHint.setAlpha(1f);
+        saveHintHandler.removeCallbacksAndMessages(null);
+        saveHintHandler.postDelayed(() -> {
+            if (binding.saveHint != null) {
+                binding.saveHint.setVisibility(View.GONE);
+            }
+        }, 1400);
+    }
+
+    // ============================================================
+    // local draft: every Next/Back keeps the entered information
+    // ============================================================
+
+    private void saveDraft(int step) {
+        if (editMode || draftPrefs == null) {
+            return;
+        }
+        DemandDraft draft = new DemandDraft();
+        draft.step = step;
+        for (ProductRow row : productRows) {
+            ProductDraft product = new ProductDraft();
+            product.title = text(row.binding.lineTitle);
+            product.brand = text(row.binding.lineBrand);
+            product.spec = text(row.binding.lineSpec);
+            product.quantity = text(row.binding.lineQty);
+            product.unit = text(row.binding.lineUnit);
+            product.description = text(row.binding.lineDescription);
+            draft.products.add(product);
+        }
+        draft.country = text(binding.countryInput);
+        draft.city = text(binding.cityInput);
+        draft.detail = text(binding.detailInput);
+        draft.shipping = text(binding.shippingInput);
+        for (AttachmentItem item : attachments) {
+            if (item.state != STATE_DONE || item.id == null) {
+                continue;
+            }
+            AttachmentDraft file = new AttachmentDraft();
+            file.id = item.id;
+            file.fileName = item.fileName;
+            file.contentType = item.contentType;
+            file.remoteUrl = item.remoteUrl;
+            file.sizeBytes = item.sizeBytes;
+            draft.attachments.add(file);
+        }
+        draftPrefs.edit().putString(DRAFT_KEY, gson.toJson(draft)).apply();
+    }
+
+    private boolean restoreDraft() {
+        if (draftPrefs == null) {
+            return false;
+        }
+        String json = draftPrefs.getString(DRAFT_KEY, null);
+        if (json == null || json.isBlank()) {
+            return false;
+        }
+        DemandDraft draft;
+        try {
+            draft = gson.fromJson(json, DemandDraft.class);
+        } catch (RuntimeException ex) {
+            clearDraft();
+            return false;
+        }
+        if (draft == null || draft.products == null || draft.products.isEmpty()) {
+            clearDraft();
+            return false;
+        }
+
+        binding.productRows.removeAllViews();
+        productRows.clear();
+        for (ProductDraft product : draft.products) {
+            ProductRow row = addProductRow(
+                    product.title == null ? "" : product.title,
+                    product.spec == null ? "" : product.spec,
+                    product.quantity == null ? "" : product.quantity,
+                    product.unit == null ? "" : product.unit);
+            row.binding.lineBrand.setText(product.brand == null ? "" : product.brand);
+            row.binding.lineDescription.setText(product.description == null ? "" : product.description);
+        }
+        binding.countryInput.setText(draft.country == null ? "" : draft.country);
+        binding.cityInput.setText(draft.city == null ? "" : draft.city);
+        binding.detailInput.setText(draft.detail == null ? "" : draft.detail);
+        binding.shippingInput.setText(draft.shipping == null ? "" : draft.shipping);
+
+        attachments.clear();
+        if (draft.attachments != null) {
+            for (AttachmentDraft file : draft.attachments) {
+                if (file == null || file.id == null) {
+                    continue;
+                }
+                AttachmentItem item = new AttachmentItem();
+                item.id = file.id;
+                item.fileName = file.fileName;
+                item.contentType = file.contentType;
+                item.remoteUrl = file.remoteUrl;
+                item.sizeBytes = file.sizeBytes;
+                item.state = STATE_DONE;
+                attachments.add(item);
+            }
+        }
+        attachmentAdapter.notifyDataSetChanged();
+        updateAttachmentSummary();
+        updateProductLabels();
+        showStep(draft.step);
+        return true;
+    }
+
+    private void clearDraft() {
+        if (draftPrefs != null) {
+            draftPrefs.edit().remove(DRAFT_KEY).apply();
+        }
     }
 
     private boolean isDirty() {
@@ -319,9 +593,9 @@ public class DemandCreateActivity extends AppCompatActivity {
         return builder.toString();
     }
 
-    private boolean validateAll() {
+    private boolean validateProducts() {
         hideFormError();
-        boolean valid = true;
+        EditText firstError = null;
         for (ProductRow row : productRows) {
             row.binding.lineTitle.setError(null);
             row.binding.lineSpec.setError(null);
@@ -330,21 +604,18 @@ public class DemandCreateActivity extends AppCompatActivity {
         }
         for (ProductRow row : productRows) {
             if (text(row.binding.lineTitle).isEmpty()) {
-                valid = false;
                 row.binding.lineTitle.setError(getString(R.string.error_title_required));
-                focusField(row.binding.lineTitle);
+                firstError = row.binding.lineTitle;
                 break;
             }
             if (text(row.binding.lineSpec).isEmpty()) {
-                valid = false;
                 row.binding.lineSpec.setError(getString(R.string.required));
-                focusField(row.binding.lineSpec);
+                firstError = row.binding.lineSpec;
                 break;
             }
             if (text(row.binding.lineDescription).isEmpty()) {
-                valid = false;
                 row.binding.lineDescription.setError(getString(R.string.required));
-                focusField(row.binding.lineDescription);
+                firstError = row.binding.lineDescription;
                 break;
             }
             String quantityText = text(row.binding.lineQty);
@@ -352,17 +623,19 @@ public class DemandCreateActivity extends AppCompatActivity {
                 try {
                     new BigDecimal(quantityText);
                 } catch (NumberFormatException ex) {
-                    valid = false;
                     row.binding.lineQty.setError(getString(R.string.error_quantity_invalid));
-                    focusField(row.binding.lineQty);
+                    firstError = row.binding.lineQty;
                     break;
                 }
             }
         }
-        if (!valid) {
+        if (firstError != null) {
+            showStep(STEP_PRODUCTS);
+            focusField(firstError);
             showFormError(getString(R.string.error_fix_fields));
+            return false;
         }
-        return valid;
+        return true;
     }
 
     private void focusField(EditText field) {
@@ -382,7 +655,7 @@ public class DemandCreateActivity extends AppCompatActivity {
             showFormError(getString(R.string.error_attachment_uploading));
             return;
         }
-        if (!validateAll()) {
+        if (!validateProducts()) {
             return;
         }
         setLoading(true);
@@ -429,6 +702,7 @@ public class DemandCreateActivity extends AppCompatActivity {
     private void submitProducts(int index, String country, String city, String detail) {
         if (index >= productRows.size()) {
             setLoading(false);
+            clearDraft();
             Toast.makeText(this, getString(R.string.demands_created, productRows.size()),
                     Toast.LENGTH_LONG).show();
             finish();
@@ -493,6 +767,8 @@ public class DemandCreateActivity extends AppCompatActivity {
     private void updateSubmitLabel() {
         if (loading) {
             binding.submitButton.setText(editMode ? R.string.saving : R.string.submit_in_progress);
+        } else if (currentStep < STEP_REVIEW) {
+            binding.submitButton.setText(R.string.next_step);
         } else {
             binding.submitButton.setText(editMode ? R.string.save_changes : R.string.submit_demand);
         }
@@ -808,6 +1084,33 @@ public class DemandCreateActivity extends AppCompatActivity {
 
     private String text(EditText input) {
         return input.getText() == null ? "" : input.getText().toString().trim();
+    }
+
+    private static class DemandDraft {
+        int step;
+        List<ProductDraft> products = new ArrayList<>();
+        String country;
+        String city;
+        String detail;
+        String shipping;
+        List<AttachmentDraft> attachments = new ArrayList<>();
+    }
+
+    private static class ProductDraft {
+        String title;
+        String brand;
+        String spec;
+        String quantity;
+        String unit;
+        String description;
+    }
+
+    private static class AttachmentDraft {
+        Long id;
+        String fileName;
+        String contentType;
+        String remoteUrl;
+        long sizeBytes;
     }
 
     private static class ProductRow {

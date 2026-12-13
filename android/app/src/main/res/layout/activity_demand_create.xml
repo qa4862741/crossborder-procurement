@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  New demand: one mobile column. Harbour Manifest tokens only.
-  Header states the outcome, sections are flat with 1dp rules, the dashed
-  attachment zone is the single loud element, actions stay fixed at the bottom.
+  New demand: four-step wizard on a single mobile column.
+  01 Products & quantity → 02 Delivery & shipping → 03 Images & files → 04 Review detail.
+  Harbour Manifest tokens only; fixed actions stay at the bottom.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -26,7 +26,7 @@
             android:layout_width="@dimen/icon_button"
             android:layout_height="@dimen/icon_button"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cancel"
+            android:contentDescription="@string/back"
             android:padding="12dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="@color/ink" />
@@ -64,6 +64,105 @@
         android:layout_height="@dimen/stroke_rule"
         android:background="@color/line" />
 
+    <!-- step header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_5"
+        android:paddingTop="@dimen/space_3"
+        android:paddingEnd="@dimen/space_5"
+        android:paddingBottom="@dimen/space_3">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/stepCounter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.12"
+                android:textAppearance="@style/Text.Data"
+                android:textColor="@color/brand"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/saveHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_2"
+                android:text="@string/saved_hint"
+                android:textAppearance="@style/Text.Caption"
+                android:textColor="@color/brand"
+                android:textSize="10.5sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/stepName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/section_products"
+            android:textAppearance="@style/Text.Section"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/stepSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/Text.Caption"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/stepBar1"
+                android:layout_width="0dp"
+                android:layout_height="3dp"
+                android:layout_weight="1"
+                android:background="@color/brand" />
+
+            <View
+                android:id="@+id/stepBar2"
+                android:layout_width="0dp"
+                android:layout_height="3dp"
+                android:layout_marginStart="@dimen/space_1"
+                android:layout_weight="1"
+                android:background="@color/line" />
+
+            <View
+                android:id="@+id/stepBar3"
+                android:layout_width="0dp"
+                android:layout_height="3dp"
+                android:layout_marginStart="@dimen/space_1"
+                android:layout_weight="1"
+                android:background="@color/line" />
+
+            <View
+                android:id="@+id/stepBar4"
+                android:layout_width="0dp"
+                android:layout_height="3dp"
+                android:layout_marginStart="@dimen/space_1"
+                android:layout_weight="1"
+                android:background="@color/line" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_rule"
+        android:background="@color/line" />
+
     <ScrollView
         android:id="@+id/formScroll"
         android:layout_width="match_parent"
@@ -82,319 +181,356 @@
             android:paddingEnd="@dimen/space_5"
             android:paddingBottom="@dimen/space_6">
 
-            <!-- ============ products & quantity ============ -->
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/section_products"
-                android:textAppearance="@style/Text.Section" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/stroke_rule"
-                android:layout_marginTop="@dimen/space_2"
-                android:background="@color/line" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:text="@string/helper_products"
-                android:textAppearance="@style/Text.Caption"
-                android:textSize="11.5sp" />
+            <!-- ============ step 1: products & quantity ============ -->
 
             <LinearLayout
-                android:id="@+id/productRows"
+                android:id="@+id/stepProducts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/addProductButton"
-                style="@style/Widget.CrossBorder.Button.Tonal"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/touch_min"
-                android:layout_marginTop="@dimen/space_3"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="@string/add_another_product"
-                android:textSize="12.5sp" />
-
-            <!-- ============ delivery & shipping ============ -->
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_7"
-                android:text="@string/section_delivery"
-                android:textAppearance="@style/Text.Section" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/stroke_rule"
-                android:layout_marginTop="@dimen/space_2"
-                android:background="@color/line" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/space_2"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/label_country"
-                        android:textAppearance="@style/Text.Label" />
-
-                    <EditText
-                        android:id="@+id/countryInput"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_1"
-                        android:background="@drawable/bg_input_state"
-                        android:hint="@string/destination_country"
-                        android:inputType="textCapWords"
-                        android:maxLines="1"
-                        android:minHeight="@dimen/touch_min"
-                        android:textColor="@color/ink"
-                        android:textColorHint="@color/ink_secondary"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_1"
-                        android:text="@string/helper_country"
-                        android:textAppearance="@style/Text.Caption"
-                        android:textSize="11.5sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/label_city"
-                        android:textAppearance="@style/Text.Label" />
-
-                    <EditText
-                        android:id="@+id/cityInput"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_1"
-                        android:background="@drawable/bg_input_state"
-                        android:hint="@string/destination_city"
-                        android:inputType="textCapWords"
-                        android:maxLines="1"
-                        android:minHeight="@dimen/touch_min"
-                        android:textColor="@color/ink"
-                        android:textColorHint="@color/ink_secondary"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_1"
-                        android:text="@string/helper_city"
-                        android:textAppearance="@style/Text.Caption"
-                        android:textSize="11.5sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                android:text="@string/label_warehouse"
-                android:textAppearance="@style/Text.Label" />
-
-            <EditText
-                android:id="@+id/detailInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1"
-                android:background="@drawable/bg_input_state"
-                android:hint="@string/destination_detail"
-                android:inputType="textMultiLine|textCapSentences"
-                android:maxLines="3"
-                android:minHeight="@dimen/touch_min"
-                android:textColor="@color/ink"
-                android:textColorHint="@color/ink_secondary"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1"
-                android:text="@string/helper_warehouse"
-                android:textAppearance="@style/Text.Caption"
-                android:textSize="11.5sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                android:text="@string/label_shipping_method"
-                android:textAppearance="@style/Text.Label" />
-
-            <EditText
-                android:id="@+id/shippingInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1"
-                android:background="@drawable/bg_input_state"
-                android:hint="@string/shipping_method_hint"
-                android:inputType="textCapWords"
-                android:maxLines="1"
-                android:minHeight="@dimen/touch_min"
-                android:textColor="@color/ink"
-                android:textColorHint="@color/ink_secondary"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1"
-                android:text="@string/shipping_method_helper"
-                android:textAppearance="@style/Text.Caption"
-                android:textSize="11.5sp" />
-
-            <!-- ============ images & files ============ -->
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_7"
-                android:text="@string/section_attachments"
-                android:textAppearance="@style/Text.Section" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/stroke_rule"
-                android:layout_marginTop="@dimen/space_2"
-                android:background="@color/line" />
-
-            <LinearLayout
-                android:id="@+id/uploadBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
-                android:background="@drawable/bg_upload_dashed"
-                android:clickable="true"
-                android:contentDescription="@string/upload_title"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
-                android:minHeight="132dp"
-                android:orientation="vertical"
-                android:padding="@dimen/space_4">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_icon_square"
-                    android:contentDescription="@string/upload_title"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_upload"
-                    app:tint="@color/brand" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
-                    android:text="@string/upload_title"
-                    android:textAppearance="@style/Text.Section"
-                    android:textSize="14.5sp" />
+                android:orientation="vertical">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:gravity="center"
-                    android:text="@string/upload_hint"
+                    android:text="@string/helper_products"
                     android:textAppearance="@style/Text.Caption"
-                    android:textSize="11sp" />
-            </LinearLayout>
+                    android:textSize="11.5sp" />
 
-            <TextView
-                android:id="@+id/attachmentsLimit"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:text="@string/attachments_limit"
-                android:textAppearance="@style/Text.Caption"
-                android:textSize="11.5sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/attachmentCount"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:id="@+id/productRows"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="@style/Text.Data"
-                    android:textColor="@color/ink"
-                    android:textSize="12.5sp" />
+                    android:orientation="vertical" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/addFilesButton"
+                    android:id="@+id/addProductButton"
                     style="@style/Widget.CrossBorder.Button.Tonal"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="@dimen/touch_min"
+                    android:layout_marginTop="@dimen/space_3"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:text="@string/add_files"
-                    android:textSize="12sp" />
+                    android:text="@string/add_another_product"
+                    android:textSize="12.5sp" />
             </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/attachmentGrid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:clipToPadding="false"
-                android:nestedScrollingEnabled="false"
-                android:overScrollMode="never" />
+            <!-- ============ step 2: delivery & shipping ============ -->
 
-            <TextView
-                android:id="@+id/attachmentsFirstProduct"
+            <LinearLayout
+                android:id="@+id/stepDelivery"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:text="@string/attachments_first_product"
-                android:textAppearance="@style/Text.Caption"
-                android:textSize="11.5sp"
-                android:visibility="gone" />
+                android:orientation="vertical"
+                android:visibility="gone">
 
-            <TextView
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_2"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/label_country"
+                            android:textAppearance="@style/Text.Label" />
+
+                        <EditText
+                            android:id="@+id/countryInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_1"
+                            android:background="@drawable/bg_input_state"
+                            android:hint="@string/destination_country"
+                            android:inputType="textCapWords"
+                            android:maxLines="1"
+                            android:minHeight="@dimen/touch_min"
+                            android:textColor="@color/ink"
+                            android:textColorHint="@color/ink_secondary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_1"
+                            android:text="@string/helper_country"
+                            android:textAppearance="@style/Text.Caption"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/label_city"
+                            android:textAppearance="@style/Text.Label" />
+
+                        <EditText
+                            android:id="@+id/cityInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_1"
+                            android:background="@drawable/bg_input_state"
+                            android:hint="@string/destination_city"
+                            android:inputType="textCapWords"
+                            android:maxLines="1"
+                            android:minHeight="@dimen/touch_min"
+                            android:textColor="@color/ink"
+                            android:textColorHint="@color/ink_secondary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_1"
+                            android:text="@string/helper_city"
+                            android:textAppearance="@style/Text.Caption"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:text="@string/label_warehouse"
+                    android:textAppearance="@style/Text.Label" />
+
+                <EditText
+                    android:id="@+id/detailInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    android:background="@drawable/bg_input_state"
+                    android:hint="@string/destination_detail"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:maxLines="3"
+                    android:minHeight="@dimen/touch_min"
+                    android:textColor="@color/ink"
+                    android:textColorHint="@color/ink_secondary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    android:text="@string/helper_warehouse"
+                    android:textAppearance="@style/Text.Caption"
+                    android:textSize="11.5sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:text="@string/label_shipping_method"
+                    android:textAppearance="@style/Text.Label" />
+
+                <EditText
+                    android:id="@+id/shippingInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    android:background="@drawable/bg_input_state"
+                    android:hint="@string/shipping_method_hint"
+                    android:inputType="textCapWords"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/touch_min"
+                    android:textColor="@color/ink"
+                    android:textColorHint="@color/ink_secondary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    android:text="@string/shipping_method_helper"
+                    android:textAppearance="@style/Text.Caption"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <!-- ============ step 3: images & files ============ -->
+
+            <LinearLayout
+                android:id="@+id/stepFiles"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_5"
-                android:background="@drawable/bg_soft"
-                android:padding="@dimen/space_3"
-                android:text="@string/review_note"
-                android:textAppearance="@style/Text.Caption"
-                android:textColor="@color/brand_dark"
-                android:textSize="11.5sp" />
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/uploadBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_upload_dashed"
+                    android:clickable="true"
+                    android:contentDescription="@string/upload_title"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:minHeight="132dp"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_4">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_icon_square"
+                        android:contentDescription="@string/upload_title"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_upload"
+                        app:tint="@color/brand" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:text="@string/upload_title"
+                        android:textAppearance="@style/Text.Section"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="@string/upload_hint"
+                        android:textAppearance="@style/Text.Caption"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/attachmentsLimit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:text="@string/attachments_limit"
+                    android:textAppearance="@style/Text.Caption"
+                    android:textSize="11.5sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/attachmentCount"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/Text.Data"
+                        android:textColor="@color/ink"
+                        android:textSize="12.5sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/addFilesButton"
+                        style="@style/Widget.CrossBorder.Button.Tonal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/touch_min"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:text="@string/add_files"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/attachmentGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never" />
+
+                <TextView
+                    android:id="@+id/attachmentsFirstProduct"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:text="@string/attachments_first_product"
+                    android:textAppearance="@style/Text.Caption"
+                    android:textSize="11.5sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- ============ step 4: review detail ============ -->
+
+            <LinearLayout
+                android:id="@+id/stepReview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/summaryTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/Text.Section"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/summaryMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:textAppearance="@style/Text.Body"
+                    android:textSize="13sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/stroke_rule"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:background="@color/line" />
+
+                <TextView
+                    android:id="@+id/summaryDestination"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:textAppearance="@style/Text.Caption"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/summaryFiles"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    android:textAppearance="@style/Text.Caption"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_5"
+                    android:background="@drawable/bg_soft"
+                    android:padding="@dimen/space_3"
+                    android:text="@string/review_note"
+                    android:textAppearance="@style/Text.Caption"
+                    android:textColor="@color/brand_dark"
+                    android:textSize="11.5sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:text="@string/review_edit_hint"
+                    android:textAppearance="@style/Text.Caption"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
@@ -447,7 +583,7 @@
             android:layout_weight="1.6"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="@string/submit_demand"
+            android:text="@string/next_step"
             android:textSize="13.5sp" />
     </LinearLayout>
 </LinearLayout>
