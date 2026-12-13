@@ -137,7 +137,13 @@ public class DemandCreateActivity extends AppCompatActivity {
 
         binding.formTitle.setText(editMode ? R.string.edit_demand : R.string.add_demand_title);
         binding.backButton.setOnClickListener(v -> previous());
-        binding.cancelButton.setOnClickListener(v -> previous());
+        binding.cancelButton.setOnClickListener(v -> {
+            if (editMode) {
+                attemptClose();
+            } else {
+                saveDraftAndToast();
+            }
+        });
         binding.submitButton.setOnClickListener(v -> next());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -148,6 +154,17 @@ public class DemandCreateActivity extends AppCompatActivity {
 
         binding.uploadBox.setOnClickListener(v -> openImagePicker());
         binding.addFilesButton.setOnClickListener(v -> filePicker.launch(DOC_MIME_TYPES));
+        View[] stepTabs = {binding.stepTab1, binding.stepTab2, binding.stepTab3, binding.stepTab4};
+        for (int i = 0; i < stepTabs.length; i++) {
+            final int target = i;
+            stepTabs[i].setOnClickListener(v -> {
+                if (target < currentStep) {
+                    saveDraft(target);
+                    showStep(target);
+                    flashSaved();
+                }
+            });
+        }
         binding.addProductButton.setVisibility(editMode ? View.GONE : View.VISIBLE);
         binding.addProductButton.setOnClickListener(v -> {
             addProductRow("", "", "", "");
@@ -383,16 +400,31 @@ public class DemandCreateActivity extends AppCompatActivity {
         binding.stepFiles.setVisibility(currentStep == STEP_FILES ? View.VISIBLE : View.GONE);
         binding.stepReview.setVisibility(currentStep == STEP_REVIEW ? View.VISIBLE : View.GONE);
 
-        binding.stepCounter.setText(getString(R.string.step_progress, currentStep + 1, STEP_COUNT));
         binding.stepName.setText(STEP_TITLES[currentStep]);
         binding.stepSubtitle.setText(STEP_SUBTITLES[currentStep]);
-        binding.cancelButton.setText(currentStep == STEP_PRODUCTS ? R.string.cancel : R.string.back);
+        binding.cancelButton.setText(editMode ? R.string.cancel : R.string.save_draft);
+        binding.stepProgress.setProgressCompat(
+                Math.round((currentStep + 1) * 100f / STEP_COUNT), true);
 
-        View[] bars = {binding.stepBar1, binding.stepBar2, binding.stepBar3, binding.stepBar4};
-        int active = ContextCompat.getColor(this, R.color.brand);
-        int inactive = ContextCompat.getColor(this, R.color.line);
-        for (int i = 0; i < bars.length; i++) {
-            bars[i].setBackgroundColor(i <= currentStep ? active : inactive);
+        View[] tabs = {binding.stepTab1, binding.stepTab2, binding.stepTab3, binding.stepTab4};
+        TextView[] numbers = {binding.stepNumber1, binding.stepNumber2,
+                binding.stepNumber3, binding.stepNumber4};
+        TextView[] labels = {binding.stepLabel1, binding.stepLabel2,
+                binding.stepLabel3, binding.stepLabel4};
+        int active = ContextCompat.getColor(this, R.color.flow_accent);
+        int inactive = ContextCompat.getColor(this, R.color.flow_muted);
+        for (int i = 0; i < tabs.length; i++) {
+            boolean selected = i == currentStep;
+            boolean done = i < currentStep;
+            tabs[i].setBackgroundResource(selected
+                    ? R.drawable.bg_flow_tab_active : R.drawable.bg_flow_tab);
+            int color = selected || done ? active : inactive;
+            numbers[i].setTextColor(color);
+            labels[i].setTextColor(color);
+            numbers[i].setTypeface(null, selected
+                    ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            labels[i].setTypeface(null, selected
+                    ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         }
 
         if (currentStep == STEP_REVIEW) {
@@ -463,6 +495,12 @@ public class DemandCreateActivity extends AppCompatActivity {
                 binding.saveHint.setVisibility(View.GONE);
             }
         }, 1400);
+    }
+
+    private void saveDraftAndToast() {
+        saveDraft(currentStep);
+        flashSaved();
+        Toast.makeText(this, R.string.draft_saved, Toast.LENGTH_SHORT).show();
     }
 
     // ============================================================

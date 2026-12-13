@@ -360,6 +360,12 @@
     <string name="section_attachments">Images &amp; files</string>
     <string name="section_review">Review detail</string>
     <string name="step_progress">Step %1$d of %2$d</string>
+    <string name="step_products_short">Products</string>
+    <string name="step_delivery_short">Delivery</string>
+    <string name="step_files_short">Files</string>
+    <string name="step_review_short">Review</string>
+    <string name="save_draft">Save as draft</string>
+    <string name="draft_saved">Draft saved</string>
     <string name="step_products_subtitle">What do you need, and how many?</string>
     <string name="step_delivery_subtitle">Where should we deliver, and how?</string>
     <string name="saved_hint">Saved</string>

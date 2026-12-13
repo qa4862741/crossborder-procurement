@@ -358,6 +358,12 @@
     <string name="section_attachments">图片或附件</string>
     <string name="section_review">确认详情</string>
     <string name="step_progress">第 %1$d 步 / 共 %2$d 步</string>
+    <string name="step_products_short">产品</string>
+    <string name="step_delivery_short">物流</string>
+    <string name="step_files_short">文件</string>
+    <string name="step_review_short">确认</string>
+    <string name="save_draft">保存草稿</string>
+    <string name="draft_saved">草稿已保存</string>
     <string name="step_products_subtitle">需要什么，数量多少？</string>
     <string name="step_delivery_subtitle">送到哪里，如何运输？</string>
     <string name="saved_hint">已保存</string>
