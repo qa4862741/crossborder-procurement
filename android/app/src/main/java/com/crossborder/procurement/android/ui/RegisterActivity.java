@@ -32,15 +32,17 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void submit() {
         String company = text(binding.companyInput);
-        String contact = text(binding.contactInput);
+        String nickname = text(binding.contactInput);
         String username = text(binding.usernameInput);
         String country = text(binding.countryInput).toUpperCase();
-        String channel = text(binding.contactChannelInput);
+        String email = text(binding.contactChannelInput);
+        String areaCode = text(binding.areaCodeInput);
+        String phoneNo = text(binding.phoneInput);
         String password = text(binding.passwordInput);
         String confirm = text(binding.confirmInput);
         binding.errorText.setText("");
 
-        if (company.isEmpty() || contact.isEmpty()) {
+        if (company.isEmpty() || nickname.isEmpty()) {
             binding.errorText.setText(R.string.required);
             return;
         }
@@ -52,6 +54,14 @@ public class RegisterActivity extends AppCompatActivity {
             binding.errorText.setText(R.string.required);
             return;
         }
+        if (email.isEmpty()) {
+            binding.errorText.setText(R.string.required);
+            return;
+        }
+        if (!email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            binding.errorText.setText(R.string.register_email_invalid);
+            return;
+        }
         if (password.length() < 8) {
             binding.errorText.setText(R.string.register_password);
             return;
@@ -61,8 +71,11 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
+        String phonePart = (areaCode + " " + phoneNo).trim();
+        String channel = phonePart.isEmpty() ? email : email + " | " + phonePart;
+
         setLoading(true);
-        Models.RegisterRequest request = new Models.RegisterRequest(company, contact, username,
+        Models.RegisterRequest request = new Models.RegisterRequest(company, nickname, username,
                 password, country, channel, TimeZone.getDefault().getID());
         ApiClient.api().register(request).enqueue(new ApiCallback<Models.LoginResponse>(this) {
             @Override

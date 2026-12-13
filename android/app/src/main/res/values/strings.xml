@@ -15,6 +15,15 @@
     <string name="create_account_subtitle">Set up your company workspace.</string>
     <string name="register_company">Company name</string>
     <string name="register_contact">Contact name</string>
+    <string name="register_nickname">Nickname *</string>
+    <string name="register_nickname_hint">How should we call you?</string>
+    <string name="register_email">Email *</string>
+    <string name="register_country_required">Country *</string>
+    <string name="register_area_code">Area code (optional)</string>
+    <string name="register_phone">Phone (optional)</string>
+    <string name="register_area_code_hint">+90</string>
+    <string name="register_phone_hint">555 123 4567</string>
+    <string name="register_email_invalid">Enter a valid email address</string>
     <string name="register_username">Username</string>
     <string name="register_country">Country</string>
     <string name="register_contact_channel">Email or phone</string>

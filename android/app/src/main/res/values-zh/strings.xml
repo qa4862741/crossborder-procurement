@@ -15,6 +15,15 @@
     <string name="create_account_subtitle">建立你的公司工作区。</string>
     <string name="register_company">公司名称</string>
     <string name="register_contact">联系人</string>
+    <string name="register_nickname">昵称 *</string>
+    <string name="register_nickname_hint">怎么称呼您？</string>
+    <string name="register_email">邮箱 *</string>
+    <string name="register_country_required">国家 *</string>
+    <string name="register_area_code">区号（选填）</string>
+    <string name="register_phone">电话（选填）</string>
+    <string name="register_area_code_hint">+90</string>
+    <string name="register_phone_hint">555 123 4567</string>
+    <string name="register_email_invalid">请输入有效的邮箱</string>
     <string name="register_username">用户名</string>
     <string name="register_country">国家</string>
     <string name="register_contact_channel">邮箱或电话</string>

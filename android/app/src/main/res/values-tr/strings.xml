@@ -15,6 +15,15 @@
     <string name="create_account_subtitle">Şirket çalışma alanınızı oluşturun.</string>
     <string name="register_company">Şirket adı</string>
     <string name="register_contact">İletişim kişisi</string>
+    <string name="register_nickname">Takma ad *</string>
+    <string name="register_nickname_hint">Size nasıl hitap edelim?</string>
+    <string name="register_email">E-posta *</string>
+    <string name="register_country_required">Ülke *</string>
+    <string name="register_area_code">Alan kodu (isteğe bağlı)</string>
+    <string name="register_phone">Telefon (isteğe bağlı)</string>
+    <string name="register_area_code_hint">+90</string>
+    <string name="register_phone_hint">555 123 4567</string>
+    <string name="register_email_invalid">Geçerli bir e-posta girin</string>
     <string name="register_username">Kullanıcı adı</string>
     <string name="register_country">Ülke</string>
     <string name="register_contact_channel">E-posta veya telefon</string>

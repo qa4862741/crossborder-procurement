@@ -103,7 +103,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="@string/register_contact"
+                        android:text="@string/register_nickname"
                         android:textColor="@color/ink"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
@@ -114,7 +114,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
                         android:background="@drawable/bg_input_state"
-                        android:hint="@string/register_contact"
+                        android:hint="@string/register_nickname_hint"
                         android:inputType="textPersonName"
                         android:maxLines="1"
                         android:minHeight="50dp"
@@ -169,7 +169,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/register_country"
+                                android:text="@string/register_country_required"
                                 android:textColor="@color/ink"
                                 android:textSize="11.5sp"
                                 android:textStyle="bold" />
@@ -199,7 +199,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/register_contact_channel"
+                                android:text="@string/register_email"
                                 android:textColor="@color/ink"
                                 android:textSize="11.5sp"
                                 android:textStyle="bold" />
@@ -212,6 +212,75 @@
                                 android:background="@drawable/bg_input_state"
                                 android:hint="@string/hint_email_example"
                                 android:inputType="textEmailAddress"
+                                android:maxLines="1"
+                                android:minHeight="50dp"
+                                android:textColor="@color/ink"
+                                android:textColorHint="@color/ink_secondary"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="10dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/register_area_code"
+                                android:textColor="@color/ink"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <EditText
+                                android:id="@+id/areaCodeInput"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:background="@drawable/bg_input_state"
+                                android:hint="@string/register_area_code_hint"
+                                android:inputType="phone"
+                                android:maxLength="8"
+                                android:maxLines="1"
+                                android:minHeight="50dp"
+                                android:textColor="@color/ink"
+                                android:textColorHint="@color/ink_secondary"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="2.2"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/register_phone"
+                                android:textColor="@color/ink"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <EditText
+                                android:id="@+id/phoneInput"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:background="@drawable/bg_input_state"
+                                android:hint="@string/register_phone_hint"
+                                android:inputType="phone"
+                                android:maxLength="32"
                                 android:maxLines="1"
                                 android:minHeight="50dp"
                                 android:textColor="@color/ink"
