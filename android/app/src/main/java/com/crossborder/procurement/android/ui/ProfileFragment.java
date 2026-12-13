@@ -11,7 +11,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
-import com.crossborder.procurement.android.BuildConfig;
 import com.crossborder.procurement.android.R;
 import com.crossborder.procurement.android.data.SessionManager;
 import com.crossborder.procurement.android.databinding.FragmentProfileBinding;
@@ -44,8 +43,6 @@ public class ProfileFragment extends Fragment {
             binding.contactText.setText(customer.contactName == null ? "-" : customer.contactName);
             binding.countryText.setText(customer.country);
         }
-        binding.serverText.setText(SessionManager.get().getBaseUrl());
-        binding.versionText.setText(BuildConfig.VERSION_NAME);
         binding.logoutButton.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setMessage(R.string.logout_confirm)
                 .setNegativeButton(R.string.cancel, null)
