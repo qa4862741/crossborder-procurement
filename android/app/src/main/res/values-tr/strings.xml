@@ -412,6 +412,9 @@
     <string name="label_model">Model</string>
     <string name="brand_hint">Marka — boş bırakırsanız No Brand</string>
     <string name="label_product_description">Açıklama</string>
+    <string name="add_image">Görsel ekle</string>
+    <string name="remove_image">Görseli kaldır</string>
+    <string name="helper_product_image">İsteğe bağlı. Bu ürünle gösterilir.</string>
     <string name="attachments_first_product">Ekler yalnızca ilk ürüne bağlanır.</string>
     <string name="demands_created">%1$d talep oluşturuldu</string>
     <string name="label_shipping_method">Gönderim yöntemi</string>

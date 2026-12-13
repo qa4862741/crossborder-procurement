@@ -412,6 +412,9 @@
     <string name="label_model">Model</string>
     <string name="brand_hint">Brand — leave empty for No Brand</string>
     <string name="label_product_description">Description</string>
+    <string name="add_image">Add image</string>
+    <string name="remove_image">Remove image</string>
+    <string name="helper_product_image">Optional. Shown with this product.</string>
     <string name="attachments_first_product">Attachments are linked to the first product only.</string>
     <string name="demands_created">%1$d demands created</string>
     <string name="label_shipping_method">Shipping method</string>

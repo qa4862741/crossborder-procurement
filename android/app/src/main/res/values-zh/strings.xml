@@ -410,6 +410,9 @@
     <string name="label_model">型号</string>
     <string name="brand_hint">品牌 — 留空则为无品牌</string>
     <string name="label_product_description">描述</string>
+    <string name="add_image">添加图片</string>
+    <string name="remove_image">移除图片</string>
+    <string name="helper_product_image">选填，随该产品一起展示。</string>
     <string name="attachments_first_product">附件仅关联第一个产品。</string>
     <string name="demands_created">已创建 %1$d 个需求</string>
     <string name="label_shipping_method">出货方式</string>

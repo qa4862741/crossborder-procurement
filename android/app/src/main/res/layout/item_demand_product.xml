@@ -177,6 +177,95 @@
         android:textAppearance="@style/Text.Caption"
         android:textSize="11.5sp" />
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_4"
+        android:text="@string/product_image"
+        android:textAppearance="@style/Text.Label"
+        android:textColor="@color/flow_ink" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/productImageBox"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:layout_marginTop="@dimen/space_1"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        app:cardBackgroundColor="@color/flow_bg"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="0dp"
+        app:strokeColor="#AAB8E6"
+        app:strokeWidth="1dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <ImageView
+                android:id="@+id/productImagePreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/product_image"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/productImagePlaceholder"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@string/add_image"
+                    android:src="@drawable/ic_photo"
+                    app:tint="@color/flow_accent" />
+
+                <TextView
+                    android:id="@+id/productImageText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/add_image"
+                    android:textColor="@color/flow_accent"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/productImageProgress"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:indeterminateTint="@color/flow_accent"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/removeProductImage"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_thumb_delete"
+                android:contentDescription="@string/remove_image"
+                android:padding="10dp"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="@color/white" />
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_1"
+        android:text="@string/helper_product_image"
+        android:textAppearance="@style/Text.Caption"
+        android:textSize="11.5sp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -88,6 +88,7 @@ public class DemandCreateActivity extends AppCompatActivity {
     private static final int STATE_UPLOADING = 0;
     private static final int STATE_DONE = 1;
     private static final int STATE_FAILED = 2;
+    private static final int STATE_EMPTY = 3;
 
     private static final String[] DOC_MIME_TYPES = {
             "application/pdf",
@@ -111,11 +112,21 @@ public class DemandCreateActivity extends AppCompatActivity {
     private boolean uploadInFlight;
     private String initialSnapshot;
     private int currentStep;
+    private ProductRow pendingImageRow;
 
     private final androidx.activity.result.ActivityResultLauncher<PickVisualMediaRequest> imagePicker =
             registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(MAX_ATTACHMENTS), uris -> {
                 if (uris != null && !uris.isEmpty()) {
                     onUrisPicked(uris);
+                }
+            });
+
+    private final androidx.activity.result.ActivityResultLauncher<PickVisualMediaRequest> productImagePicker =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                ProductRow row = pendingImageRow;
+                pendingImageRow = null;
+                if (uri != null && row != null) {
+                    uploadProductImage(row, uri);
                 }
             });
 
@@ -223,6 +234,9 @@ public class DemandCreateActivity extends AppCompatActivity {
         row.lineQty.setText(quantity);
         row.lineUnit.setText(unit);
         row.removeButton.setOnClickListener(v -> removeProductRow(productRow));
+        row.productImageBox.setOnClickListener(v -> pickProductImage(productRow));
+        row.removeProductImage.setOnClickListener(v -> clearProductImage(productRow));
+        updateProductImageUi(productRow);
         clearErrorOnEdit(row.lineTitle);
         clearErrorOnEdit(row.lineBrand);
         clearErrorOnEdit(row.lineSpec);
@@ -257,6 +271,143 @@ public class DemandCreateActivity extends AppCompatActivity {
                     !editMode && multiple ? View.VISIBLE : View.GONE);
         }
         binding.attachmentsFirstProduct.setVisibility(multiple ? View.VISIBLE : View.GONE);
+    }
+
+    private void pickProductImage(ProductRow row) {
+        if (loading || row.imageState == STATE_UPLOADING) {
+            return;
+        }
+        pendingImageRow = row;
+        productImagePicker.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
+    }
+
+    private void uploadProductImage(ProductRow row, Uri uri) {
+        if (row == null) {
+            return;
+        }
+        String name = fileName(uri);
+        String contentType = getContentResolver().getType(uri);
+        if (!isSupportedImage(name, contentType)) {
+            showFormError(getString(R.string.error_attachment_type));
+            return;
+        }
+        long size = sizeOf(uri);
+        if (size > MAX_FILE_BYTES) {
+            showFormError(getString(R.string.error_file_too_large));
+            return;
+        }
+        row.imageLocalUri = uri;
+        row.imageAttachmentId = null;
+        row.imageRemoteUrl = null;
+        row.imageFileName = name;
+        row.imageContentType = contentType;
+        row.imageSizeBytes = size;
+        row.imageErrorMessage = null;
+        row.imageState = STATE_UPLOADING;
+        updateProductImageUi(row);
+        try {
+            byte[] bytes = readBytes(uri);
+            if (bytes.length > MAX_FILE_BYTES) {
+                failProductImage(row, getString(R.string.error_file_too_large));
+                return;
+            }
+            if (contentType == null) {
+                contentType = "image/jpeg";
+            }
+            RequestBody body = RequestBody.create(MediaType.parse(contentType), bytes);
+            MultipartBody.Part part = MultipartBody.Part.createFormData("file", name, body);
+            ApiClient.api().upload(part).enqueue(new ApiCallback<Models.Attachment>(this) {
+                @Override
+                public void onSuccess(Models.Attachment data) {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    if (data == null || data.id == null) {
+                        failProductImage(row, getString(R.string.error_file_upload));
+                        return;
+                    }
+                    row.imageAttachmentId = data.id;
+                    row.imageRemoteUrl = data.url;
+                    row.imageFileName = data.fileName == null ? row.imageFileName : data.fileName;
+                    row.imageContentType = data.contentType;
+                    row.imageSizeBytes = data.sizeBytes;
+                    row.imageState = STATE_DONE;
+                    row.imageErrorMessage = null;
+                    updateProductImageUi(row);
+                }
+
+                @Override
+                public void onError(String message) {
+                    failProductImage(row, message);
+                }
+            });
+        } catch (Exception ex) {
+            failProductImage(row, getString(R.string.error_file_upload));
+        }
+    }
+
+    private void failProductImage(ProductRow row, String message) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        row.imageState = STATE_FAILED;
+        row.imageErrorMessage = message;
+        updateProductImageUi(row);
+        showFormError(message);
+    }
+
+    private void updateProductImageUi(ProductRow row) {
+        boolean hasImage = row.imageLocalUri != null || row.imageAttachmentId != null;
+        boolean showPreview = hasImage && row.imageState != STATE_FAILED;
+        row.binding.productImagePreview.setVisibility(showPreview ? View.VISIBLE : View.GONE);
+        row.binding.productImagePlaceholder.setVisibility(showPreview ? View.GONE : View.VISIBLE);
+        row.binding.productImageProgress.setVisibility(
+                row.imageState == STATE_UPLOADING ? View.VISIBLE : View.GONE);
+        row.binding.removeProductImage.setVisibility(
+                row.imageState == STATE_DONE ? View.VISIBLE : View.GONE);
+        if (!showPreview) {
+            return;
+        }
+        if (row.imageLocalUri != null) {
+            Glide.with(this)
+                    .load(row.imageLocalUri)
+                    .centerCrop()
+                    .into(row.binding.productImagePreview);
+        } else {
+            String url = row.imageRemoteUrl;
+            if (url == null && row.imageAttachmentId != null) {
+                url = "/api/attachments/" + row.imageAttachmentId;
+            }
+            ImageLoader.load(row.binding.productImagePreview, url);
+        }
+    }
+
+    private void clearProductImage(ProductRow row) {
+        if (row.imageState == STATE_UPLOADING) {
+            return;
+        }
+        row.imageLocalUri = null;
+        row.imageAttachmentId = null;
+        row.imageRemoteUrl = null;
+        row.imageFileName = null;
+        row.imageContentType = null;
+        row.imageSizeBytes = 0;
+        row.imageErrorMessage = null;
+        row.imageState = STATE_EMPTY;
+        row.binding.productImagePreview.setImageDrawable(null);
+        updateProductImageUi(row);
+    }
+
+    private boolean isSupportedImage(String name, String contentType) {
+        if (contentType != null) {
+            return "image/jpeg".equals(contentType) || "image/png".equals(contentType)
+                    || "image/webp".equals(contentType);
+        }
+        String lower = name == null ? "" : name.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".jpg") || lower.endsWith(".jpeg")
+                || lower.endsWith(".png") || lower.endsWith(".webp");
     }
 
     private void prefillFromProduct() {
@@ -524,6 +675,13 @@ public class DemandCreateActivity extends AppCompatActivity {
             product.quantity = text(row.binding.lineQty);
             product.unit = text(row.binding.lineUnit);
             product.description = text(row.binding.lineDescription);
+            if (row.imageState == STATE_DONE && row.imageAttachmentId != null) {
+                product.imageAttachmentId = row.imageAttachmentId;
+                product.imageFileName = row.imageFileName;
+                product.imageContentType = row.imageContentType;
+                product.imageRemoteUrl = row.imageRemoteUrl;
+                product.imageSizeBytes = row.imageSizeBytes;
+            }
             draft.products.add(product);
         }
         draft.country = text(binding.countryInput);
@@ -575,6 +733,15 @@ public class DemandCreateActivity extends AppCompatActivity {
                     product.unit == null ? "" : product.unit);
             row.binding.lineBrand.setText(product.brand == null ? "" : product.brand);
             row.binding.lineDescription.setText(product.description == null ? "" : product.description);
+            if (product.imageAttachmentId != null) {
+                row.imageAttachmentId = product.imageAttachmentId;
+                row.imageFileName = product.imageFileName;
+                row.imageContentType = product.imageContentType;
+                row.imageRemoteUrl = product.imageRemoteUrl;
+                row.imageSizeBytes = product.imageSizeBytes;
+                row.imageState = STATE_DONE;
+                updateProductImageUi(row);
+            }
         }
         binding.countryInput.setText(draft.country == null ? "" : draft.country);
         binding.cityInput.setText(draft.city == null ? "" : draft.city);
@@ -622,7 +789,9 @@ public class DemandCreateActivity extends AppCompatActivity {
                     .append(text(row.binding.lineSpec)).append('\u0001')
                     .append(text(row.binding.lineQty)).append('\u0001')
                     .append(text(row.binding.lineUnit)).append('\u0001')
-                    .append(text(row.binding.lineDescription)).append('\u0002');
+                    .append(text(row.binding.lineDescription)).append('\u0001')
+                    .append(row.imageAttachmentId == null ? "" : row.imageAttachmentId)
+                    .append('\u0002');
         }
         builder.append(text(binding.countryInput)).append('\u0001')
                 .append(text(binding.cityInput)).append('\u0001')
@@ -765,7 +934,12 @@ public class DemandCreateActivity extends AppCompatActivity {
             request.destinationCity = city;
             request.destinationDetail = detail;
             request.shippingMethod = text(binding.shippingInput);
-            request.attachmentIds = currentAttachmentIds();
+            List<Long> attachmentIds = new ArrayList<>();
+            if (row.imageAttachmentId != null) {
+                attachmentIds.add(row.imageAttachmentId);
+            }
+            attachmentIds.addAll(currentAttachmentIds());
+            request.attachmentIds = attachmentIds;
             request.expectedVersionNo = expectedVersionNo;
             ApiClient.api().updateDemand(demandId, request)
                     .enqueue(new ApiCallback<Models.DemandDetail>(this) {
@@ -808,7 +982,14 @@ public class DemandCreateActivity extends AppCompatActivity {
         request.destinationCity = city;
         request.destinationDetail = detail;
         request.shippingMethod = text(binding.shippingInput);
-        request.attachmentIds = index == 0 ? currentAttachmentIds() : new ArrayList<>();
+        List<Long> attachmentIds = new ArrayList<>();
+        if (row.imageAttachmentId != null) {
+            attachmentIds.add(row.imageAttachmentId);
+        }
+        if (index == 0) {
+            attachmentIds.addAll(currentAttachmentIds());
+        }
+        request.attachmentIds = attachmentIds;
         String key = productRows.size() == 1 ? idempotencyKey : idempotencyKey + "-" + index;
         ApiClient.api().createDemand(key, request)
                 .enqueue(new ApiCallback<Models.DemandDetail>(this) {
@@ -1073,6 +1254,11 @@ public class DemandCreateActivity extends AppCompatActivity {
     }
 
     private boolean hasUploading() {
+        for (ProductRow row : productRows) {
+            if (row.imageState == STATE_UPLOADING) {
+                return true;
+            }
+        }
         for (AttachmentItem item : attachments) {
             if (item.state == STATE_UPLOADING) {
                 return true;
@@ -1191,6 +1377,11 @@ public class DemandCreateActivity extends AppCompatActivity {
         String quantity;
         String unit;
         String description;
+        Long imageAttachmentId;
+        String imageFileName;
+        String imageContentType;
+        String imageRemoteUrl;
+        long imageSizeBytes;
     }
 
     private static class AttachmentDraft {
@@ -1203,6 +1394,14 @@ public class DemandCreateActivity extends AppCompatActivity {
 
     private static class ProductRow {
         final ItemDemandProductBinding binding;
+        Uri imageLocalUri;
+        Long imageAttachmentId;
+        String imageFileName;
+        String imageContentType;
+        String imageRemoteUrl;
+        long imageSizeBytes;
+        String imageErrorMessage;
+        int imageState = STATE_EMPTY;
 
         ProductRow(ItemDemandProductBinding binding) {
             this.binding = binding;
