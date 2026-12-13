@@ -97,11 +97,30 @@ public class DemandListFragment extends Fragment {
                 name = user.username;
             }
         }
+        name = cleanDisplayName(name);
+        if (name == null && user != null) {
+            name = user.username;
+        }
         if (name == null || name.isBlank()) {
             name = getString(R.string.app_name);
         }
         binding.greetingText.setText(R.string.home_good_morning);
         binding.homeTitle.setText(getString(R.string.home_hello, name));
+    }
+
+    /**
+     * Legacy demo data was written through an ASCII-only path, so some rows carry
+     * literal '?' placeholders where CJK characters used to be. Showing glyph
+     * noise in the greeting is worse than falling back to the account name.
+     * (The underlying row is repaired through PUT /api/auth/me; this guard only
+     * protects the first frame on an un-repaired database.)
+     */
+    private String cleanDisplayName(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String cleaned = raw.replaceAll("\\s*\\?{2,}\\s*$", "").trim();
+        return cleaned.isEmpty() ? null : cleaned;
     }
 
     private void resetStatusFilter() {
@@ -131,7 +150,7 @@ public class DemandListFragment extends Fragment {
             chip.setTextColor(ContextCompat.getColorStateList(requireContext(), R.color.home_chip_text));
             chip.setChipStrokeColorResource(R.color.home_line);
             chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
-            chip.setChipCornerRadius(getResources().getDisplayMetrics().density * 18);
+            chip.setChipCornerRadius(getResources().getDimension(R.dimen.radius_field));
             chip.setCheckedIconVisible(false);
             chip.setEnsureMinTouchTargetSize(true);
             chip.setFocusable(false);
@@ -155,12 +174,6 @@ public class DemandListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (getActivity() != null) {
-            getActivity().getWindow().setStatusBarColor(
-                    ContextCompat.getColor(requireContext(), R.color.home_bg_top));
-            getActivity().getWindow().setNavigationBarColor(
-                    ContextCompat.getColor(requireContext(), R.color.home_card));
-        }
         load(false);
     }
 
@@ -228,12 +241,6 @@ public class DemandListFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (getActivity() != null) {
-            getActivity().getWindow().setStatusBarColor(
-                    ContextCompat.getColor(requireContext(), R.color.background));
-            getActivity().getWindow().setNavigationBarColor(
-                    ContextCompat.getColor(requireContext(), R.color.surface));
-        }
         binding = null;
     }
 }

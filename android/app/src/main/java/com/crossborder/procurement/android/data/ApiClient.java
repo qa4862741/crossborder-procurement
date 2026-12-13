@@ -21,18 +21,31 @@ public final class ApiClient {
     private ApiClient() {
     }
 
+    /**
+     * Base URL compiled into the APK by Gradle buildConfigField (API_BASE_URL).
+     * Override at build time with -PapiBaseUrl=...; at runtime the login screen
+     * may persist a manual server override through {@link #setBaseUrl(String)}.
+     */
+    public static String buildConfigBaseUrl() {
+        return BuildConfig.API_BASE_URL;
+    }
+
+    public static synchronized String currentBaseUrl() {
+        return SessionManager.get().getBaseUrl();
+    }
+
     public static synchronized void init(Context context) {
-        build(SessionManager.get().getBaseUrl());
+        build(currentBaseUrl());
     }
 
     public static synchronized void setBaseUrl(String baseUrl) {
         SessionManager.get().setBaseUrl(baseUrl);
-        build(SessionManager.get().getBaseUrl());
+        build(currentBaseUrl());
     }
 
     public static synchronized ApiService api() {
         if (service == null) {
-            build(SessionManager.get().getBaseUrl());
+            build(currentBaseUrl());
         }
         return service;
     }

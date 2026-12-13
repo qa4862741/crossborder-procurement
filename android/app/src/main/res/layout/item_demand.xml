@@ -9,7 +9,7 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/home_card"
-    app:cardCornerRadius="22dp"
+    app:cardCornerRadius="@dimen/radius_sheet"
     app:cardElevation="0dp"
     app:strokeColor="@color/home_line"
     app:strokeWidth="1dp">
@@ -32,7 +32,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@string/new_demand"
                 android:src="@drawable/ic_demand"
-                app:tint="@color/home_accent" />
+                app:tint="@color/home_accent_dark" />
         </FrameLayout>
 
         <LinearLayout

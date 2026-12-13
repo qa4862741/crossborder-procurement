@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Catalogue row: thumbnail, identity, then a right-aligned money/MOQ column. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Catalogue card: thumbnail, identity, then a right-aligned money/MOQ column. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Card.CrossBorder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginBottom="@dimen/space_3"
     android:clickable="true"
     android:focusable="true"
-    android:orientation="vertical"
-    android:paddingTop="@dimen/space_3"
-    android:paddingBottom="@dimen/space_1">
+    android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:padding="@dimen/space_4">
 
         <FrameLayout
             android:layout_width="72dp"
@@ -34,7 +34,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:textColor="@color/brand_dark"
+                android:textColor="@color/home_accent_dark"
                 android:textSize="28sp"
                 android:textStyle="bold" />
         </FrameLayout>
@@ -82,7 +82,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/Text.Data"
-                android:textColor="@color/ink_secondary"
+                android:textColor="@color/home_muted"
                 android:textSize="10.5sp" />
         </LinearLayout>
 
@@ -99,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="end"
                 android:textAppearance="@style/Text.DataLarge"
-                android:textColor="@color/brand_dark"
+                android:textColor="@color/home_accent_dark"
                 android:textSize="15sp" />
 
             <TextView
@@ -109,14 +109,8 @@
                 android:layout_marginTop="2dp"
                 android:gravity="end"
                 android:textAppearance="@style/Text.Data"
-                android:textColor="@color/ink_secondary"
+                android:textColor="@color/home_muted"
                 android:textSize="10.5sp" />
         </LinearLayout>
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/stroke_rule"
-        android:layout_marginTop="@dimen/space_3"
-        android:background="@color/line" />
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

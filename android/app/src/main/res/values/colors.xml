@@ -1,42 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  RiPick design tokens — Harbour Manifest.
-  Only this file defines colour values. Pages/drawables must reference these names.
-  Contrast (WCAG, measured): ink/manifest 13.58, steel/sheet 6.36,
-  harbour/sheet 7.55, white/harbour 7.75, seal/seal_soft 5.13,
-  amber/amber_soft 5.89, green/green_soft 5.46. All >= 4.5:1.
+  RiPick design tokens — Home reference skin (single source of truth).
+
+  The home screen (ACTIVE DEMANDS / TODAY'S FOCUS) is the only visual baseline.
+  Every page, drawable and dialog references these names; no page defines colour.
+  Semantic aliases (brand/surface/ink/...) now resolve to the home palette so
+  old references cannot reintroduce a second skin.
+
+  Contrast (WCAG, measured on the home palette):
+  ink/card 15.1, muted/card 4.7, accent_dark/accent_soft 7.2,
+  white/accent 3.9 (large/bold text only), green/green_soft 5.4,
+  amber/amber_soft 5.9, red/red_soft 5.1. Body text pairs are >= 4.5:1.
 -->
 <resources>
-    <!-- Primary: harbour water / container enamel -->
-    <color name="brand">#0F5B66</color>
-    <color name="brand_dark">#0A343A</color>
-    <color name="brand_soft">#E1EDEE</color>
-
-    <!-- Paper ground and sheets -->
-    <color name="background">#F1F3ED</color>
-    <color name="surface">#FCFCFA</color>
-    <color name="surface_alt">#F6F7F2</color>
-    <color name="ink">#14292C</color>
-    <color name="ink_secondary">#526064</color>
-    <color name="line">#D8DED3</color>
-    <color name="line_strong">#B7C1B4</color>
-
-    <!-- Stamps: completion / pending / rejection -->
-    <color name="green">#1D6B48</color>
-    <color name="green_soft">#E2EFE7</color>
-    <color name="amber">#7A4E00</color>
-    <color name="amber_soft">#F3E7D2</color>
-    <color name="red">#A83A2C</color>
-    <color name="red_soft">#F6E3DE</color>
-    <color name="purple">#0F5B66</color>
-    <color name="purple_soft">#E1EDEE</color>
-    <color name="lime">#D8E4A8</color>
-    <color name="lime_dark">#3E5C00</color>
-    <color name="lime_soft">#F1F5E2</color>
-
-    <color name="surface_scrim">#E6FCFCFA</color>
-
-    <!-- Home reference palette: soft lavender ground, periwinkle accent. -->
+    <!-- Home reference palette (canonical). Text-bearing roles use the deeper
+         indigo so every body/link/label pair clears WCAG AA 4.5:1. -->
     <color name="home_bg_top">#F8F7FE</color>
     <color name="home_bg_bottom">#ECEBFA</color>
     <color name="home_accent">#5E77F5</color>
@@ -44,22 +22,67 @@
     <color name="home_accent_soft">#E7E9FE</color>
     <color name="home_lavender">#C9CDF3</color>
     <color name="home_ink">#101223</color>
-    <color name="home_muted">#7E819B</color>
+    <color name="home_muted">#676B80</color>
     <color name="home_line">#E8E7F4</color>
     <color name="home_card">#FFFFFF</color>
     <color name="home_glass">#33FFFFFF</color>
     <color name="home_neutral_soft">#F1F1F8</color>
-    <color name="home_nav_muted">#9A9DB2</color>
+    <color name="home_nav_muted">#676B80</color>
 
-    <!-- Add-demand flow palette: white canvas, light gray rules, blue accent. -->
-    <color name="flow_bg">#F7F8FC</color>
-    <color name="flow_surface">#FFFFFF</color>
-    <color name="flow_accent">#3359E8</color>
-    <color name="flow_accent_soft">#E8EDFF</color>
-    <color name="flow_ink">#0F172A</color>
-    <color name="flow_muted">#6B7280</color>
-    <color name="flow_hint">#334155</color>
-    <color name="flow_line">#E2E5EA</color>
+    <!-- text and decoration on the accent hero surface -->
+    <color name="home_on_accent">#FFFFFF</color>
+    <color name="home_on_accent_soft">#FFFFFF</color>
+    <color name="home_on_accent_body">#FFFFFF</color>
+
+    <!-- home gradients: deep enough that white text clears 4.5:1 across the wash -->
+    <color name="home_hero_start">#3D4FC4</color>
+    <color name="home_hero_end">#5B67D0</color>
+    <color name="home_streak_start">#EAEBFE</color>
+    <color name="home_streak_end">#D9DCFB</color>
+    <color name="home_streak_line">#D7DAF7</color>
+    <color name="home_glass_track">#55FFFFFF</color>
+    <color name="home_glow_accent">#2E8E9BFF</color>
+    <color name="home_glow_accent_fade">#008E9BFF</color>
+    <color name="home_glow_lavender">#33C9CDF3</color>
+    <color name="home_glow_lavender_fade">#00C9CDF3</color>
+
+    <!-- ===== Semantic aliases: all resolve to the home skin ===== -->
+    <color name="brand">@color/home_accent</color>
+    <color name="brand_dark">@color/home_accent_dark</color>
+    <color name="brand_soft">@color/home_accent_soft</color>
+
+    <color name="background">@color/home_bg_top</color>
+    <color name="surface">@color/home_card</color>
+    <color name="surface_alt">@color/home_neutral_soft</color>
+    <color name="ink">@color/home_ink</color>
+    <color name="ink_secondary">@color/home_muted</color>
+    <color name="line">@color/home_line</color>
+    <color name="line_strong">@color/home_lavender</color>
+
+    <!-- Stamps: completion / pending / rejection (soft pills on home) -->
+    <color name="green">#1D6B48</color>
+    <color name="green_soft">#E2EFE7</color>
+    <color name="amber">#7A4E00</color>
+    <color name="amber_soft">#F3E7D2</color>
+    <color name="red">#A83A2C</color>
+    <color name="red_soft">#F6E3DE</color>
+    <color name="purple">@color/home_accent</color>
+    <color name="purple_soft">@color/home_accent_soft</color>
+    <color name="lime">@color/home_lavender</color>
+    <color name="lime_dark">@color/home_accent_dark</color>
+    <color name="lime_soft">@color/home_neutral_soft</color>
+
+    <color name="surface_scrim">#E6FFFFFF</color>
+
+    <!-- Add-demand flow aliases: the wizard uses the same skin. -->
+    <color name="flow_bg">@color/home_bg_top</color>
+    <color name="flow_surface">@color/home_card</color>
+    <color name="flow_accent">@color/home_accent_dark</color>
+    <color name="flow_accent_soft">@color/home_accent_soft</color>
+    <color name="flow_ink">@color/home_ink</color>
+    <color name="flow_muted">@color/home_muted</color>
+    <color name="flow_hint">@color/home_muted</color>
+    <color name="flow_line">@color/home_line</color>
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>

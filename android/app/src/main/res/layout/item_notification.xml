@@ -1,58 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Update register row with an unread mark. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Update card with an unread mark. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Card.CrossBorder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginBottom="@dimen/space_3"
     android:clickable="true"
     android:focusable="true"
-    android:orientation="horizontal"
-    android:paddingTop="@dimen/space_3"
-    android:paddingBottom="@dimen/space_1">
-
-    <View
-        android:id="@+id/unreadDot"
-        android:layout_width="7dp"
-        android:layout_height="7dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="@dimen/space_2"
-        android:background="@drawable/bg_dot" />
+    android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingBottom="@dimen/space_3">
-
-        <TextView
-            android:id="@+id/titleText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textAppearance="@style/Text.Section"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/bodyText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textAppearance="@style/Text.Body"
-            android:textSize="12.5sp" />
-
-        <TextView
-            android:id="@+id/timeText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_1"
-            android:textAppearance="@style/Text.Data"
-            android:textColor="@color/ink_secondary"
-            android:textSize="10sp" />
+        android:orientation="horizontal"
+        android:padding="@dimen/space_4">
 
         <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/stroke_rule"
-            android:layout_marginTop="@dimen/space_3"
-            android:background="@color/line" />
+            android:id="@+id/unreadDot"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="@dimen/space_2"
+            android:background="@drawable/bg_dot" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/titleText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/Text.Section"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/bodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/Text.Body"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/timeText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1"
+                android:textAppearance="@style/Text.Data"
+                android:textColor="@color/home_muted"
+                android:textSize="10sp" />
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@drawable/bg_home_gradient">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -36,16 +36,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/touch_min"
                 android:layout_marginTop="@dimen/space_3"
-                android:background="@drawable/bg_placeholder"
+                android:background="@drawable/bg_home_pill"
                 android:minHeight="@dimen/touch_min"
                 android:paddingStart="@dimen/space_3"
                 android:paddingEnd="@dimen/space_3" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/stroke_rule"
-                android:layout_marginTop="@dimen/space_4"
-                android:background="@color/line" />
         </LinearLayout>
 
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -83,7 +77,7 @@
                         android:alpha="0.3"
                         android:contentDescription="@string/empty"
                         android:src="@drawable/ic_group"
-                        app:tint="@color/ink_secondary" />
+                        app:tint="@color/home_accent_dark" />
 
                     <TextView
                         android:layout_width="wrap_content"

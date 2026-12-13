@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Release (and default) network policy: HTTPS only.
-  Cleartext HTTP is forbidden, so a production API address must be https://.
-  The debug variant overrides this file with src/debug/res/xml/network_security_config.xml
-  which permits cleartext for local development (10.0.2.2 / LAN hosts).
+    Release/default network policy: HTTPS only. Cleartext HTTP is rejected.
+    The debug source set overrides this file with a permissive policy so the
+    emulator/LAN backend (http://10.0.2.2:8080/) keeps working during development.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">

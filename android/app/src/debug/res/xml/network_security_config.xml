@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Debug builds only: allow cleartext HTTP so the emulator can talk to a local
-  backend at http://10.0.2.2:8080/ (or a LAN address entered on the login
-  screen). This file is NOT part of release builds.
+    Debug-only network policy: allow cleartext HTTP so the app can reach a local
+    backend (emulator 10.0.2.2 or a LAN address) without HTTPS.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">

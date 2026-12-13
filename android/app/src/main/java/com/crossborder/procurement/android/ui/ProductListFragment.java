@@ -111,7 +111,7 @@ public class ProductListFragment extends Fragment {
                             requireContext(), R.color.chip_text));
                     chip.setChipStrokeColorResource(R.color.line);
                     chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
-                    chip.setChipCornerRadius(getResources().getDisplayMetrics().density * 2);
+                    chip.setChipCornerRadius(getResources().getDimension(R.dimen.radius_field));
                     chip.setCheckedIconVisible(false);
                     chip.setEnsureMinTouchTargetSize(true);
                     chip.setTextSize(12.5f);

@@ -141,6 +141,9 @@ public class DemandCreateActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // The wizard's footer actions must stay above the keyboard.
+        getWindow().setSoftInputMode(
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         binding = ActivityDemandCreateBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         demandId = getIntent().getLongExtra("demandId", 0L);

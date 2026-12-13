@@ -21,6 +21,8 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setSoftInputMode(
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         if (SessionManager.get().isLoggedIn()) {
             startActivity(new Intent(this, MainActivity.class));
             finish();

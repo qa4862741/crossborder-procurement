@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Home canvas: soft lavender vertical wash with two low-contrast glows. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape>
@@ -14,10 +15,10 @@
         android:height="360dp">
         <shape android:shape="oval">
             <gradient
-                android:centerColor="#008E9BFF"
-                android:endColor="#008E9BFF"
+                android:centerColor="@color/home_glow_accent_fade"
+                android:endColor="@color/home_glow_accent_fade"
                 android:gradientRadius="190dp"
-                android:startColor="#2E8E9BFF"
+                android:startColor="@color/home_glow_accent"
                 android:type="radial" />
         </shape>
     </item>
@@ -27,10 +28,10 @@
         android:height="300dp">
         <shape android:shape="oval">
             <gradient
-                android:centerColor="#00C9CDF3"
-                android:endColor="#00C9CDF3"
+                android:centerColor="@color/home_glow_lavender_fade"
+                android:endColor="@color/home_glow_lavender_fade"
                 android:gradientRadius="170dp"
-                android:startColor="#33C9CDF3"
+                android:startColor="@color/home_glow_lavender"
                 android:type="radial" />
         </shape>
     </item>

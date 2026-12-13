@@ -26,8 +26,8 @@ def hasReleaseKeystore = releaseKeystoreFile != null && releaseKeystoreFile.exis
 //   -PversionCode=2 -PversionName=1.0.1       release version override
 //
 // Defaults: debug -> http://10.0.2.2:8080/ (emulator host loopback),
-//           release -> https://api.example.com/ (placeholder until the real
-//           public backend address is decided; rebuild with -PapiBaseUrl=...).
+//           release -> https://api.example.com/ (placeholder; rebuild with
+//           -PapiBaseUrl=... once the public backend address is known).
 // ---------------------------------------------------------------------------
 def versionCodeOverride = project.findProperty('versionCode')
 def versionNameOverride = project.findProperty('versionName')
@@ -70,6 +70,8 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Release builds must use HTTPS; the network security config also
+            // rejects cleartext traffic for this variant.
             buildConfigField "String", "API_BASE_URL", javaString(releaseApiBaseUrl)
             if (hasReleaseKeystore) {
                 signingConfig signingConfigs.release

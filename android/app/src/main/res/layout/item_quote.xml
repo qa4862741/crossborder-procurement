@@ -1,80 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Register entry: quote/demand id left, stamp right, quantity and update date on one line. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Quotation row: home-style white card, stamp pill, title, quantity and date. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Card.CrossBorder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginBottom="@dimen/space_3"
     android:clickable="true"
     android:focusable="true"
-    android:orientation="vertical"
-    android:paddingTop="@dimen/space_3"
-    android:paddingBottom="@dimen/space_1">
+    android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:padding="@dimen/space_4">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/quoteNoText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/Text.Data"
+                android:textColor="@color/home_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/statusText"
+                style="@style/Text.Stamp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_2"
+                android:background="@drawable/bg_stamp_neutral"
+                android:maxLines="2" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/quoteNoText"
-            android:layout_width="0dp"
+            android:id="@+id/titleText"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textAppearance="@style/Text.Data"
-            android:textColor="@color/ink_secondary"
-            android:textSize="11sp" />
+            android:layout_marginTop="@dimen/space_1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/Text.Section"
+            android:textSize="16sp" />
 
-        <TextView
-            android:id="@+id/statusText"
-            style="@style/Text.Stamp"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_2"
-            android:background="@drawable/bg_stamp_neutral"
-            android:maxLines="2" />
+            android:layout_marginTop="@dimen/space_1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/quantityText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/Text.Data"
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:id="@+id/updatedText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_2"
+                android:gravity="end"
+                android:textAppearance="@style/Text.Data"
+                android:textColor="@color/home_muted"
+                android:textSize="10.5sp" />
+        </LinearLayout>
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/titleText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_1"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:textAppearance="@style/Text.Section"
-        android:textSize="16sp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_1"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/quantityText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textAppearance="@style/Text.Data"
-            android:textSize="12.5sp" />
-
-        <TextView
-            android:id="@+id/updatedText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_2"
-            android:gravity="end"
-            android:textAppearance="@style/Text.Data"
-            android:textColor="@color/ink_secondary"
-            android:textSize="10.5sp" />
-    </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/stroke_rule"
-        android:layout_marginTop="@dimen/space_3"
-        android:background="@color/line" />
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

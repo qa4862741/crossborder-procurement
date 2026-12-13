@@ -16,6 +16,7 @@ backend/storage/
 *.apk
 *.aab
 deliverables/*.jar
+/.backend-run/
 
 # Release signing material — local only, never commit (losing the key breaks upgrades).
 android/keystore.properties

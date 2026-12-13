@@ -8,13 +8,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/flow_bg"
+    android:background="@drawable/bg_home_gradient"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/flow_surface"
         android:orientation="vertical">
 
         <LinearLayout
@@ -303,7 +302,7 @@
                     android:textColor="@color/flow_accent"
                     android:textSize="12.5sp"
                     app:backgroundTint="@color/flow_accent_soft"
-                    app:cornerRadius="12dp" />
+                    app:cornerRadius="@dimen/radius_field" />
             </LinearLayout>
 
             <!-- ============ step 2: delivery & shipping ============ -->
@@ -542,7 +541,7 @@
                         android:textColor="@color/flow_accent"
                         android:textSize="12sp"
                         app:backgroundTint="@color/flow_accent_soft"
-                        app:cornerRadius="12dp" />
+                        app:cornerRadius="@dimen/radius_field" />
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -675,16 +674,16 @@
         android:layout_height="@dimen/stroke_rule"
         android:background="@color/flow_line" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/flow_surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/space_5"
-        android:paddingTop="@dimen/space_3"
-        android:paddingEnd="@dimen/space_5"
-        android:paddingBottom="@dimen/space_3">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/home_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_5"
+            android:paddingTop="@dimen/space_3"
+            android:paddingEnd="@dimen/space_5"
+            android:paddingBottom="@dimen/space_3">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cancelButton"
@@ -699,7 +698,7 @@
             android:textColor="@color/flow_accent"
             android:textSize="13.5sp"
             app:backgroundTint="@color/flow_accent_soft"
-            app:cornerRadius="12dp" />
+            app:cornerRadius="@dimen/radius_field" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/submitButton"
@@ -713,6 +712,6 @@
             android:textColor="@color/white"
             android:textSize="13.5sp"
             app:backgroundTint="@color/flow_accent"
-            app:cornerRadius="12dp" />
+            app:cornerRadius="@dimen/radius_field" />
     </LinearLayout>
 </LinearLayout>

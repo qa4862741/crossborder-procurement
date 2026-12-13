@@ -25,6 +25,9 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # Bind all interfaces locally; the deployment unit narrows this to
+  # 127.0.0.1 when Caddy terminates HTTPS in front of the app.
+  address: ${SERVER_ADDRESS:0.0.0.0}
   error:
     include-message: never
     include-stacktrace: never
