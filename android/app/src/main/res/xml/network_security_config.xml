@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Release/default network policy: HTTPS only. Cleartext HTTP is rejected.
+    The debug source set overrides this file with a permissive policy so the
+    emulator/LAN backend (http://10.0.2.2:8080/) keeps working during development.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

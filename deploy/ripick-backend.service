@@ -1,0 +1,42 @@
+[Unit]
+Description=RiPick procurement backend (Spring Boot)
+Documentation=https://github.com/qa4862741/crossborder-procurement
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ripick
+Group=ripick
+WorkingDirectory=/opt/ripick/app
+
+# Runtime layout: jar in /opt/ripick/app, H2 database in /opt/ripick/data,
+# attachments in /opt/ripick/storage. Nothing is written to the working dir.
+Environment="PORT=8080"
+Environment="SERVER_ADDRESS=127.0.0.1"
+Environment="H2_DATA_DIR=/opt/ripick/data"
+Environment="STORAGE_DIR=/opt/ripick/storage"
+Environment="LOGGING_FILE_NAME=/opt/ripick/logs/ripick.log"
+# The H2 console must stay off in production: Caddy proxies localhost, so the
+# console's web-allow-others=false guard would not protect it.
+Environment="H2_CONSOLE_ENABLED=false"
+# JWT_SECRET and DEMO_DATA come from the root-owned env file.
+EnvironmentFile=/opt/ripick/app/ripick.env
+Environment="SPRING_PROFILES_ACTIVE=h2"
+
+ExecStart=/usr/bin/java -Xmx2g -Dfile.encoding=UTF-8 -jar /opt/ripick/app/app.jar
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+
+# Basic hardening: the service only writes to data/storage/logs.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/ripick/data /opt/ripick/storage /opt/ripick/logs
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
