@@ -58,6 +58,7 @@
     <color name="flow_accent_soft">#E8EDFF</color>
     <color name="flow_ink">#0F172A</color>
     <color name="flow_muted">#6B7280</color>
+    <color name="flow_hint">#334155</color>
     <color name="flow_line">#E2E5EA</color>
 
     <color name="white">#FFFFFF</color>

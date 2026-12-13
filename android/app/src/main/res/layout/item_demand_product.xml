@@ -54,7 +54,7 @@
         android:maxLines="2"
         android:minHeight="@dimen/touch_min"
         android:textColor="@color/ink"
-        android:textColorHint="@color/ink_secondary"
+        android:textColorHint="@color/flow_hint"
         android:textSize="14sp" />
 
     <TextView
@@ -96,7 +96,7 @@
                 android:maxLines="1"
                 android:minHeight="@dimen/touch_min"
                 android:textColor="@color/ink"
-                android:textColorHint="@color/ink_secondary"
+                android:textColorHint="@color/flow_hint"
                 android:textSize="14sp" />
 
             <TextView
@@ -132,7 +132,7 @@
                 android:maxLines="2"
                 android:minHeight="@dimen/touch_min"
                 android:textColor="@color/ink"
-                android:textColorHint="@color/ink_secondary"
+                android:textColorHint="@color/flow_hint"
                 android:textSize="14sp" />
 
             <TextView
@@ -166,7 +166,7 @@
         android:minLines="3"
         android:minHeight="88dp"
         android:textColor="@color/ink"
-        android:textColorHint="@color/ink_secondary"
+        android:textColorHint="@color/flow_hint"
         android:textSize="14sp" />
 
     <TextView
@@ -208,7 +208,7 @@
                 android:maxLines="1"
                 android:minHeight="@dimen/touch_min"
                 android:textColor="@color/ink"
-                android:textColorHint="@color/ink_secondary"
+                android:textColorHint="@color/flow_hint"
                 android:textSize="14sp" />
 
             <TextView
@@ -244,7 +244,7 @@
                 android:maxLines="1"
                 android:minHeight="@dimen/touch_min"
                 android:textColor="@color/ink"
-                android:textColorHint="@color/ink_secondary"
+                android:textColorHint="@color/flow_hint"
                 android:textSize="14sp" />
 
             <TextView
