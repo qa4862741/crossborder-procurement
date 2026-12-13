@@ -27,7 +27,7 @@ public class RegisterActivity extends AppCompatActivity {
         binding.closeButton.setOnClickListener(v -> finish());
         binding.signInLink.setOnClickListener(v -> finish());
         binding.registerButton.setOnClickListener(v -> submit());
-        binding.countryInput.setText("TR");
+        binding.countryInput.setText(R.string.default_country_code);
     }
 
     private void submit() {

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RiPick</string>
 
@@ -388,4 +388,7 @@
     <string name="time_closed">kapandı</string>
     <string name="time_days_hours">%1$d g %2$d sa</string>
     <string name="time_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="hint_country_code">TR</string>
+    <string name="hint_email_example">name@company.com</string>
+    <string name="default_country_code">TR</string>
 </resources>

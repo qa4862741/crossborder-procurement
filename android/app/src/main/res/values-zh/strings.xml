@@ -387,4 +387,7 @@
     <string name="time_closed">已截止</string>
     <string name="time_days_hours">%1$d 天 %2$d 小时</string>
     <string name="time_hours_minutes">%1$d 小时 %2$d 分</string>
+    <string name="hint_country_code">TR</string>
+    <string name="hint_email_example">name@company.com</string>
+    <string name="default_country_code">TR</string>
 </resources>

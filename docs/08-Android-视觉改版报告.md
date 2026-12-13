@@ -32,21 +32,22 @@
 
 ## 3. 改动文件清单
 
-### Java（16）
+### Java（17）
 - `android/app/src/main/java/.../adapter/QuoteAdapter.java`（新增）
 - `.../adapter/DemandAdapter.java`、`ProductAdapter.java`、`GroupAdapter.java`
 - `.../ui/QuoteActivity.java`、`ProductDetailActivity.java`、`QuotesFragment.java`
 - `.../ui/DemandListFragment.java`、`ProductListFragment.java`
 - `.../ui/DemandDetailActivity.java`、`GroupDetailActivity.java`、`DemandCreateActivity.java`、`FollowUpActivity.java`
+- `.../ui/RegisterActivity.java`（提示/默认国家归入 strings）
 - `.../util/Badge.java`、`Fmt.java`
 - `.../data/ApiCallback.java`
 
 ### 资源
 - `values/colors.xml`、`dimens.xml`、`themes.xml`、`strings.xml`
 - `values-tr/strings.xml`
-- `values-zh/strings.xml`（新增，完整 375 条）
-- 布局：`activity_login`、`activity_main`、`activity_product_detail`、`activity_quote`、`fragment_demand_list`、`fragment_group_list`、`fragment_product_list`、`fragment_profile`、`fragment_quotes`、`item_demand`、`item_fee`、`item_group`、`item_notification`、`item_product`、`item_quote`（新增）
-- drawable：`bg_stamp_{neutral,pending,active,good,bad}`（新增）、`bg_note_warn`、`bg_promo_dashed`、`bg_rule_dashed`、`ic_paperclip`（新增）、`bg_status`、`bg_soft`、`bg_placeholder`、`bg_icon_button`、`bg_icon_square`、`bg_image_fallback`、`bg_avatar`、`bg_upload_dashed`
+- `values-zh/strings.xml`（新增，完整 378 条）
+- 布局：`activity_login`、`activity_main`、`activity_product_detail`、`activity_quote`、`activity_register`、`fragment_demand_list`、`fragment_group_list`、`fragment_product_list`、`fragment_profile`、`fragment_quotes`、`item_demand`、`item_fee`、`item_group`、`item_notification`、`item_product`、`item_quote`（新增）
+- drawable：`bg_stamp_{neutral,pending,active,good,bad}`（新增）、`bg_note_warn`、`bg_promo_dashed`、`bg_rule_dashed`、`ic_paperclip`（新增）、`bg_status`、`bg_soft`、`bg_placeholder`、`bg_icon_button`、`bg_icon_square`、`bg_image_fallback`、`bg_avatar`、`bg_upload_dashed`、`bg_input`、`bg_input_focused`
 
 ### 文档 / 截图
 - `docs/07-Android-视觉改版设计说明.md`（新增）
@@ -164,5 +165,6 @@ git diff -- .gitignore               => 空
 - 基线：`88ffe2a`（本地 main）。
 - 主提交（代码 + 资源 + 27 张截图 + 设计说明 + 本报告初稿）：
   `7a17fb1602ea55670673e9e58906af95badb6149`（短 `7a17fb1`）。
-- 文档回填提交：本文件回填 hash 后的小提交；分支最新 HEAD 见远端。
+- 后续补丁（登记页提示资源化、输入框 token 对齐、报告 hash 回填）见分支最新 HEAD；
+  远端 ref 以 `git ls-remote --heads origin qa4862741/android-ui-redesign` 为准。
 - 未开 PR、未合并 main，等待主人批准后再由协调者安排。
