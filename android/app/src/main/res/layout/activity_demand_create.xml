@@ -575,10 +575,22 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.04"
+                    android:text="@string/section_products"
+                    android:textAppearance="@style/Text.Label"
+                    android:textColor="@color/flow_ink"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
                     android:id="@+id/summaryTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
                     android:textAppearance="@style/Text.Section"
+                    android:textColor="@color/flow_ink"
                     android:textSize="18sp" />
 
                 <TextView
@@ -596,12 +608,34 @@
                     android:background="@color/flow_line" />
 
                 <TextView
-                    android:id="@+id/summaryDestination"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_2"
+                    android:letterSpacing="0.04"
+                    android:text="@string/section_delivery"
+                    android:textAppearance="@style/Text.Label"
+                    android:textColor="@color/flow_ink"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/summaryDestination"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
                     android:textAppearance="@style/Text.Caption"
                     android:textSize="12.5sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:letterSpacing="0.04"
+                    android:text="@string/section_attachments"
+                    android:textAppearance="@style/Text.Label"
+                    android:textColor="@color/flow_ink"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/summaryFiles"
