@@ -331,7 +331,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/label_country"
-                            android:textAppearance="@style/Text.Label" />
+                            android:textAppearance="@style/Text.Label"
+                        android:textColor="@color/flow_ink" />
 
                         <EditText
                             android:id="@+id/countryInput"
@@ -366,7 +367,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/label_city"
-                            android:textAppearance="@style/Text.Label" />
+                            android:textAppearance="@style/Text.Label"
+                        android:textColor="@color/flow_ink" />
 
                         <EditText
                             android:id="@+id/cityInput"
@@ -397,7 +399,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_4"
                     android:text="@string/label_warehouse"
-                    android:textAppearance="@style/Text.Label" />
+                    android:textAppearance="@style/Text.Label"
+                        android:textColor="@color/flow_ink" />
 
                 <EditText
                     android:id="@+id/detailInput"
@@ -426,7 +429,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_4"
                     android:text="@string/label_shipping_method"
-                    android:textAppearance="@style/Text.Label" />
+                    android:textAppearance="@style/Text.Label"
+                        android:textColor="@color/flow_ink" />
 
                 <EditText
                     android:id="@+id/shippingInput"

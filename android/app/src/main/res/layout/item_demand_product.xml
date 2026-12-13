@@ -40,7 +40,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_2"
         android:text="@string/label_product_name"
-        android:textAppearance="@style/Text.Label" />
+        android:textAppearance="@style/Text.Label"
+                android:textColor="@color/flow_ink" />
 
     <EditText
         android:id="@+id/lineTitle"
@@ -81,7 +82,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/brand"
-                android:textAppearance="@style/Text.Label" />
+                android:textAppearance="@style/Text.Label"
+                android:textColor="@color/flow_ink" />
 
             <EditText
                 android:id="@+id/lineBrand"
@@ -116,7 +118,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/label_model"
-                android:textAppearance="@style/Text.Label" />
+                android:textAppearance="@style/Text.Label"
+                android:textColor="@color/flow_ink" />
 
             <EditText
                 android:id="@+id/lineSpec"
@@ -147,7 +150,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_4"
         android:text="@string/label_product_description"
-        android:textAppearance="@style/Text.Label" />
+        android:textAppearance="@style/Text.Label"
+                android:textColor="@color/flow_ink" />
 
     <EditText
         android:id="@+id/lineDescription"
@@ -190,7 +194,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/label_quantity"
-                android:textAppearance="@style/Text.Label" />
+                android:textAppearance="@style/Text.Label"
+                android:textColor="@color/flow_ink" />
 
             <EditText
                 android:id="@+id/lineQty"
@@ -225,7 +230,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/label_unit"
-                android:textAppearance="@style/Text.Label" />
+                android:textAppearance="@style/Text.Label"
+                android:textColor="@color/flow_ink" />
 
             <EditText
                 android:id="@+id/lineUnit"
