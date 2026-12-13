@@ -38,7 +38,6 @@ public class ProfileFragment extends Fragment {
         }
         if (customer != null) {
             binding.customerText.setText(customer.name);
-            binding.codeText.setText(customer.code);
             binding.contactText.setText(customer.contactName == null ? "-" : customer.contactName);
             binding.countryText.setText(customer.country);
         }
