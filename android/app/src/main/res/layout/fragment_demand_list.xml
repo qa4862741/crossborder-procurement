@@ -49,13 +49,10 @@
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/Text.Eyebrow"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:letterSpacing="0.06"
-                            android:text="@string/app_name"
-                            android:textColor="@color/home_accent"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:text="@string/app_name" />
 
                         <TextView
                             android:id="@+id/dateText"
@@ -106,14 +103,12 @@
 
                 <TextView
                     android:id="@+id/homeTitle"
+                    style="@style/Text.Hero"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/space_5"
                     android:layout_marginTop="2dp"
-                    android:layout_marginEnd="@dimen/space_5"
-                    android:textAppearance="@style/Text.Title"
-                    android:textColor="@color/home_ink"
-                    android:textSize="28sp" />
+                    android:layout_marginEnd="@dimen/space_5" />
 
                 <TextView
                     android:id="@+id/homeSubtitle"
@@ -131,7 +126,7 @@
                 <LinearLayout
                     android:id="@+id/searchBar"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="@dimen/button_height"
                     android:layout_marginStart="@dimen/space_5"
                     android:layout_marginTop="@dimen/space_3"
                     android:layout_marginEnd="@dimen/space_5"
@@ -177,7 +172,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1.12"
                         app:cardBackgroundColor="@color/home_card"
-                        app:cardCornerRadius="24dp"
+                        app:cardCornerRadius="@dimen/radius_sheet"
                         app:cardElevation="0dp"
                         app:strokeColor="@color/home_line"
                         app:strokeWidth="1dp">
@@ -199,14 +194,10 @@
 
                             <TextView
                                 android:id="@+id/activeCountText"
+                                style="@style/Text.Numeral"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_1"
-                                android:fontFamily="sans-serif"
-                                android:letterSpacing="-0.02"
-                                android:textAppearance="@style/Text.DataLarge"
-                                android:textColor="@color/home_ink"
-                                android:textSize="30sp" />
+                                android:layout_marginTop="@dimen/space_1" />
 
                             <TextView
                                 android:layout_width="match_parent"
@@ -230,13 +221,10 @@
 
                         <TextView
                             android:id="@+id/groupCountText"
+                            style="@style/Text.Numeral"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif"
-                            android:letterSpacing="-0.02"
-                            android:textAppearance="@style/Text.DataLarge"
-                            android:textColor="@color/home_accent_dark"
-                            android:textSize="30sp" />
+                            android:textColor="@color/home_accent_dark" />
 
                         <TextView
                             android:layout_width="match_parent"
@@ -282,7 +270,7 @@
                             android:layout_weight="1"
                             android:letterSpacing="0.08"
                             android:text="@string/home_focus"
-                            android:textColor="#DDE0FF"
+                            android:textColor="@color/home_on_accent_soft"
                             android:textSize="10.5sp"
                             android:textStyle="bold" />
 
@@ -295,7 +283,7 @@
                             android:paddingEnd="@dimen/space_2"
                             android:paddingBottom="3dp"
                             android:text="@string/home_quoted_label"
-                            android:textColor="@color/white"
+                            android:textColor="@color/home_accent_dark"
                             android:textSize="10.5sp"
                             android:textStyle="bold" />
 
@@ -325,7 +313,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_1"
                         android:text="@string/promo_subtitle"
-                        android:textColor="#E6E8FF"
+                        android:textColor="@color/home_on_accent_body"
                         android:textSize="12.5sp" />
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -335,9 +323,9 @@
                         android:layout_marginTop="@dimen/space_3"
                         android:max="100"
                         android:progress="0"
-                        app:indicatorColor="@color/white"
-                        app:trackColor="#55FFFFFF"
-                        app:trackCornerRadius="3dp"
+                        app:indicatorColor="@color/home_on_accent"
+                        app:trackColor="@color/home_glass_track"
+                        app:trackCornerRadius="@dimen/space_1"
                         app:trackThickness="6dp" />
 
                     <LinearLayout
@@ -352,14 +340,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:textColor="#E6E8FF"
+                            android:textColor="@color/home_on_accent_body"
                             android:textSize="11.5sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/promoButton"
                             style="@style/Widget.CrossBorder.Button"
                             android:layout_width="wrap_content"
-                            android:layout_height="44dp"
+                            android:layout_height="@dimen/touch_min"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:minWidth="0dp"
@@ -367,7 +355,7 @@
                             android:textColor="@color/home_accent_dark"
                             android:textSize="12.5sp"
                             app:backgroundTint="@color/home_card"
-                            app:cornerRadius="14dp" />
+                            app:cornerRadius="@dimen/radius_field" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -382,13 +370,11 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        style="@style/Text.Section"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/recent_demands"
-                        android:textColor="@color/home_ink"
-                        android:textSize="19sp"
-                        android:textStyle="bold" />
+                        android:text="@string/recent_demands" />
 
                     <TextView
                         android:id="@+id/seeAllText"
@@ -399,7 +385,7 @@
                         android:focusable="true"
                         android:padding="4dp"
                         android:text="@string/home_see_all"
-                        android:textColor="@color/home_accent"
+                        android:textColor="@color/home_accent_dark"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -449,7 +435,7 @@
                         android:alpha="0.35"
                         android:contentDescription="@string/empty"
                         android:src="@drawable/ic_demand"
-                        app:tint="@color/home_accent" />
+                        app:tint="@color/home_accent_dark" />
 
                     <TextView
                         android:layout_width="wrap_content"

@@ -14,3 +14,5 @@ backend/storage/
 *.apk
 *.aab
 deliverables/*.jar
+/.backend-run/
+/.tmp/

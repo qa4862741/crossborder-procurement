@@ -3,17 +3,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@drawable/bg_home_gradient"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/background"
+        android:layout_height="@dimen/app_bar_height"
+        android:background="@android:color/transparent"
         app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="@color/home_ink"
         app:title="@string/follow_up_title"
-        app:titleTextColor="@color/ink" />
+        app:titleTextAppearance="@style/Text.Letterhead"
+        app:titleTextColor="@color/home_ink" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -160,7 +162,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/addExceptionButton"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.CrossBorder.Button.Outline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
@@ -168,7 +170,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/requestCancelButton"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.CrossBorder.Button.Text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/request_cancel"

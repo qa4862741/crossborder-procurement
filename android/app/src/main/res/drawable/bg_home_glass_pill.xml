@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Quoted pill on the hero card: solid white so the dark label clears AA. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/home_glass" />
-    <corners android:radius="14dp" />
+    <solid android:color="@color/home_card" />
+    <corners android:radius="@dimen/radius_field" />
 </shape>

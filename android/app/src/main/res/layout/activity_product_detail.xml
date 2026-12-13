@@ -4,17 +4,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@drawable/bg_home_gradient"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/background"
+        android:layout_height="@dimen/app_bar_height"
+        android:background="@android:color/transparent"
         app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="@color/home_ink"
         app:title="@string/product_detail"
-        app:titleTextColor="@color/ink" />
+        app:titleTextAppearance="@style/Text.Letterhead"
+        app:titleTextColor="@color/home_ink" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -53,7 +55,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:textColor="@color/brand_dark"
+                        android:textColor="@color/home_accent_dark"
                         android:textSize="56sp"
                         android:textStyle="bold" />
                 </FrameLayout>
@@ -113,7 +115,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:textAppearance="@style/Text.DataLarge"
-                            android:textColor="@color/brand_dark"
+                            android:textColor="@color/home_accent_dark"
                             android:textSize="26sp" />
 
                         <TextView
@@ -302,12 +304,12 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="@dimen/stroke_rule"
-        android:background="@color/line" />
+        android:background="@color/home_line" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
+        android:background="@color/home_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/space_5"

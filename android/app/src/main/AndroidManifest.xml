@@ -27,7 +27,7 @@
         <activity android:name=".ui.DemandDetailActivity" android:exported="false" />
         <activity android:name=".ui.QuoteActivity" android:exported="false" />
         <activity android:name=".ui.ProductDetailActivity" android:exported="false" />
-        <activity android:name=".ui.RegisterActivity" android:exported="false" />
+        <activity android:name=".ui.RegisterActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.GroupDetailActivity" android:exported="false" />
         <activity android:name=".ui.FollowUpActivity" android:exported="false" />
         <activity android:name=".ui.AttachmentActivity" android:exported="false" />

@@ -7,17 +7,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@drawable/bg_home_gradient"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/background"
+        android:layout_height="@dimen/app_bar_height"
+        android:background="@android:color/transparent"
         app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="@color/home_ink"
         app:title="@string/quote"
-        app:titleTextColor="@color/ink" />
+        app:titleTextAppearance="@style/Text.Letterhead"
+        app:titleTextColor="@color/home_ink" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -33,18 +35,14 @@
             android:paddingEnd="@dimen/space_5"
             android:paddingBottom="@dimen/space_7">
 
-            <!-- letterhead -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Card.CrossBorder"
+            <!-- letterhead: the one loud surface, same gradient rule as the home focus card -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/space_5">
+                android:layout_marginTop="@dimen/space_2"
+                android:background="@drawable/bg_home_hero"
+                android:orientation="vertical"
+                android:padding="@dimen/space_5">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -58,7 +56,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:textAppearance="@style/Text.Data"
-                            android:textColor="@color/ink_secondary"
+                            android:textColor="@color/home_on_accent_body"
                             android:textSize="11sp" />
 
                         <TextView
@@ -78,6 +76,7 @@
                         android:layout_marginTop="@dimen/space_3"
                         android:maxLines="3"
                         android:textAppearance="@style/Text.Letterhead"
+                        android:textColor="@color/home_on_accent"
                         android:textSize="22sp" />
 
                     <TextView
@@ -85,27 +84,30 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:textAppearance="@style/Text.Caption" />
+                        android:textAppearance="@style/Text.Caption"
+                        android:textColor="@color/home_on_accent_body" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/stroke_rule"
                         android:layout_marginTop="@dimen/space_4"
-                        android:background="@color/line" />
+                        android:background="@color/home_glass" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_4"
                         android:text="@string/total"
-                        android:textAppearance="@style/Text.Label" />
+                        android:textAppearance="@style/Text.Label"
+                        android:textColor="@color/home_on_accent_soft" />
 
                     <TextView
                         android:id="@+id/totalText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:textAppearance="@style/Text.LetterheadAmount" />
+                        android:textAppearance="@style/Text.LetterheadAmount"
+                        android:textColor="@color/home_on_accent" />
 
                     <TextView
                         android:id="@+id/unitPriceText"
@@ -113,6 +115,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_1"
                         android:textAppearance="@style/Text.Data"
+                        android:textColor="@color/home_on_accent_body"
                         android:textSize="13sp" />
 
                     <TextView
@@ -121,10 +124,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:textAppearance="@style/Text.Data"
-                        android:textColor="@color/ink_secondary"
+                        android:textColor="@color/home_on_accent_body"
                         android:textSize="12sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
             <!-- tear-off shipping standard, visually attached to the letterhead -->
             <LinearLayout
@@ -143,7 +145,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@color/surface"
+                    android:background="@drawable/bg_home_card"
                     android:orientation="vertical"
                     android:padding="@dimen/space_4">
 

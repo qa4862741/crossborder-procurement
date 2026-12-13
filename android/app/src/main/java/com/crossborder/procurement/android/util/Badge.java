@@ -152,7 +152,7 @@ public final class Badge {
         }
         GradientDrawable pill = new GradientDrawable();
         pill.setColor(ContextCompat.getColor(context, background));
-        pill.setCornerRadius(dp(context, 11));
+        pill.setCornerRadius(dp(context, 10));
         view.setBackground(pill);
         view.setTextColor(ContextCompat.getColor(context, foreground));
     }

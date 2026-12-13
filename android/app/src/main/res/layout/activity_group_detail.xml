@@ -3,17 +3,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@drawable/bg_home_gradient"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/background"
+        android:layout_height="@dimen/app_bar_height"
+        android:background="@android:color/transparent"
         app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="@color/home_ink"
         app:title="@string/group_buys"
-        app:titleTextColor="@color/ink" />
+        app:titleTextAppearance="@style/Text.Letterhead"
+        app:titleTextColor="@color/home_ink" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -97,10 +99,11 @@
                         android:id="@+id/progressBar"
                         style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="8dp"
+                        android:layout_height="6dp"
                         android:layout_marginTop="16dp"
                         android:max="100"
-                        android:progressTint="@color/brand" />
+                        android:progressBackgroundTint="@color/home_accent_soft"
+                        android:progressTint="@color/home_accent_dark" />
 
                     <TextView
                         android:id="@+id/totalText"
@@ -178,7 +181,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/updateButton"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/Widget.CrossBorder.Button.Outline"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
@@ -188,7 +191,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/withdrawButton"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/Widget.CrossBorder.Button.Outline"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RiPick spacing / radius / stroke tokens. Pages must reference these names. -->
+<!--
+  RiPick spacing / radius / stroke tokens — Home reference skin.
+  Extracted from the home screen: 20dp page gutter, 4dp spacing base,
+  24dp content cards, 28dp hero, 18dp pills, 14dp fields/tiles, 10dp stamps.
+  Pages must reference these names instead of hard-coding dp values.
+-->
 <resources>
     <!-- legacy aliases kept for existing pages -->
     <dimen name="screen_padding">20dp</dimen>
@@ -17,14 +22,20 @@
     <dimen name="space_7">32dp</dimen>
     <dimen name="space_8">40dp</dimen>
 
-    <!-- document geometry: sheets are nearly square; stamps are rectangular -->
-    <dimen name="radius_sheet">2dp</dimen>
-    <dimen name="radius_field">2dp</dimen>
-    <dimen name="radius_stamp">2dp</dimen>
+    <!-- geometry: soft rounded cards, pills and stamps -->
+    <dimen name="radius_sheet">24dp</dimen>
+    <dimen name="radius_field">14dp</dimen>
+    <dimen name="radius_stamp">10dp</dimen>
+    <dimen name="radius_card_sm">16dp</dimen>
+    <dimen name="radius_pill">18dp</dimen>
+    <dimen name="radius_hero">28dp</dimen>
+    <dimen name="radius_tile">14dp</dimen>
     <dimen name="stroke_rule">1dp</dimen>
-    <dimen name="stroke_stamp">1.5dp</dimen>
+    <dimen name="stroke_stamp">1dp</dimen>
     <dimen name="touch_min">48dp</dimen>
     <dimen name="icon_button">48dp</dimen>
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="app_bar_height">56dp</dimen>
     <dimen name="rule_dashed_width">5dp</dimen>
     <dimen name="rule_dashed_gap">4dp</dimen>
 </resources>
