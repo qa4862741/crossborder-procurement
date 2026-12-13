@@ -338,6 +338,10 @@
     <string name="step_review_title">Özet</string>
     <string name="step_review_subtitle">Göndermeden önce bilgileri kontrol edin.</string>
     <string name="label_product_name">Ürün adı *</string>
+    <string name="label_brand_required">Marka *</string>
+    <string name="label_model_required">Model *</string>
+    <string name="label_quantity_required">Adet *</string>
+    <string name="label_unit_required">Birim *</string>
     <string name="helper_product_name">Alıcıların arayacağı adı yazın, örn. “seramik kupa”.</string>
     <string name="product_name_hint">Seramik kupa</string>
     <string name="description_hint">Ne için kullanılacak, hangi özellikler zorunlu?</string>
@@ -370,9 +374,9 @@
     <string name="step_delivery_subtitle">Nereye ve nasıl teslim edelim?</string>
     <string name="saved_hint">Kaydedildi</string>
     <string name="review_edit_hint">Göndermeden önce değiştirmek için Geri\'yi kullanın.</string>
-    <string name="helper_brand">İsteğe bağlı. Boş bırakılırsa “Markasız” sayılır.</string>
+    <string name="helper_brand">Alıcıların tanıyacağı marka.</string>
     <string name="helper_model">Fiyatı belirleyen model, malzeme veya temel özellikler.</string>
-    <string name="helper_quantity">Kaç adet? Emin değilseniz boş bırakın.</string>
+    <string name="helper_quantity">İhtiyacınız olan adedi girin.</string>
     <string name="helper_unit">örn. adet, kutu, koli.</string>
     <string name="attachments_count">%1$d / %2$d eklendi</string>
     <string name="attachments_limit">Talep başına en fazla %1$d dosya, her biri 10 MB. Görseller önizlenir; PDF ve Office dosyaları adıyla listelenir.</string>
@@ -404,7 +408,7 @@
     <string name="remove_product">Ürünü kaldır</string>
     <string name="label_model">Model</string>
     <string name="brand_hint">Marka — boş bırakırsanız No Brand</string>
-    <string name="label_product_description">Açıklama *</string>
+    <string name="label_product_description">Açıklama</string>
     <string name="attachments_first_product">Ekler yalnızca ilk ürüne bağlanır.</string>
     <string name="demands_created">%1$d talep oluşturuldu</string>
     <string name="label_shipping_method">Gönderim yöntemi</string>

@@ -81,7 +81,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/brand"
+                android:text="@string/label_brand_required"
                 android:textAppearance="@style/Text.Label"
                 android:textColor="@color/flow_ink" />
 
@@ -117,7 +117,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/label_model"
+                android:text="@string/label_model_required"
                 android:textAppearance="@style/Text.Label"
                 android:textColor="@color/flow_ink" />
 
@@ -193,7 +193,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/label_quantity"
+                android:text="@string/label_quantity_required"
                 android:textAppearance="@style/Text.Label"
                 android:textColor="@color/flow_ink" />
 
@@ -229,7 +229,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/label_unit"
+                android:text="@string/label_unit_required"
                 android:textAppearance="@style/Text.Label"
                 android:textColor="@color/flow_ink" />
 

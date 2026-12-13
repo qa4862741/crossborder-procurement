@@ -338,6 +338,10 @@
     <string name="step_review_title">Review</string>
     <string name="step_review_subtitle">Check the details before submitting.</string>
     <string name="label_product_name">Product name *</string>
+    <string name="label_brand_required">Brand *</string>
+    <string name="label_model_required">Model *</string>
+    <string name="label_quantity_required">Quantity *</string>
+    <string name="label_unit_required">Unit *</string>
     <string name="helper_product_name">Use the name buyers would search for, e.g. “ceramic mug”.</string>
     <string name="product_name_hint">Ceramic mug</string>
     <string name="description_hint">What is it used for, and what must it be?</string>
@@ -370,9 +374,9 @@
     <string name="step_delivery_subtitle">Where should we deliver, and how?</string>
     <string name="saved_hint">Saved</string>
     <string name="review_edit_hint">Use Back to change any step before submitting.</string>
-    <string name="helper_brand">Optional. Leave empty for “No brand”.</string>
+    <string name="helper_brand">The brand buyers will recognise.</string>
     <string name="helper_model">Model, material or the specs that decide the price.</string>
-    <string name="helper_quantity">How many do you need? Leave empty if undecided.</string>
+    <string name="helper_quantity">Enter the quantity you need.</string>
     <string name="helper_unit">e.g. pcs, box, carton.</string>
     <string name="attachments_count">%1$d / %2$d attached</string>
     <string name="attachments_limit">Up to %1$d files per demand, 10 MB each. Images show a preview; PDF and Office files are listed by name.</string>
@@ -404,7 +408,7 @@
     <string name="remove_product">Remove product</string>
     <string name="label_model">Model</string>
     <string name="brand_hint">Brand — leave empty for No Brand</string>
-    <string name="label_product_description">Description *</string>
+    <string name="label_product_description">Description</string>
     <string name="attachments_first_product">Attachments are linked to the first product only.</string>
     <string name="demands_created">%1$d demands created</string>
     <string name="label_shipping_method">Shipping method</string>

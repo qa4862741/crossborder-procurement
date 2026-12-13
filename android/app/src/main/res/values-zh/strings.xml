@@ -336,6 +336,10 @@
     <string name="step_review_title">确认</string>
     <string name="step_review_subtitle">提交前检查信息。</string>
     <string name="label_product_name">产品名称 *</string>
+    <string name="label_brand_required">品牌 *</string>
+    <string name="label_model_required">型号 *</string>
+    <string name="label_quantity_required">数量 *</string>
+    <string name="label_unit_required">单位 *</string>
     <string name="helper_product_name">写清品名，例如“陶瓷马克杯”。</string>
     <string name="product_name_hint">陶瓷马克杯</string>
     <string name="description_hint">用途是什么？必须满足哪些要求？</string>
@@ -368,9 +372,9 @@
     <string name="step_delivery_subtitle">送到哪里，如何运输？</string>
     <string name="saved_hint">已保存</string>
     <string name="review_edit_hint">提交前可点“返回”修改任意步骤。</string>
-    <string name="helper_brand">可选，留空视为“无品牌”。</string>
+    <string name="helper_brand">买家熟悉的品牌。</string>
     <string name="helper_model">型号、材质或决定价格的关键规格。</string>
-    <string name="helper_quantity">需要多少？未定可先留空。</string>
+    <string name="helper_quantity">请输入需要的数量。</string>
     <string name="helper_unit">例如 件、箱、托。</string>
     <string name="attachments_count">已添加 %1$d/%2$d</string>
     <string name="attachments_limit">每份需求最多 %1$d 个附件，单个 10 MB。图片显示预览，PDF 与 Office 文件按名称列出。</string>
@@ -402,7 +406,7 @@
     <string name="remove_product">移除产品</string>
     <string name="label_model">型号</string>
     <string name="brand_hint">品牌 — 留空则为无品牌</string>
-    <string name="label_product_description">描述 *</string>
+    <string name="label_product_description">描述</string>
     <string name="attachments_first_product">附件仅关联第一个产品。</string>
     <string name="demands_created">已创建 %1$d 个需求</string>
     <string name="label_shipping_method">出货方式</string>

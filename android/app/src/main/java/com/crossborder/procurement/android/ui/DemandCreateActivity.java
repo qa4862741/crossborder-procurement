@@ -636,9 +636,11 @@ public class DemandCreateActivity extends AppCompatActivity {
         EditText firstError = null;
         for (ProductRow row : productRows) {
             row.binding.lineTitle.setError(null);
+            row.binding.lineBrand.setError(null);
             row.binding.lineSpec.setError(null);
-            row.binding.lineDescription.setError(null);
             row.binding.lineQty.setError(null);
+            row.binding.lineUnit.setError(null);
+            row.binding.lineDescription.setError(null);
         }
         for (ProductRow row : productRows) {
             if (text(row.binding.lineTitle).isEmpty()) {
@@ -646,25 +648,38 @@ public class DemandCreateActivity extends AppCompatActivity {
                 firstError = row.binding.lineTitle;
                 break;
             }
+            if (text(row.binding.lineBrand).isEmpty()) {
+                row.binding.lineBrand.setError(getString(R.string.required));
+                firstError = row.binding.lineBrand;
+                break;
+            }
             if (text(row.binding.lineSpec).isEmpty()) {
                 row.binding.lineSpec.setError(getString(R.string.required));
                 firstError = row.binding.lineSpec;
                 break;
             }
-            if (text(row.binding.lineDescription).isEmpty()) {
-                row.binding.lineDescription.setError(getString(R.string.required));
-                firstError = row.binding.lineDescription;
+            String quantityText = text(row.binding.lineQty);
+            if (quantityText.isEmpty()) {
+                row.binding.lineQty.setError(getString(R.string.error_quantity_required));
+                firstError = row.binding.lineQty;
                 break;
             }
-            String quantityText = text(row.binding.lineQty);
-            if (!quantityText.isEmpty()) {
-                try {
-                    new BigDecimal(quantityText);
-                } catch (NumberFormatException ex) {
-                    row.binding.lineQty.setError(getString(R.string.error_quantity_invalid));
+            try {
+                BigDecimal quantity = new BigDecimal(quantityText);
+                if (quantity.compareTo(new BigDecimal("0.01")) < 0) {
+                    row.binding.lineQty.setError(getString(R.string.error_quantity_positive));
                     firstError = row.binding.lineQty;
                     break;
                 }
+            } catch (NumberFormatException ex) {
+                row.binding.lineQty.setError(getString(R.string.error_quantity_invalid));
+                firstError = row.binding.lineQty;
+                break;
+            }
+            if (text(row.binding.lineUnit).isEmpty()) {
+                row.binding.lineUnit.setError(getString(R.string.required));
+                firstError = row.binding.lineUnit;
+                break;
             }
         }
         if (firstError != null) {
