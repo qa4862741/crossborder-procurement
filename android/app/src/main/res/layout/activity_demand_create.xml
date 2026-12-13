@@ -584,22 +584,12 @@
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/summaryTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_1"
-                    android:textAppearance="@style/Text.Section"
-                    android:textColor="@color/flow_ink"
-                    android:textSize="18sp" />
-
-                <TextView
-                    android:id="@+id/summaryMeta"
+                <LinearLayout
+                    android:id="@+id/reviewProductsContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_2"
-                    android:textAppearance="@style/Text.Body"
-                    android:textSize="13sp" />
+                    android:orientation="vertical" />
 
                 <View
                     android:layout_width="match_parent"

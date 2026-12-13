@@ -35,6 +35,7 @@ import com.crossborder.procurement.android.data.ApiClient;
 import com.crossborder.procurement.android.databinding.ActivityDemandCreateBinding;
 import com.crossborder.procurement.android.databinding.ItemAttachmentThumbBinding;
 import com.crossborder.procurement.android.databinding.ItemDemandProductBinding;
+import com.crossborder.procurement.android.databinding.ItemReviewProductBinding;
 import com.crossborder.procurement.android.model.Models;
 import com.crossborder.procurement.android.util.ImageLoader;
 import com.google.gson.Gson;
@@ -590,30 +591,45 @@ public class DemandCreateActivity extends AppCompatActivity {
     }
 
     private void populateSummary() {
-        String title = productRows.size() == 1
-                ? text(productRows.get(0).binding.lineTitle)
-                : getString(R.string.products_section) + " (" + productRows.size() + ")";
-        binding.summaryTitle.setText(title.isEmpty() ? getString(R.string.section_products) : title);
-
-        StringBuilder meta = new StringBuilder();
+        binding.reviewProductsContainer.removeAllViews();
         for (ProductRow row : productRows) {
+            ItemReviewProductBinding item = ItemReviewProductBinding.inflate(
+                    LayoutInflater.from(this), binding.reviewProductsContainer, false);
             String productTitle = text(row.binding.lineTitle);
             String brand = text(row.binding.lineBrand);
             String model = text(row.binding.lineSpec);
             String qty = text(row.binding.lineQty);
             String unit = text(row.binding.lineUnit);
             String description = text(row.binding.lineDescription);
-            meta.append("• ").append(productTitle.isEmpty() ? "-" : productTitle)
-                    .append("  ·  ").append(brand.isEmpty() ? "No Brand" : brand)
-                    .append("  ·  ").append(model.isEmpty() ? "-" : model)
-                    .append("  ·  ").append(qty.isEmpty() ? "-" : qty)
-                    .append(" ").append(unit.isEmpty() ? "pcs" : unit);
-            if (!description.isEmpty()) {
-                meta.append("\n  ").append(description);
+            item.reviewTitle.setText(productTitle.isEmpty() ? "-" : productTitle);
+            item.reviewMeta.setText((brand.isEmpty() ? "No Brand" : brand)
+                    + " · " + (model.isEmpty() ? "-" : model)
+                    + " · " + (qty.isEmpty() ? "-" : qty)
+                    + " " + (unit.isEmpty() ? "pcs" : unit));
+            if (description.isEmpty()) {
+                item.reviewDescription.setVisibility(View.GONE);
+            } else {
+                item.reviewDescription.setText(description);
+                item.reviewDescription.setVisibility(View.VISIBLE);
             }
-            meta.append("\n");
+            boolean hasImage = row.imageLocalUri != null || row.imageAttachmentId != null;
+            item.reviewImage.setVisibility(hasImage ? View.VISIBLE : View.GONE);
+            if (hasImage) {
+                if (row.imageLocalUri != null) {
+                    Glide.with(this)
+                            .load(row.imageLocalUri)
+                            .centerCrop()
+                            .into(item.reviewImage);
+                } else {
+                    String url = row.imageRemoteUrl;
+                    if (url == null && row.imageAttachmentId != null) {
+                        url = "/api/attachments/" + row.imageAttachmentId;
+                    }
+                    ImageLoader.load(item.reviewImage, url);
+                }
+            }
+            binding.reviewProductsContainer.addView(item.getRoot());
         }
-        binding.summaryMeta.setText(meta.toString().trim());
 
         StringBuilder destination = new StringBuilder();
         appendPart(destination, text(binding.countryInput));
