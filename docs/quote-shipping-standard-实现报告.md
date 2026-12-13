@@ -3,8 +3,9 @@
 ## 1. 交付位置
 
 - 分支：`qa4862741/quote-shipping-standard`（本地 worktree）
-- commit：`b458e18 feat: add shipping standard for accepted quotes`
-- PR：未创建。`gh auth status` 返回未登录，`origin` 为 SSH 地址且本机无可用凭据，因此按任务要求保留本地分支提交，未强推 main。
+- commit：`b458e18 feat: add shipping standard for accepted quotes`、`94e71c7 docs: add shipping standard implementation report`，以及本报告后续截图/验证更新
+- 合并：已本地 fast-forward 合并到 `main`
+- PR：未创建。`gh auth status` 返回未登录，`origin` 为 SSH 地址且本机无可用凭据，因此按任务要求保留本地提交，未强推 main。
 - 基线：`88e673e Initial commit: RiPick cross-border procurement platform`
 
 ## 2. 实现摘要
@@ -100,7 +101,19 @@ cd android
 - 大小 8,166,076 bytes（7.79 MB）
 - SHA256 `C42C692004A736F94BB566B5222128CD81D915F3ED42366F0EFD582EE2CD16B7`
 
-说明：本机 `~/.gradle` 与 `~/.android` 在沙箱中不可写，验证时使用工作区内的 `GRADLE_USER_HOME` / `ANDROID_USER_HOME` 与已安装 Android SDK；同时把 wrapper 从 8.9 对齐到本机已有缓存的 8.8（AGP 8.5.2 兼容）。未做模拟器/真机运行验证（AVD 位于工作区外且当前磁盘空间不足，未复制）。
+说明：本机 `~/.gradle` 与 `~/.android` 在沙箱中不可写，验证时使用工作区内的 `GRADLE_USER_HOME` / `ANDROID_USER_HOME` 与已安装 Android SDK；同时把 wrapper 从 8.9 对齐到本机已有缓存的 8.8（AGP 8.5.2 兼容）。
+
+### 模拟器部署验证
+
+已在运行中的 Android 14（API 34）模拟器上：
+
+1. 停掉旧后端进程，从合并后的代码启动新后端：`java -jar backend/target/procurement-backend.jar`，8080 健康检查返回 `UP`。
+2. `adb install` 重新安装本次构建的 `app-debug.apk`。
+3. 启动 App，以 `customer1 / customer123` 登录。
+4. 打开已接受报价的「Shipping standard demo」需求 → View quotation。
+5. 报价详情页显示「Shipping standard」区块：中文说明、`product-1.png` / `product-2.png` 两个可点击附件，以及 `Uploaded by 采购运营 Selin · 12 Dec 2026 17:45`。
+
+截图：[android-quote-shipping-standard.png](screenshots/android-quote-shipping-standard.png)
 
 ## 4. 改动文件
 
@@ -146,6 +159,6 @@ docs/screenshots/admin-quote-shipping-standard.png
 
 ## 6. 未完成/待办
 
-- 未推送远程、未开 PR：本机 `gh auth status` 未登录，SSH 推送凭据不可用；按要求保留本地提交。
-- 未做 Android 模拟器/真机截图：AVD 位于工作区外（约 3.1GB），当前可用磁盘不足，未复制；APK 已编译通过。
+- 已在本地 fast-forward 合并到 `main`；未推送远程、未开 PR：本机 `gh auth status` 未登录，SSH 推送凭据不可用。
+- Android 已在模拟器上安装并验证报价详情出货标准；后端从合并后的代码构建并部署在 8080（H2 demo 数据）。
 - 后端沙箱内 `mvn test` 需显式指定可写的 `maven.repo.local`；在正常开发机上可直接 `cd backend && mvn test`。
