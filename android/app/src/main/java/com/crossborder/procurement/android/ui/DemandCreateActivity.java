@@ -367,6 +367,9 @@ public class DemandCreateActivity extends AppCompatActivity {
         if (currentStep == STEP_PRODUCTS && !validateProducts()) {
             return;
         }
+        if (currentStep == STEP_DELIVERY && !validateDelivery()) {
+            return;
+        }
         if (currentStep == STEP_FILES && hasUploading()) {
             showFormError(getString(R.string.error_attachment_uploading));
             return;
@@ -631,6 +634,35 @@ public class DemandCreateActivity extends AppCompatActivity {
         return builder.toString();
     }
 
+    private boolean validateDelivery() {
+        hideFormError();
+        binding.countryInput.setError(null);
+        binding.cityInput.setError(null);
+        binding.detailInput.setError(null);
+        binding.shippingInput.setError(null);
+        EditText firstError = null;
+        if (text(binding.countryInput).isEmpty()) {
+            binding.countryInput.setError(getString(R.string.required));
+            firstError = binding.countryInput;
+        } else if (text(binding.cityInput).isEmpty()) {
+            binding.cityInput.setError(getString(R.string.required));
+            firstError = binding.cityInput;
+        } else if (text(binding.detailInput).isEmpty()) {
+            binding.detailInput.setError(getString(R.string.required));
+            firstError = binding.detailInput;
+        } else if (text(binding.shippingInput).isEmpty()) {
+            binding.shippingInput.setError(getString(R.string.required));
+            firstError = binding.shippingInput;
+        }
+        if (firstError != null) {
+            showStep(STEP_DELIVERY);
+            focusField(firstError);
+            showFormError(getString(R.string.error_fix_fields));
+            return false;
+        }
+        return true;
+    }
+
     private boolean validateProducts() {
         hideFormError();
         EditText firstError = null;
@@ -709,6 +741,9 @@ public class DemandCreateActivity extends AppCompatActivity {
             return;
         }
         if (!validateProducts()) {
+            return;
+        }
+        if (!validateDelivery()) {
             return;
         }
         setLoading(true);

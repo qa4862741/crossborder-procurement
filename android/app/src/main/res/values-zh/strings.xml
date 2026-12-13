@@ -350,10 +350,13 @@
     <string name="label_quantity">数量</string>
     <string name="label_unit">单位</string>
     <string name="label_country">目的国家</string>
+    <string name="label_country_required">目的国家 *</string>
     <string name="helper_country">到货国家，例如 TR。</string>
     <string name="label_city">城市</string>
+    <string name="label_city_required">城市 *</string>
     <string name="helper_city">到货城市，例如 伊斯坦布尔。</string>
     <string name="label_warehouse">详细地址</string>
+    <string name="label_warehouse_required">详细地址 *</string>
     <string name="helper_warehouse">街道、楼栋、仓库或提货点。</string>
     <string name="upload_title">添加照片</string>
     <string name="upload_hint">点按选择 JPG、PNG 或 WEBP；PDF、DOCX、XLSX、PPTX 请用“添加文件”。</string>
@@ -410,6 +413,7 @@
     <string name="attachments_first_product">附件仅关联第一个产品。</string>
     <string name="demands_created">已创建 %1$d 个需求</string>
     <string name="label_shipping_method">出货方式</string>
+    <string name="label_shipping_method_required">出货方式 *</string>
     <string name="shipping_express">快递</string>
     <string name="shipping_air">空运</string>
     <string name="shipping_sea">海运</string>

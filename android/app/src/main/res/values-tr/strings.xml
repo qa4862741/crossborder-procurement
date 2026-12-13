@@ -352,10 +352,13 @@
     <string name="label_quantity">Adet</string>
     <string name="label_unit">Birim</string>
     <string name="label_country">Teslimat ülkesi</string>
+    <string name="label_country_required">Teslimat ülkesi *</string>
     <string name="helper_country">Varış ülkesi, örn. TR.</string>
     <string name="label_city">Şehir</string>
+    <string name="label_city_required">Şehir *</string>
     <string name="helper_city">Teslimat şehri, örn. İstanbul.</string>
     <string name="label_warehouse">Ayrıntılı adres</string>
+    <string name="label_warehouse_required">Ayrıntılı adres *</string>
     <string name="helper_warehouse">Sokak, bina, depo veya teslim noktası.</string>
     <string name="upload_title">Fotoğraf ekle</string>
     <string name="upload_hint">JPG, PNG veya WEBP için dokunun. PDF, DOCX, XLSX, PPTX için “Dosya ekle”yi kullanın.</string>
@@ -412,6 +415,7 @@
     <string name="attachments_first_product">Ekler yalnızca ilk ürüne bağlanır.</string>
     <string name="demands_created">%1$d talep oluşturuldu</string>
     <string name="label_shipping_method">Gönderim yöntemi</string>
+    <string name="label_shipping_method_required">Gönderim yöntemi *</string>
     <string name="shipping_express">Ekspres</string>
     <string name="shipping_air">Hava kargo</string>
     <string name="shipping_sea">Deniz kargo</string>

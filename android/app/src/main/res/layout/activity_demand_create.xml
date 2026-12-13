@@ -330,7 +330,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/label_country"
+                            android:text="@string/label_country_required"
                             android:textAppearance="@style/Text.Label"
                         android:textColor="@color/flow_ink" />
 
@@ -366,7 +366,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/label_city"
+                            android:text="@string/label_city_required"
                             android:textAppearance="@style/Text.Label"
                         android:textColor="@color/flow_ink" />
 
@@ -398,7 +398,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_4"
-                    android:text="@string/label_warehouse"
+                    android:text="@string/label_warehouse_required"
                     android:textAppearance="@style/Text.Label"
                         android:textColor="@color/flow_ink" />
 
@@ -428,7 +428,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_4"
-                    android:text="@string/label_shipping_method"
+                    android:text="@string/label_shipping_method_required"
                     android:textAppearance="@style/Text.Label"
                         android:textColor="@color/flow_ink" />
 

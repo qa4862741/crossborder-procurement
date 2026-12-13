@@ -352,10 +352,13 @@
     <string name="label_quantity">Quantity</string>
     <string name="label_unit">Unit</string>
     <string name="label_country">Destination country</string>
+    <string name="label_country_required">Destination country *</string>
     <string name="helper_country">Where it should arrive, e.g. TR.</string>
     <string name="label_city">City</string>
+    <string name="label_city_required">City *</string>
     <string name="helper_city">Delivery city, e.g. Istanbul.</string>
     <string name="label_warehouse">Detailed address</string>
+    <string name="label_warehouse_required">Detailed address *</string>
     <string name="helper_warehouse">Street, building, warehouse or pickup point.</string>
     <string name="upload_title">Add photos</string>
     <string name="upload_hint">Tap to pick JPG, PNG or WEBP. Use Add files for PDF, DOCX, XLSX or PPTX.</string>
@@ -412,6 +415,7 @@
     <string name="attachments_first_product">Attachments are linked to the first product only.</string>
     <string name="demands_created">%1$d demands created</string>
     <string name="label_shipping_method">Shipping method</string>
+    <string name="label_shipping_method_required">Shipping method *</string>
     <string name="shipping_express">Express</string>
     <string name="shipping_air">Air freight</string>
     <string name="shipping_sea">Sea freight</string>
