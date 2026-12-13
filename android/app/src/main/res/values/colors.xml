@@ -34,6 +34,8 @@
     <color name="lime_dark">#3E5C00</color>
     <color name="lime_soft">#F1F5E2</color>
 
+    <color name="surface_scrim">#E6FCFCFA</color>
+
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent">#00000000</color>

@@ -37,6 +37,10 @@ public final class ErrorText {
             case "DEMAND_IN_GROUP": res = R.string.error_channel_conflict; break;
             case "UNAUTHORIZED": res = R.string.session_expired; break;
             case "FORBIDDEN": res = R.string.error_forbidden; break;
+            case "FILE_TOO_LARGE": res = R.string.error_file_too_large; break;
+            case "FILE_TYPE_NOT_ALLOWED": res = R.string.error_attachment_type; break;
+            case "TOO_MANY_FILES": res = R.string.error_attachment_limit; break;
+            case "FILE_EMPTY": res = R.string.error_file_upload; break;
             default: return null;
         }
         return context.getString(res);

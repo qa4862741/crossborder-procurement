@@ -1,27 +1,38 @@
 package com.crossborder.procurement.android.ui;
 
+import android.app.AlertDialog;
 import android.database.Cursor;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.crossborder.procurement.android.R;
 import com.crossborder.procurement.android.data.ApiCallback;
 import com.crossborder.procurement.android.data.ApiClient;
 import com.crossborder.procurement.android.databinding.ActivityDemandCreateBinding;
+import com.crossborder.procurement.android.databinding.ItemAttachmentThumbBinding;
 import com.crossborder.procurement.android.databinding.ItemDemandProductBinding;
 import com.crossborder.procurement.android.model.Models;
+import com.crossborder.procurement.android.util.ImageLoader;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -35,46 +46,54 @@ import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 
+/**
+ * New demand / edit demand: one mobile column, flat sections, fixed actions.
+ *
+ * <p>Business behaviour is unchanged: the same product fields are validated and
+ * the same create/update calls are made. Only the information architecture was
+ * rebuilt (no step wizard, no draft button, no fake attachment limit).</p>
+ */
 public class DemandCreateActivity extends AppCompatActivity {
 
-    private static final int STEP_COUNT = 4;
-    private static final int[] STEP_TITLES = {
-            R.string.step_general_title, R.string.step_destination_title,
-            R.string.step_files_title, R.string.step_review_title
-    };
-    private static final int[] STEP_SUBTITLES = {
-            R.string.step_general_subtitle, R.string.step_destination_subtitle,
-            R.string.step_files_subtitle, R.string.step_review_subtitle
-    };
+    /** Backend: app.upload.max-files = 9. Keep the two numbers in sync. */
+    private static final int MAX_ATTACHMENTS = 9;
+    /** Backend: app.upload.max-size-bytes = 10 MB per file. */
+    private static final long MAX_FILE_BYTES = 10L * 1024 * 1024;
 
-    private ActivityDemandCreateBinding binding;
-    private final List<ProductRow> productRows = new ArrayList<>();
-    private final List<Long> attachmentIds = new ArrayList<>();
-    private final String idempotencyKey = UUID.randomUUID().toString();
-    private long demandId;
-    private boolean editMode;
-    private int expectedVersionNo;
-    private int uploadedCount;
-    private int currentStep;
+    private static final int STATE_UPLOADING = 0;
+    private static final int STATE_DONE = 1;
+    private static final int STATE_FAILED = 2;
 
-    private static final String[] FILE_MIME_TYPES = {
+    private static final String[] DOC_MIME_TYPES = {
             "application/pdf",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             "application/vnd.openxmlformats-officedocument.presentationml.presentation"
     };
 
-    private final androidx.activity.result.ActivityResultLauncher<PickVisualMediaRequest> picker =
-            registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(9), uris -> {
+    private ActivityDemandCreateBinding binding;
+    private final List<ProductRow> productRows = new ArrayList<>();
+    private final List<AttachmentItem> attachments = new ArrayList<>();
+    private AttachmentAdapter attachmentAdapter;
+    private final String idempotencyKey = UUID.randomUUID().toString();
+    private long demandId;
+    private boolean editMode;
+    private int expectedVersionNo;
+    private boolean loading;
+    private boolean uploadInFlight;
+    private String initialSnapshot;
+
+    private final androidx.activity.result.ActivityResultLauncher<PickVisualMediaRequest> imagePicker =
+            registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(MAX_ATTACHMENTS), uris -> {
                 if (uris != null && !uris.isEmpty()) {
-                    uploadAll(uris, 0);
+                    onUrisPicked(uris);
                 }
             });
 
     private final androidx.activity.result.ActivityResultLauncher<String[]> filePicker =
             registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), uris -> {
                 if (uris != null && !uris.isEmpty()) {
-                    uploadAll(uris, 0);
+                    onUrisPicked(uris);
                 }
             });
 
@@ -85,32 +104,54 @@ public class DemandCreateActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         demandId = getIntent().getLongExtra("demandId", 0L);
         editMode = demandId > 0;
+
         binding.formTitle.setText(editMode ? R.string.edit_demand : R.string.add_demand_title);
-        binding.closeButton.setOnClickListener(v -> finish());
-        binding.backButton.setOnClickListener(v -> back());
-        binding.submitButton.setOnClickListener(v -> next());
-        binding.addPhotosButton.setOnClickListener(v -> picker.launch(
-                new PickVisualMediaRequest.Builder()
-                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                        .build()));
-        binding.uploadBox.setOnClickListener(v -> picker.launch(
-                new PickVisualMediaRequest.Builder()
-                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                        .build()));
-        binding.addFilesButton.setOnClickListener(v -> filePicker.launch(FILE_MIME_TYPES));
-        binding.photoCountText.setText(R.string.attachments);
+        binding.backButton.setOnClickListener(v -> attemptClose());
+        binding.cancelButton.setOnClickListener(v -> attemptClose());
+        binding.submitButton.setOnClickListener(v -> submit());
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                attemptClose();
+            }
+        });
+
+        binding.uploadBox.setOnClickListener(v -> openImagePicker());
+        binding.addFilesButton.setOnClickListener(v -> filePicker.launch(DOC_MIME_TYPES));
         binding.addProductButton.setVisibility(editMode ? View.GONE : View.VISIBLE);
         binding.addProductButton.setOnClickListener(v -> {
             addProductRow("", "", "", "");
             binding.formScroll.post(() -> binding.formScroll.fullScroll(View.FOCUS_DOWN));
         });
+
+        setupAttachmentGrid();
         addProductRow("", "", "", "");
-        showStep(0);
+        updateProductLabels();
+        updateSubmitLabel();
+
         if (editMode) {
             loadDemand();
         } else {
             prefillFromProduct();
+            initialSnapshot = snapshot();
         }
+        updateAttachmentSummary();
+    }
+
+    private void setupAttachmentGrid() {
+        attachmentAdapter = new AttachmentAdapter(attachments, new AttachmentAdapter.Listener() {
+            @Override
+            public void onRemove(AttachmentItem item) {
+                removeAttachment(item);
+            }
+
+            @Override
+            public void onRetry(AttachmentItem item) {
+                retryUpload(item);
+            }
+        });
+        binding.attachmentGrid.setLayoutManager(new GridLayoutManager(this, 3));
+        binding.attachmentGrid.setAdapter(attachmentAdapter);
     }
 
     private ProductRow addProductRow(String title, String spec, String quantity, String unit) {
@@ -122,7 +163,16 @@ public class DemandCreateActivity extends AppCompatActivity {
         row.lineQty.setText(quantity);
         row.lineUnit.setText(unit);
         row.removeButton.setOnClickListener(v -> removeProductRow(productRow));
-        binding.productRows.addView(row.getRoot());
+        clearErrorOnEdit(row.lineTitle);
+        clearErrorOnEdit(row.lineBrand);
+        clearErrorOnEdit(row.lineSpec);
+        clearErrorOnEdit(row.lineQty);
+        clearErrorOnEdit(row.lineDescription);
+
+        android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(productRows.isEmpty() ? 0 : 24);
+        binding.productRows.addView(row.getRoot(), params);
         productRows.add(productRow);
         updateProductLabels();
         return productRow;
@@ -138,12 +188,15 @@ public class DemandCreateActivity extends AppCompatActivity {
     }
 
     private void updateProductLabels() {
+        boolean multiple = productRows.size() > 1;
         for (int i = 0; i < productRows.size(); i++) {
             ProductRow row = productRows.get(i);
             row.binding.lineLabel.setText(getString(R.string.product_n, i + 1));
+            row.binding.productHeader.setVisibility(multiple ? View.VISIBLE : View.GONE);
             row.binding.removeButton.setVisibility(
-                    !editMode && productRows.size() > 1 ? View.VISIBLE : View.GONE);
+                    !editMode && multiple ? View.VISIBLE : View.GONE);
         }
+        binding.attachmentsFirstProduct.setVisibility(multiple ? View.VISIBLE : View.GONE);
     }
 
     private void prefillFromProduct() {
@@ -196,224 +249,507 @@ public class DemandCreateActivity extends AppCompatActivity {
                 binding.detailInput.setText(version.destinationDetail);
                 binding.shippingInput.setText(version.shippingMethod);
                 expectedVersionNo = data.currentVersionNo == null ? 1 : data.currentVersionNo;
-                int existing = data.attachments == null ? 0 : data.attachments.size();
-                binding.photoCountText.setText(getString(R.string.attachments_selected, existing));
-                showStep(0);
+
+                attachments.clear();
+                if (data.attachments != null) {
+                    for (Models.Attachment attachment : data.attachments) {
+                        if (attachment == null || attachment.id == null) {
+                            continue;
+                        }
+                        AttachmentItem item = new AttachmentItem();
+                        item.id = attachment.id;
+                        item.fileName = attachment.fileName;
+                        item.contentType = attachment.contentType;
+                        item.sizeBytes = attachment.sizeBytes;
+                        item.remoteUrl = attachment.url;
+                        item.state = STATE_DONE;
+                        attachments.add(item);
+                    }
+                }
+                attachmentAdapter.notifyDataSetChanged();
+                updateAttachmentSummary();
+                initialSnapshot = snapshot();
             }
 
             @Override
             public void onError(String message) {
                 setLoading(false);
-                super.onError(message);
+                showFormError(message);
             }
         });
     }
 
-    private void next() {
-        if (currentStep == 0 && !validateGeneral()) {
+    private void attemptClose() {
+        if (loading) {
             return;
         }
-        if (currentStep < STEP_COUNT - 1) {
-            showStep(currentStep + 1);
-        } else {
-            submit();
-        }
-    }
-
-    private void back() {
-        if (currentStep > 0) {
-            showStep(currentStep - 1);
-        } else {
+        if (!isDirty()) {
             finish();
+            return;
         }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.discard_title)
+                .setMessage(R.string.discard_message)
+                .setPositiveButton(R.string.discard, (dialog, which) -> finish())
+                .setNegativeButton(R.string.keep_editing, null)
+                .show();
     }
 
-    private boolean validateGeneral() {
-        for (int i = 0; i < productRows.size(); i++) {
-            ProductRow row = productRows.get(i);
+    private boolean isDirty() {
+        return initialSnapshot == null || !initialSnapshot.equals(snapshot());
+    }
+
+    private String snapshot() {
+        StringBuilder builder = new StringBuilder();
+        for (ProductRow row : productRows) {
+            builder.append(text(row.binding.lineTitle)).append('\u0001')
+                    .append(text(row.binding.lineBrand)).append('\u0001')
+                    .append(text(row.binding.lineSpec)).append('\u0001')
+                    .append(text(row.binding.lineQty)).append('\u0001')
+                    .append(text(row.binding.lineUnit)).append('\u0001')
+                    .append(text(row.binding.lineDescription)).append('\u0002');
+        }
+        builder.append(text(binding.countryInput)).append('\u0001')
+                .append(text(binding.cityInput)).append('\u0001')
+                .append(text(binding.detailInput)).append('\u0001')
+                .append(text(binding.shippingInput)).append('\u0001');
+        for (AttachmentItem item : attachments) {
+            builder.append(item.id == null ? String.valueOf(item.localUri) : item.id).append('\u0002');
+        }
+        return builder.toString();
+    }
+
+    private boolean validateAll() {
+        hideFormError();
+        boolean valid = true;
+        for (ProductRow row : productRows) {
+            row.binding.lineTitle.setError(null);
+            row.binding.lineSpec.setError(null);
+            row.binding.lineDescription.setError(null);
+            row.binding.lineQty.setError(null);
+        }
+        for (ProductRow row : productRows) {
             if (text(row.binding.lineTitle).isEmpty()) {
-                showStep(0);
+                valid = false;
                 row.binding.lineTitle.setError(getString(R.string.error_title_required));
-                row.binding.lineTitle.requestFocus();
-                return false;
+                focusField(row.binding.lineTitle);
+                break;
             }
             if (text(row.binding.lineSpec).isEmpty()) {
-                showStep(0);
+                valid = false;
                 row.binding.lineSpec.setError(getString(R.string.required));
-                row.binding.lineSpec.requestFocus();
-                return false;
+                focusField(row.binding.lineSpec);
+                break;
             }
             if (text(row.binding.lineDescription).isEmpty()) {
-                showStep(0);
+                valid = false;
                 row.binding.lineDescription.setError(getString(R.string.required));
-                row.binding.lineDescription.requestFocus();
-                return false;
+                focusField(row.binding.lineDescription);
+                break;
             }
             String quantityText = text(row.binding.lineQty);
             if (!quantityText.isEmpty()) {
                 try {
                     new BigDecimal(quantityText);
                 } catch (NumberFormatException ex) {
-                    showStep(0);
-                    row.binding.lineQty.setError(getString(R.string.error_quantity_required));
-                    row.binding.lineQty.requestFocus();
-                    return false;
+                    valid = false;
+                    row.binding.lineQty.setError(getString(R.string.error_quantity_invalid));
+                    focusField(row.binding.lineQty);
+                    break;
                 }
             }
-            row.binding.lineTitle.setError(null);
-            row.binding.lineSpec.setError(null);
-            row.binding.lineDescription.setError(null);
-            row.binding.lineQty.setError(null);
         }
-        return true;
+        if (!valid) {
+            showFormError(getString(R.string.error_fix_fields));
+        }
+        return valid;
     }
 
-    private void showStep(int step) {
-        currentStep = Math.max(0, Math.min(STEP_COUNT - 1, step));
-        binding.step1.setVisibility(currentStep == 0 ? View.VISIBLE : View.GONE);
-        binding.step2.setVisibility(currentStep == 1 ? View.VISIBLE : View.GONE);
-        binding.step3.setVisibility(currentStep == 2 ? View.VISIBLE : View.GONE);
-        binding.step4.setVisibility(currentStep == 3 ? View.VISIBLE : View.GONE);
-
-        binding.stepTitle.setText(STEP_TITLES[currentStep]);
-        binding.stepSubtitle.setText(STEP_SUBTITLES[currentStep]);
-        binding.backButton.setText(currentStep == 0 ? R.string.cancel : R.string.back);
-        binding.submitButton.setText(currentStep == STEP_COUNT - 1
-                ? R.string.submit_demand : R.string.next_step);
-        binding.errorText.setText("");
-
-        TextView[] circles = {binding.stepCircle1, binding.stepCircle2,
-                binding.stepCircle3, binding.stepCircle4};
-        TextView[] labels = {binding.stepLabel1, binding.stepLabel2,
-                binding.stepLabel3, binding.stepLabel4};
-        View[] connectors = {binding.stepConnector1, binding.stepConnector2,
-                binding.stepConnector3};
-
-        for (int i = 0; i < circles.length; i++) {
-            if (i < currentStep) {
-                circles[i].setText("✓");
-                circles[i].setBackgroundResource(R.drawable.bg_step_done);
-                circles[i].setTextColor(ContextCompat.getColor(this, R.color.brand));
-                labels[i].setTextColor(ContextCompat.getColor(this, R.color.ink));
-                labels[i].setTypeface(null, Typeface.NORMAL);
-            } else if (i == currentStep) {
-                circles[i].setText(String.format(Locale.US, "%02d", i + 1));
-                circles[i].setBackgroundResource(R.drawable.bg_step_active);
-                circles[i].setTextColor(ContextCompat.getColor(this, R.color.white));
-                labels[i].setTextColor(ContextCompat.getColor(this, R.color.ink));
-                labels[i].setTypeface(null, Typeface.BOLD);
-            } else {
-                circles[i].setText(String.format(Locale.US, "%02d", i + 1));
-                circles[i].setBackgroundResource(R.drawable.bg_step_inactive);
-                circles[i].setTextColor(ContextCompat.getColor(this, R.color.ink_secondary));
-                labels[i].setTextColor(ContextCompat.getColor(this, R.color.ink_secondary));
-                labels[i].setTypeface(null, Typeface.NORMAL);
-            }
-        }
-        for (int i = 0; i < connectors.length; i++) {
-            connectors[i].setBackgroundColor(ContextCompat.getColor(this,
-                    i < currentStep ? R.color.brand : R.color.line));
-        }
-
-        if (currentStep == STEP_COUNT - 1) {
-            populateSummary();
-        }
-        binding.formScroll.post(() -> binding.formScroll.scrollTo(0, 0));
+    private void focusField(EditText field) {
+        field.requestFocus();
+        field.post(() -> {
+            int[] fieldLocation = new int[2];
+            int[] contentLocation = new int[2];
+            field.getLocationOnScreen(fieldLocation);
+            binding.formContent.getLocationOnScreen(contentLocation);
+            int target = Math.max(0, fieldLocation[1] - contentLocation[1] - dp(72));
+            binding.formScroll.smoothScrollTo(0, target);
+        });
     }
 
-    private void populateSummary() {
+    private void submit() {
+        if (hasUploading()) {
+            showFormError(getString(R.string.error_attachment_uploading));
+            return;
+        }
+        if (!validateAll()) {
+            return;
+        }
+        setLoading(true);
+        hideFormError();
         String country = text(binding.countryInput);
         String city = text(binding.cityInput);
         String detail = text(binding.detailInput);
+        if (editMode) {
+            ProductRow row = productRows.get(0);
+            BigDecimal quantity = parseQuantity(row);
+            Models.DemandUpdate request = new Models.DemandUpdate();
+            request.title = text(row.binding.lineTitle);
+            request.brand = brandOrDefault(row);
+            request.spec = text(row.binding.lineSpec);
+            request.description = text(row.binding.lineDescription);
+            request.quantity = quantity == null ? BigDecimal.ZERO : quantity;
+            request.unit = defaultUnit(row);
+            request.destinationCountry = country;
+            request.destinationCity = city;
+            request.destinationDetail = detail;
+            request.shippingMethod = text(binding.shippingInput);
+            request.attachmentIds = currentAttachmentIds();
+            request.expectedVersionNo = expectedVersionNo;
+            ApiClient.api().updateDemand(demandId, request)
+                    .enqueue(new ApiCallback<Models.DemandDetail>(this) {
+                        @Override
+                        public void onSuccess(Models.DemandDetail data) {
+                            setLoading(false);
+                            Toast.makeText(DemandCreateActivity.this, R.string.saved, Toast.LENGTH_SHORT).show();
+                            finish();
+                        }
 
-        binding.summaryTitle.setText(productRows.size() == 1
-                ? text(productRows.get(0).binding.lineTitle)
-                : getString(R.string.products_section) + " (" + productRows.size() + ")");
-        StringBuilder meta = new StringBuilder();
-        for (ProductRow row : productRows) {
-            String title = text(row.binding.lineTitle);
-            String brand = text(row.binding.lineBrand);
-            String model = text(row.binding.lineSpec);
-            String qty = text(row.binding.lineQty);
-            String unit = text(row.binding.lineUnit);
-            String description = text(row.binding.lineDescription);
-            meta.append(title.isEmpty() ? "-" : title)
-                    .append("   ").append(brand.isEmpty() ? getString(R.string.no_brand) : brand)
-                    .append("   ").append(model.isEmpty() ? "-" : model)
-                    .append("   ").append(qty.isEmpty() ? "-" : qty)
-                    .append(" ").append(unit.isEmpty() ? getString(R.string.unit_pcs) : unit);
-            if (!description.isEmpty()) {
-                meta.append("\n  ").append(description);
+                        @Override
+                        public void onError(String message) {
+                            setLoading(false);
+                            showFormError(message);
+                        }
+                    });
+        } else {
+            submitProducts(0, country, city, detail);
+        }
+    }
+
+    private void submitProducts(int index, String country, String city, String detail) {
+        if (index >= productRows.size()) {
+            setLoading(false);
+            Toast.makeText(this, getString(R.string.demands_created, productRows.size()),
+                    Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        ProductRow row = productRows.get(index);
+        Models.DemandCreate request = new Models.DemandCreate();
+        request.title = text(row.binding.lineTitle);
+        request.brand = brandOrDefault(row);
+        request.spec = text(row.binding.lineSpec);
+        request.description = text(row.binding.lineDescription);
+        request.quantity = parseQuantity(row);
+        request.unit = defaultUnit(row);
+        request.destinationCountry = country;
+        request.destinationCity = city;
+        request.destinationDetail = detail;
+        request.shippingMethod = text(binding.shippingInput);
+        request.attachmentIds = index == 0 ? currentAttachmentIds() : new ArrayList<>();
+        String key = productRows.size() == 1 ? idempotencyKey : idempotencyKey + "-" + index;
+        ApiClient.api().createDemand(key, request)
+                .enqueue(new ApiCallback<Models.DemandDetail>(this) {
+                    @Override
+                    public void onSuccess(Models.DemandDetail data) {
+                        submitProducts(index + 1, country, city, detail);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        setLoading(false);
+                        showFormError(getString(R.string.product_n, index + 1) + ": " + message);
+                    }
+                });
+    }
+
+    private BigDecimal parseQuantity(ProductRow row) {
+        String value = text(row.binding.lineQty);
+        return value.isEmpty() ? null : new BigDecimal(value);
+    }
+
+    /** Protocol default sent to the backend; the UI shows the blank field instead. */
+    private String brandOrDefault(ProductRow row) {
+        String brand = text(row.binding.lineBrand);
+        return brand.isEmpty() ? "No Brand" : brand;
+    }
+
+    /** Protocol default sent to the backend; the UI shows the blank field instead. */
+    private String defaultUnit(ProductRow row) {
+        String unit = text(row.binding.lineUnit);
+        return unit.isEmpty() ? "pcs" : unit;
+    }
+
+    private void setLoading(boolean loading) {
+        this.loading = loading;
+        binding.submitButton.setEnabled(!loading);
+        binding.cancelButton.setEnabled(!loading);
+        binding.backButton.setEnabled(!loading);
+        binding.addProductButton.setEnabled(!loading);
+        updateSubmitLabel();
+        updateAttachmentSummary();
+    }
+
+    private void updateSubmitLabel() {
+        if (loading) {
+            binding.submitButton.setText(editMode ? R.string.saving : R.string.submit_in_progress);
+        } else {
+            binding.submitButton.setText(editMode ? R.string.save_changes : R.string.submit_demand);
+        }
+    }
+
+    private void showFormError(String message) {
+        if (message == null || message.isBlank()) {
+            hideFormError();
+            return;
+        }
+        binding.formError.setText(message);
+        binding.formError.setVisibility(View.VISIBLE);
+    }
+
+    private void hideFormError() {
+        binding.formError.setVisibility(View.GONE);
+        binding.formError.setText("");
+    }
+
+    // ============================================================
+    // attachments
+    // ============================================================
+
+    private void openImagePicker() {
+        if (loading || hasUploading() || attachments.size() >= MAX_ATTACHMENTS) {
+            if (attachments.size() >= MAX_ATTACHMENTS) {
+                showFormError(getString(R.string.error_attachment_limit, MAX_ATTACHMENTS));
             }
-            meta.append("\n");
-        }
-        binding.summaryMeta.setText(meta.toString().trim());
-
-        StringBuilder destination = new StringBuilder();
-        appendPart(destination, country);
-        appendPart(destination, city);
-        appendPart(destination, detail);
-        String shipping = text(binding.shippingInput);
-        binding.summaryDestination.setText(getString(R.string.summary_destination) + ": "
-                + (destination.length() == 0 ? "-" : destination.toString())
-                + "   " + shipping);
-        String files = getString(R.string.summary_attachments) + ": " + attachmentIds.size();
-        if (productRows.size() > 1) {
-            files += "   " + getString(R.string.attachments_first_product);
-        }
-        binding.summaryFiles.setText(files);
-    }
-
-    private void appendPart(StringBuilder builder, String value) {
-        if (value == null || value.isBlank()) {
             return;
         }
-        if (builder.length() > 0) {
-            builder.append(" / ");
-        }
-        builder.append(value);
+        imagePicker.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
     }
 
-    private void uploadAll(List<Uri> uris, int index) {
-        if (index >= uris.size()) {
-            binding.photoCountText.setText(getString(R.string.attachments_selected, attachmentIds.size()));
+    private void onUrisPicked(List<Uri> uris) {
+        int remaining = MAX_ATTACHMENTS - attachments.size();
+        if (remaining <= 0) {
+            showFormError(getString(R.string.error_attachment_limit, MAX_ATTACHMENTS));
             return;
         }
-        Uri uri = uris.get(index);
+        boolean trimmed = false;
+        int accepted = 0;
+        for (Uri uri : uris) {
+            if (accepted >= remaining) {
+                trimmed = true;
+                break;
+            }
+            if (addLocalAttachment(uri)) {
+                accepted++;
+            }
+        }
+        if (trimmed) {
+            showFormError(getString(R.string.error_attachment_limit, MAX_ATTACHMENTS));
+        }
+        updateAttachmentSummary();
+        uploadPending();
+    }
+
+    private boolean addLocalAttachment(Uri uri) {
+        String name = fileName(uri);
+        String contentType = getContentResolver().getType(uri);
+        if (!isSupportedFile(name, contentType)) {
+            showFormError(getString(R.string.error_attachment_type));
+            return false;
+        }
+        long size = sizeOf(uri);
+        if (size > MAX_FILE_BYTES) {
+            showFormError(getString(R.string.error_file_too_large));
+            return false;
+        }
+        AttachmentItem item = new AttachmentItem();
+        item.localUri = uri;
+        item.fileName = name;
+        item.contentType = contentType;
+        item.sizeBytes = size;
+        item.state = STATE_UPLOADING;
+        attachments.add(item);
+        attachmentAdapter.notifyItemInserted(attachments.size() - 1);
+        return true;
+    }
+
+    private boolean isSupportedFile(String name, String contentType) {
+        if (contentType != null) {
+            if ("image/jpeg".equals(contentType) || "image/png".equals(contentType)
+                    || "image/webp".equals(contentType) || "application/pdf".equals(contentType)
+                    || "application/vnd.openxmlformats-officedocument.wordprocessingml.document".equals(contentType)
+                    || "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(contentType)
+                    || "application/vnd.openxmlformats-officedocument.presentationml.presentation".equals(contentType)) {
+                return true;
+            }
+            if (contentType.startsWith("image/")) {
+                return false;
+            }
+        }
+        String lower = name == null ? "" : name.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png")
+                || lower.endsWith(".webp") || lower.endsWith(".pdf") || lower.endsWith(".docx")
+                || lower.endsWith(".xlsx") || lower.endsWith(".pptx");
+    }
+
+    private void uploadPending() {
+        if (uploadInFlight || loading || isFinishing() || isDestroyed()) {
+            return;
+        }
+        AttachmentItem next = null;
+        for (AttachmentItem item : attachments) {
+            if (item.state == STATE_UPLOADING) {
+                next = item;
+                break;
+            }
+        }
+        if (next == null) {
+            updateAttachmentSummary();
+            return;
+        }
+        uploadInFlight = true;
+        final AttachmentItem item = next;
         try {
-            byte[] bytes = readBytes(uri);
-            String contentType = getContentResolver().getType(uri);
+            byte[] bytes = readBytes(item.localUri);
+            if (bytes.length > MAX_FILE_BYTES) {
+                markFailed(item, getString(R.string.error_file_too_large));
+                return;
+            }
+            String contentType = item.contentType;
+            if (contentType == null) {
+                contentType = getContentResolver().getType(item.localUri);
+            }
             if (contentType == null) {
                 contentType = "application/octet-stream";
             }
             RequestBody body = RequestBody.create(MediaType.parse(contentType), bytes);
-            MultipartBody.Part part = MultipartBody.Part.createFormData("file", fileName(uri), body);
-            binding.addPhotosButton.setEnabled(false);
-            binding.addFilesButton.setEnabled(false);
+            MultipartBody.Part part = MultipartBody.Part.createFormData("file", item.fileName, body);
+            updateAttachmentSummary();
             ApiClient.api().upload(part).enqueue(new ApiCallback<Models.Attachment>(this) {
                 @Override
                 public void onSuccess(Models.Attachment data) {
-                    binding.addPhotosButton.setEnabled(true);
-                    binding.addFilesButton.setEnabled(true);
-                    if (data != null && data.id != null) {
-                        attachmentIds.add(data.id);
-                        uploadedCount++;
+                    uploadInFlight = false;
+                    if (isFinishing() || isDestroyed()) {
+                        return;
                     }
-                    uploadAll(uris, index + 1);
+                    if (data != null && data.id != null) {
+                        item.id = data.id;
+                        item.remoteUrl = data.url;
+                        item.contentType = data.contentType;
+                        item.sizeBytes = data.sizeBytes;
+                        item.state = STATE_DONE;
+                        item.errorMessage = null;
+                    } else {
+                        item.state = STATE_FAILED;
+                        item.errorMessage = getString(R.string.error_file_upload);
+                        showFormError(item.errorMessage);
+                    }
+                    refreshAttachment(item);
+                    updateAttachmentSummary();
+                    uploadPending();
                 }
 
                 @Override
                 public void onError(String message) {
-                    binding.addPhotosButton.setEnabled(true);
-                    binding.addFilesButton.setEnabled(true);
-                    Toast.makeText(DemandCreateActivity.this, message, Toast.LENGTH_LONG).show();
-                    uploadAll(uris, index + 1);
+                    uploadInFlight = false;
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    markFailed(item, message);
                 }
             });
         } catch (Exception ex) {
-            Toast.makeText(this, R.string.error_file_upload, Toast.LENGTH_SHORT).show();
-            uploadAll(uris, index + 1);
+            markFailed(item, getString(R.string.error_file_upload));
         }
+    }
+
+    private void markFailed(AttachmentItem item, String message) {
+        uploadInFlight = false;
+        item.state = STATE_FAILED;
+        item.errorMessage = message;
+        refreshAttachment(item);
+        showFormError(message);
+        updateAttachmentSummary();
+        uploadPending();
+    }
+
+    private void retryUpload(AttachmentItem item) {
+        if (loading || item.state != STATE_FAILED) {
+            return;
+        }
+        item.state = STATE_UPLOADING;
+        item.errorMessage = null;
+        refreshAttachment(item);
+        hideFormError();
+        updateAttachmentSummary();
+        uploadPending();
+    }
+
+    private void removeAttachment(AttachmentItem item) {
+        if (item.state == STATE_UPLOADING) {
+            return;
+        }
+        int index = attachments.indexOf(item);
+        if (index < 0) {
+            return;
+        }
+        attachments.remove(index);
+        attachmentAdapter.notifyItemRemoved(index);
+        hideFormError();
+        updateAttachmentSummary();
+    }
+
+    private void refreshAttachment(AttachmentItem item) {
+        int index = attachments.indexOf(item);
+        if (index >= 0) {
+            attachmentAdapter.notifyItemChanged(index);
+        }
+    }
+
+    private boolean hasUploading() {
+        for (AttachmentItem item : attachments) {
+            if (item.state == STATE_UPLOADING) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<Long> currentAttachmentIds() {
+        List<Long> ids = new ArrayList<>();
+        for (AttachmentItem item : attachments) {
+            if (item.state == STATE_DONE && item.id != null) {
+                ids.add(item.id);
+            }
+        }
+        return ids;
+    }
+
+    private void updateAttachmentSummary() {
+        int count = attachments.size();
+        binding.attachmentCount.setText(getString(R.string.attachments_count, count, MAX_ATTACHMENTS));
+        binding.attachmentsLimit.setText(getString(R.string.attachments_limit, MAX_ATTACHMENTS));
+        boolean canAdd = !loading && !hasUploading() && count < MAX_ATTACHMENTS;
+        binding.uploadBox.setEnabled(canAdd);
+        binding.addFilesButton.setEnabled(canAdd);
+        binding.uploadBox.setAlpha(canAdd ? 1f : 0.55f);
+    }
+
+    private long sizeOf(Uri uri) {
+        try (Cursor cursor = getContentResolver().query(uri,
+                new String[]{OpenableColumns.SIZE}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int column = cursor.getColumnIndex(OpenableColumns.SIZE);
+                if (column >= 0 && !cursor.isNull(column)) {
+                    return cursor.getLong(column);
+                }
+            }
+        } catch (Exception ignored) {
+            // Size is unknown; the upload size is checked again after reading.
+        }
+        return -1L;
     }
 
     private String fileName(Uri uri) {
@@ -447,112 +783,27 @@ public class DemandCreateActivity extends AppCompatActivity {
         }
     }
 
-    private void submit() {
-        String country = text(binding.countryInput);
-        String city = text(binding.cityInput);
-        String detail = text(binding.detailInput);
+    private void clearErrorOnEdit(EditText input) {
+        input.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
 
-        if (!validateGeneral()) {
-            return;
-        }
-        setLoading(true);
-        if (editMode) {
-            ProductRow row = productRows.get(0);
-            BigDecimal quantity = parseQuantity(row);
-            Models.DemandUpdate request = new Models.DemandUpdate();
-            request.title = text(row.binding.lineTitle);
-            request.brand = brandOrDefault(row);
-            request.spec = text(row.binding.lineSpec);
-            request.description = text(row.binding.lineDescription);
-            request.quantity = quantity == null ? BigDecimal.ZERO : quantity;
-            request.unit = defaultUnit(row);
-            request.destinationCountry = country;
-            request.destinationCity = city;
-            request.destinationDetail = detail;
-            request.shippingMethod = text(binding.shippingInput);
-            request.attachmentIds = attachmentIds;
-            request.expectedVersionNo = expectedVersionNo;
-            ApiClient.api().updateDemand(demandId, request)
-                    .enqueue(new ApiCallback<Models.DemandDetail>(this) {
-                        @Override
-                        public void onSuccess(Models.DemandDetail data) {
-                            setLoading(false);
-                            Toast.makeText(DemandCreateActivity.this, R.string.saved, Toast.LENGTH_SHORT).show();
-                            finish();
-                        }
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
 
-                        @Override
-                        public void onError(String message) {
-                            setLoading(false);
-                            binding.errorText.setText(message);
-                        }
-                    });
-        } else {
-            submitProducts(0, country, city, detail);
-        }
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (input.getError() != null) {
+                    input.setError(null);
+                }
+            }
+        });
     }
 
-    private void submitProducts(int index, String country, String city, String detail) {
-        if (index >= productRows.size()) {
-            setLoading(false);
-            Toast.makeText(this, getString(R.string.demands_created, productRows.size()),
-                    Toast.LENGTH_LONG).show();
-            finish();
-            return;
-        }
-        ProductRow row = productRows.get(index);
-        Models.DemandCreate request = new Models.DemandCreate();
-        request.title = text(row.binding.lineTitle);
-        request.brand = brandOrDefault(row);
-        request.spec = text(row.binding.lineSpec);
-        request.description = text(row.binding.lineDescription);
-        request.quantity = parseQuantity(row);
-        request.unit = defaultUnit(row);
-        request.destinationCountry = country;
-        request.destinationCity = city;
-        request.destinationDetail = detail;
-        request.shippingMethod = text(binding.shippingInput);
-        request.attachmentIds = index == 0 ? attachmentIds : new ArrayList<>();
-        String key = productRows.size() == 1 ? idempotencyKey : idempotencyKey + "-" + index;
-        ApiClient.api().createDemand(key, request)
-                .enqueue(new ApiCallback<Models.DemandDetail>(this) {
-                    @Override
-                    public void onSuccess(Models.DemandDetail data) {
-                        submitProducts(index + 1, country, city, detail);
-                    }
-
-                    @Override
-                    public void onError(String message) {
-                        setLoading(false);
-                        binding.errorText.setText(getString(R.string.product_n, index + 1)
-                                + ": " + message);
-                    }
-                });
-    }
-
-    private BigDecimal parseQuantity(ProductRow row) {
-        String text = text(row.binding.lineQty);
-        return text.isEmpty() ? null : new BigDecimal(text);
-    }
-
-    /** Protocol default sent to the backend; the summary shows a localized label instead. */
-    private String brandOrDefault(ProductRow row) {
-        String brand = text(row.binding.lineBrand);
-        return brand.isEmpty() ? "No Brand" : brand;
-    }
-
-    /** Protocol default sent to the backend; the summary shows a localized label instead. */
-    private String defaultUnit(ProductRow row) {
-        String unit = text(row.binding.lineUnit);
-        return unit.isEmpty() ? "pcs" : unit;
-    }
-
-    private void setLoading(boolean loading) {
-        binding.progress.setVisibility(loading ? View.VISIBLE : View.GONE);
-        binding.submitButton.setEnabled(!loading);
-        binding.backButton.setEnabled(!loading);
-        binding.addPhotosButton.setEnabled(!loading);
-        binding.addFilesButton.setEnabled(!loading);
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private String text(EditText input) {
@@ -564,6 +815,142 @@ public class DemandCreateActivity extends AppCompatActivity {
 
         ProductRow(ItemDemandProductBinding binding) {
             this.binding = binding;
+        }
+    }
+
+    private static class AttachmentItem {
+        Uri localUri;
+        Long id;
+        String fileName;
+        String contentType;
+        long sizeBytes;
+        String remoteUrl;
+        String errorMessage;
+        int state;
+    }
+
+    private static class AttachmentAdapter
+            extends RecyclerView.Adapter<AttachmentAdapter.ViewHolder> {
+
+        interface Listener {
+            void onRemove(AttachmentItem item);
+
+            void onRetry(AttachmentItem item);
+        }
+
+        private final List<AttachmentItem> items;
+        private final Listener listener;
+
+        AttachmentAdapter(List<AttachmentItem> items, Listener listener) {
+            this.items = items;
+            this.listener = listener;
+        }
+
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            ItemAttachmentThumbBinding binding = ItemAttachmentThumbBinding.inflate(
+                    LayoutInflater.from(parent.getContext()), parent, false);
+            return new ViewHolder(binding);
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder holder, int position) {
+            AttachmentItem item = items.get(position);
+            String displayName = item.fileName == null || item.fileName.isBlank()
+                    ? "attachment" : item.fileName;
+            boolean isImage = item.contentType != null && item.contentType.startsWith("image/");
+
+            holder.fileName.setText(displayName);
+            holder.thumbImage.setContentDescription(displayName);
+
+            if (isImage) {
+                holder.thumbImage.setVisibility(View.VISIBLE);
+                holder.fileBadge.setVisibility(View.GONE);
+                if (item.localUri != null) {
+                    Glide.with(holder.thumbImage)
+                            .load(item.localUri)
+                            .placeholder(R.drawable.bg_placeholder)
+                            .centerCrop()
+                            .into(holder.thumbImage);
+                } else {
+                    ImageLoader.load(holder.thumbImage, item.remoteUrl);
+                }
+            } else {
+                holder.thumbImage.setVisibility(View.GONE);
+                holder.thumbImage.setImageDrawable(null);
+                holder.fileBadge.setVisibility(View.VISIBLE);
+                holder.fileExt.setText(extensionOf(displayName));
+            }
+
+            boolean uploading = item.state == STATE_UPLOADING;
+            boolean failed = item.state == STATE_FAILED;
+            if (uploading) {
+                holder.stateOverlay.setVisibility(View.VISIBLE);
+                holder.stateOverlay.setBackgroundResource(R.drawable.bg_upload_scrim);
+                holder.stateProgress.setVisibility(View.VISIBLE);
+                holder.stateText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.ink));
+                holder.stateText.setText(R.string.upload_uploading);
+                holder.deleteButton.setVisibility(View.GONE);
+            } else if (failed) {
+                holder.stateOverlay.setVisibility(View.VISIBLE);
+                holder.stateOverlay.setBackgroundResource(R.drawable.bg_upload_failed);
+                holder.stateProgress.setVisibility(View.GONE);
+                holder.stateText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.red));
+                holder.stateText.setText(R.string.upload_failed);
+                holder.deleteButton.setVisibility(View.VISIBLE);
+            } else {
+                holder.stateOverlay.setVisibility(View.GONE);
+                holder.stateProgress.setVisibility(View.GONE);
+                holder.deleteButton.setVisibility(View.VISIBLE);
+            }
+
+            holder.deleteButton.setContentDescription(holder.itemView.getContext()
+                    .getString(R.string.upload_remove) + " " + displayName);
+            holder.deleteButton.setOnClickListener(v -> listener.onRemove(item));
+            if (item.state == STATE_FAILED) {
+                holder.itemView.setClickable(true);
+                holder.itemView.setOnClickListener(v -> listener.onRetry(item));
+            } else {
+                holder.itemView.setClickable(false);
+                holder.itemView.setOnClickListener(null);
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+
+        private String extensionOf(String name) {
+            int dot = name.lastIndexOf('.');
+            if (dot < 0 || dot == name.length() - 1) {
+                return "FILE";
+            }
+            String ext = name.substring(dot + 1).toUpperCase(Locale.ROOT);
+            return ext.length() > 5 ? ext.substring(0, 5) : ext;
+        }
+
+        static class ViewHolder extends RecyclerView.ViewHolder {
+            final ImageView thumbImage;
+            final View fileBadge;
+            final TextView fileExt;
+            final View stateOverlay;
+            final ProgressBar stateProgress;
+            final TextView stateText;
+            final ImageView deleteButton;
+            final TextView fileName;
+
+            ViewHolder(ItemAttachmentThumbBinding binding) {
+                super(binding.getRoot());
+                thumbImage = binding.thumbImage;
+                fileBadge = binding.fileBadge;
+                fileExt = binding.fileExt;
+                stateOverlay = binding.stateOverlay;
+                stateProgress = binding.stateProgress;
+                stateText = binding.stateText;
+                deleteButton = binding.deleteButton;
+                fileName = binding.fileName;
+            }
         }
     }
 }
