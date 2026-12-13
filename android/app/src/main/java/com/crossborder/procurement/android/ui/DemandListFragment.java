@@ -63,6 +63,7 @@ public class DemandListFragment extends Fragment {
         binding.searchBar.setOnClickListener(v -> openTab(R.id.nav_products));
         binding.promoButton.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), DemandCreateActivity.class)));
+        binding.seeAllText.setOnClickListener(v -> resetStatusFilter());
 
         binding.dateText.setText(Fmt.today());
         bindGreeting();
@@ -99,7 +100,18 @@ public class DemandListFragment extends Fragment {
         if (name == null || name.isBlank()) {
             name = getString(R.string.app_name);
         }
-        binding.greetingText.setText(getString(R.string.greeting, name));
+        binding.greetingText.setText(R.string.home_good_morning);
+        binding.homeTitle.setText(getString(R.string.home_hello, name));
+    }
+
+    private void resetStatusFilter() {
+        if (binding.statusChips.getChildCount() == 0) {
+            return;
+        }
+        android.view.View first = binding.statusChips.getChildAt(0);
+        if (first instanceof Chip) {
+            ((Chip) first).setChecked(true);
+        }
     }
 
     private void buildStatusChips() {
@@ -115,11 +127,11 @@ public class DemandListFragment extends Fragment {
             chip.setChecked(i == 0);
             chip.setId(View.generateViewId());
             chip.setTag(i);
-            chip.setChipBackgroundColor(ContextCompat.getColorStateList(requireContext(), R.color.chip_bg));
-            chip.setTextColor(ContextCompat.getColorStateList(requireContext(), R.color.chip_text));
-            chip.setChipStrokeColorResource(R.color.line);
+            chip.setChipBackgroundColor(ContextCompat.getColorStateList(requireContext(), R.color.home_chip_bg));
+            chip.setTextColor(ContextCompat.getColorStateList(requireContext(), R.color.home_chip_text));
+            chip.setChipStrokeColorResource(R.color.home_line);
             chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
-            chip.setChipCornerRadius(getResources().getDisplayMetrics().density * 2);
+            chip.setChipCornerRadius(getResources().getDisplayMetrics().density * 18);
             chip.setCheckedIconVisible(false);
             chip.setEnsureMinTouchTargetSize(true);
             chip.setFocusable(false);
@@ -143,6 +155,12 @@ public class DemandListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        if (getActivity() != null) {
+            getActivity().getWindow().setStatusBarColor(
+                    ContextCompat.getColor(requireContext(), R.color.home_bg_top));
+            getActivity().getWindow().setNavigationBarColor(
+                    ContextCompat.getColor(requireContext(), R.color.home_card));
+        }
         load(false);
     }
 
@@ -202,11 +220,20 @@ public class DemandListFragment extends Fragment {
         binding.activeCountText.setText(Fmt.count(active));
         binding.quotedCountText.setText(Fmt.count(quoted));
         binding.groupCountText.setText(Fmt.count(group));
+        int percent = active == 0 ? 0 : Math.round(quoted * 100f / active);
+        binding.quoteProgress.setProgressCompat(percent, true);
+        binding.quoteProgressText.setText(getString(R.string.home_quote_progress, percent));
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (getActivity() != null) {
+            getActivity().getWindow().setStatusBarColor(
+                    ContextCompat.getColor(requireContext(), R.color.background));
+            getActivity().getWindow().setNavigationBarColor(
+                    ContextCompat.getColor(requireContext(), R.color.surface));
+        }
         binding = null;
     }
 }

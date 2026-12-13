@@ -302,7 +302,17 @@
     <string name="greeting">Good morning, %1$s</string>
     <string name="headline_source">Source smarter.</string>
     <string name="headline_buy">Buy better.</string>
+    <string name="home_good_morning">Good morning</string>
+    <string name="home_hello">Hello, %1$s</string>
+    <string name="home_tagline">Source smarter. Buy better.</string>
     <string name="home_search_hint">Search products, brands, SKUs</string>
+    <string name="home_card_active">ACTIVE DEMANDS</string>
+    <string name="home_card_active_hint">in progress</string>
+    <string name="home_card_group_hint">open intents</string>
+    <string name="home_focus">TODAY\'S FOCUS</string>
+    <string name="home_quoted_label">QUOTED</string>
+    <string name="home_quote_progress">%1$d%% of active demands are quoted</string>
+    <string name="home_see_all">See all ›</string>
     <string name="promo_title">Need a custom sourcing plan?</string>
     <string name="promo_subtitle">Tell us the product, quantity and destination.</string>
     <string name="promo_cta">Submit demand</string>

@@ -302,7 +302,17 @@
     <string name="greeting">Günaydın, %1$s</string>
     <string name="headline_source">Daha akıllı tedarik.</string>
     <string name="headline_buy">Daha iyi satın al.</string>
+    <string name="home_good_morning">Günaydın</string>
+    <string name="home_hello">Merhaba, %1$s</string>
+    <string name="home_tagline">Daha akıllı tedarik et. Daha iyi satın al.</string>
     <string name="home_search_hint">Ürün, marka veya SKU ara</string>
+    <string name="home_card_active">AKTİF TALEPLER</string>
+    <string name="home_card_active_hint">işlemde</string>
+    <string name="home_card_group_hint">açık niyet</string>
+    <string name="home_focus">BUGÜNÜN ODAĞI</string>
+    <string name="home_quoted_label">TEKLİFLİ</string>
+    <string name="home_quote_progress">Aktif taleplerin %1$d%%\'i teklifli</string>
+    <string name="home_see_all">Tümünü gör ›</string>
     <string name="promo_title">Özel tedarik planına mı ihtiyacınız var?</string>
     <string name="promo_subtitle">Ürün, adet ve teslimat ülkesini bize iletin.</string>
     <string name="promo_cta">Talep gönder</string>

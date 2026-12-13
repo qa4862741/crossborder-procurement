@@ -300,9 +300,17 @@
     <string name="status_archived">已下架</string>
 
     <string name="greeting">早上好，%1$s</string>
-    <string name="headline_source">更聪明地采购。</string>
-    <string name="headline_buy">更放心地买。</string>
+    <string name="home_good_morning">早上好</string>
+    <string name="home_hello">你好，%1$s</string>
+    <string name="home_tagline">更聪明地采购，更放心地购买。</string>
     <string name="home_search_hint">搜索商品、品牌、SKU</string>
+    <string name="home_card_active">进行中需求</string>
+    <string name="home_card_active_hint">处理中</string>
+    <string name="home_card_group_hint">开放意向</string>
+    <string name="home_focus">今日重点</string>
+    <string name="home_quoted_label">已报价</string>
+    <string name="home_quote_progress">进行中需求中 %1$d%% 已报价</string>
+    <string name="home_see_all">查看全部 ›</string>
     <string name="promo_title">需要定制采购方案？</string>
     <string name="promo_subtitle">告诉我们产品、数量与目的地。</string>
     <string name="promo_cta">提交需求</string>
@@ -348,6 +356,12 @@
     <string name="section_products">产品与数量</string>
     <string name="section_delivery">收货与物流</string>
     <string name="section_attachments">图片或附件</string>
+    <string name="section_review">确认详情</string>
+    <string name="step_progress">第 %1$d 步 / 共 %2$d 步</string>
+    <string name="step_products_subtitle">需要什么，数量多少？</string>
+    <string name="step_delivery_subtitle">送到哪里，如何运输？</string>
+    <string name="saved_hint">已保存</string>
+    <string name="review_edit_hint">提交前可点“返回”修改任意步骤。</string>
     <string name="helper_brand">可选，留空视为“无品牌”。</string>
     <string name="helper_model">型号、材质或决定价格的关键规格。</string>
     <string name="helper_quantity">需要多少？未定可先留空。</string>

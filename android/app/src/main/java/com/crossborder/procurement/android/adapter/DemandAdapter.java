@@ -52,7 +52,7 @@ public class DemandAdapter extends RecyclerView.Adapter<DemandAdapter.Holder> {
         Models.DemandSummary item = items.get(position);
         Context context = holder.itemView.getContext();
         holder.binding.titleText.setText(item.title == null ? "-" : item.title);
-        Badge.apply(context, holder.binding.statusText, item.status);
+        Badge.applySoft(context, holder.binding.statusText, item.status);
         holder.binding.demandNoText.setText(item.demandNo);
         holder.binding.quantityText.setText(Fmt.quantity(item.quantity, item.unit));
         boolean hasDestination = item.destination != null && !item.destination.isBlank();
@@ -63,10 +63,10 @@ public class DemandAdapter extends RecyclerView.Adapter<DemandAdapter.Holder> {
         if (item.quoteStatus != null) {
             holder.binding.quoteText.setText(context.getString(R.string.quote) + "   "
                     + StatusText.of(context, item.quoteStatus));
-            holder.binding.quoteText.setTextColor(ContextCompat.getColor(context, R.color.brand_dark));
+            holder.binding.quoteText.setTextColor(ContextCompat.getColor(context, R.color.home_accent_dark));
         } else {
             holder.binding.quoteText.setText(R.string.no_quote);
-            holder.binding.quoteText.setTextColor(ContextCompat.getColor(context, R.color.ink_secondary));
+            holder.binding.quoteText.setTextColor(ContextCompat.getColor(context, R.color.home_muted));
         }
         holder.itemView.setOnClickListener(view -> listener.open(item));
     }
