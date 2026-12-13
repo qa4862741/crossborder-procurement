@@ -9,11 +9,11 @@
   ============================================================================
   RELEASE EDIT BLOCK  —— 每次发版只需要改这一块（以及下方带 @release 标记的行）
 
-    VERSION      : 1.0.0
-    VERSION_CODE : 1
+    VERSION      : 1.0.1
+    VERSION_CODE : 2
     RELEASE_DATE : 2026-12-13
-    APK_FILE     : ripick-1.0.0.apk        （与本文件同目录）
-    SHA256       : b13db630a7b6f8e4cd96a835e34821ba2512c99662ef735755778ecad1b017e0
+    APK_FILE     : ripick-1.0.1.apk        （与本文件同目录）
+    SHA256       : c80d5a82197951732fd501b57dd73f02476fb11c3bff0795720fd72ea36de034
     CHANGELOG    : 见下方 <ul class="changelog"> 列表
 
   改完后：
@@ -264,7 +264,7 @@
         </p>
         <div class="cta-row">
           <!-- @release:apk -->
-          <a class="btn btn-primary" href="ripick-1.0.0.apk" download="ripick-1.0.0.apk">
+          <a class="btn btn-primary" href="ripick-1.0.1.apk" download="ripick-1.0.1.apk">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -275,7 +275,7 @@
         </div>
         <div class="meta-line">
           <!-- @release:version-date -->
-          <span>版本 <b>v1.0.0</b></span>
+          <span>版本 <b>v1.0.1</b></span>
           <span>更新于 <b>2026-12-13</b></span>
           <span>大小 <b id="apkSize">约 6.0 MB</b></span>
           <span>Android <b>7.0+</b></span>
@@ -297,10 +297,11 @@
     <section class="release">
       <div class="panel">
         <h2>本次更新</h2>
-        <p class="subtle">版本 1.0.0 · 2026-12-13</p>
+        <p class="subtle">版本 1.0.1 · 2026-12-13</p>
         <!-- @release:changelog -->
         <ul class="changelog">
-          <li>首个正式签名版本，支持后续版本直接覆盖升级 <span class="tag">新</span></li>
+          <li>接入正式公网后端（HTTPS），登录、首页、报价单均走线上地址 <span class="tag">新</span></li>
+          <li>首个正式签名版本，支持后续版本直接覆盖升级</li>
           <li>首页需求流、商品目录与分类筛选</li>
           <li>新增需求：多产品录入、附件上传、草稿与校验</li>
           <li>报价查看 / 接受 / 议价，拼单参与与退出</li>
@@ -313,12 +314,12 @@
         <h2>文件信息</h2>
         <p class="subtle">下载后建议核对 SHA-256，确认安装包完整。</p>
         <div class="facts">
-          <div class="fact"><span>文件名</span><span>ripick-1.0.0.apk</span></div>
+          <div class="fact"><span>文件名</span><span>ripick-1.0.1.apk</span></div>
           <div class="fact"><span>包名</span><span>com.crossborder.procurement.android</span></div>
           <!-- @release:sha -->
           <div class="fact" style="display:block">
             <span style="display:block;margin-bottom:6px">SHA-256</span>
-            <span class="hash" id="sha256">b13db630a7b6f8e4cd96a835e34821ba2512c99662ef735755778ecad1b017e0</span><br>
+            <span class="hash" id="sha256">c80d5a82197951732fd501b57dd73f02476fb11c3bff0795720fd72ea36de034</span><br>
             <button class="copy-btn" type="button" id="copyHash">复制校验值</button>
           </div>
         </div>
@@ -348,14 +349,14 @@
         <div class="step">
           <div>
             <h3>安装并打开</h3>
-            <p>在通知栏或文件管理器中点击 <code>ripick-1.0.0.apk</code> 完成安装，打开 RiPick。
+            <p>在通知栏或文件管理器中点击 <code>ripick-1.0.1.apk</code> 完成安装，打开 RiPick。
                已安装旧版时会直接覆盖升级，无需先卸载。</p>
           </div>
         </div>
         <div class="step">
           <div>
             <h3>登录使用</h3>
-            <p>使用客户账号登录。当前正式后端地址确定后，会重新打包并更新本页版本与校验值。</p>
+            <p>使用客户账号登录。本版已接入正式公网后端（HTTPS），安装后直接登录即可使用。</p>
           </div>
         </div>
       </div>
@@ -419,7 +420,7 @@
   (function () {
     var el = document.getElementById('apkSize');
     if (!el || !window.fetch) return;
-    fetch('ripick-1.0.0.apk', { method: 'HEAD' })
+    fetch('ripick-1.0.1.apk', { method: 'HEAD' })
       .then(function (r) {
         var len = r.headers.get('Content-Length');
         if (!r.ok || !len) return;
