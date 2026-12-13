@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RiPick</string>
 
@@ -43,8 +43,8 @@
     <string name="tab_demands">Demands</string>
     <string name="tab_group_buys">Group buys</string>
     <string name="tab_notifications">Updates</string>
-    <string name="tab_quotes">Quote</string>
-    <string name="quotes_title">Quote</string>
+    <string name="tab_quotes">Quotes</string>
+    <string name="quotes_title">Quotes</string>
     <string name="quotes_subtitle">Quotes ready for your review</string>
     <string name="no_quotes">No quotes yet</string>
     <string name="tab_profile">Profile</string>
@@ -203,7 +203,7 @@
     <string name="customer">Customer</string>
     <string name="country">Country</string>
     <string name="language">Language</string>
-    <string name="language_note">English / Türkçe</string>
+    <string name="language_note">English / Türkçe / 中文</string>
     <string name="logout">Sign out</string>
     <string name="logout_confirm">Sign out of this device?</string>
     <string name="server">Server</string>
@@ -342,12 +342,12 @@
     <string name="label_warehouse">Detailed address</string>
     <string name="helper_warehouse">Street, building, warehouse or pickup point.</string>
     <string name="upload_title">Add photos or files</string>
-    <string name="upload_hint">JPG, PNG, PDF, DOCX, XLSX, PPTX · max 10 MB each</string>
+    <string name="upload_hint">JPG, PNG, PDF, DOCX, XLSX, PPTX. Max 10 MB each.</string>
     <string name="review_note">Submitting creates a demand. The team will confirm specification, MOQ and delivered price before any purchase.</string>
     <string name="summary_attachments">Attachments</string>
     <string name="summary_destination">Destination</string>
     <string name="summary_quantity">Quantity</string>
-    <string name="next_step">Next step  →</string>
+    <string name="next_step">Next step</string>
     <string name="products_section">Products *</string>
     <string name="helper_products">Each product becomes its own demand, with its own quotation and MOQ.</string>
     <string name="add_another_product">+  Add another product</string>
@@ -369,5 +369,23 @@
     <string name="shipping_standard">Shipping standard</string>
     <string name="shipping_standard_no_note">No additional shipping notes.</string>
     <string name="shipping_standard_no_attachments">No attachments.</string>
-    <string name="shipping_standard_uploader">Uploaded by %1$s · %2$s</string>
+    <string name="shipping_standard_uploader">Uploaded by %1$s   %2$s</string>
+
+    <!-- redesign additions -->
+    <string name="home_title">Sourcing desk</string>
+    <string name="no_brand">No brand</string>
+    <string name="unit_pcs">pcs</string>
+    <string name="price_per_unit">%1$s / %2$s</string>
+    <string name="quote_version_line">V%1$d   %2$s</string>
+    <string name="product_version_line">%1$s   V%2$d</string>
+    <string name="version_short">V%1$d</string>
+    <string name="version_title_line">V%1$d   %2$s</string>
+    <string name="lead_time_value">Estimated lead time: %1$d days</string>
+    <string name="valid_until_value">Valid until: %1$s (%2$s)</string>
+    <string name="discount_value">−%1$s</string>
+    <string name="decline_reason">Customer declined</string>
+    <string name="author_with_role">%1$s (%2$s)</string>
+    <string name="time_closed">closed</string>
+    <string name="time_days_hours">%1$d d %2$d h</string>
+    <string name="time_hours_minutes">%1$d h %2$d min</string>
 </resources>

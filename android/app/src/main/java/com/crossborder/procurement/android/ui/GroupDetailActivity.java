@@ -17,6 +17,7 @@ import com.crossborder.procurement.android.util.Fmt;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -65,19 +66,20 @@ public class GroupDetailActivity extends AppCompatActivity {
         binding.groupNoText.setText(data.groupNo);
         binding.titleText.setText(data.title);
         binding.specText.setText(data.spec == null ? "" : data.spec);
-        binding.priceText.setText(Fmt.money(data.priceAmount, data.currency) + " / " + data.unit);
+        binding.priceText.setText(getString(R.string.price_per_unit,
+                Fmt.money(data.priceAmount, data.currency), data.unit));
         binding.priceTermsText.setText(data.priceTerms == null ? "" : data.priceTerms);
         java.math.BigDecimal displayTotal = data.frozenTotalQty != null
                 ? data.frozenTotalQty : data.totalQuantity;
         binding.progressBar.setProgress(Fmt.progress(displayTotal, data.moq));
         binding.totalText.setText(getString(data.frozenTotalQty != null
                         ? R.string.frozen_total : R.string.total_intent) + ": "
-                + Fmt.quantity(displayTotal, data.unit) + " / MOQ "
-                + Fmt.quantity(data.moq, data.unit) + (data.moqReached
-                ? " · " + getString(R.string.status_formed) : ""));
+                + Fmt.quantity(displayTotal, data.unit) + "   " + getString(R.string.group_moq)
+                + " " + Fmt.quantity(data.moq, data.unit) + (data.moqReached
+                ? "   " + getString(R.string.status_formed) : ""));
         binding.deadlineText.setText(getString(R.string.deadline) + ": "
-                + Fmt.date(data.deadlineAt, data.deadlineTimezone) + " · "
-                + Fmt.remaining(data.deadlineAt));
+                + Fmt.date(data.deadlineAt, data.deadlineTimezone) + "   "
+                + remainingLabel(data.deadlineAt));
 
         binding.myQuantityText.setText(Fmt.quantity(data.myQuantity, data.unit));
         binding.myStatusText.setText(data.myStatus == null
@@ -109,6 +111,24 @@ public class GroupDetailActivity extends AppCompatActivity {
         } else {
             binding.statusNote.setVisibility(View.GONE);
         }
+    }
+
+    private String remainingLabel(String deadlineIso) {
+        Instant deadline = Fmt.parse(deadlineIso);
+        if (deadline == null) {
+            return "";
+        }
+        Duration duration = Duration.between(Instant.now(), deadline);
+        if (duration.isNegative()) {
+            return getString(R.string.time_closed);
+        }
+        long days = duration.toDays();
+        long hours = duration.toHours() % 24;
+        if (days > 0) {
+            return getString(R.string.time_days_hours, days, hours);
+        }
+        long minutes = duration.toMinutes() % 60;
+        return getString(R.string.time_hours_minutes, hours, minutes);
     }
 
     private void showNote(int stringRes) {

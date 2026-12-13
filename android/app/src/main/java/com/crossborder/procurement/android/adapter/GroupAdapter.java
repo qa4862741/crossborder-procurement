@@ -49,20 +49,20 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.Holder> {
         android.content.Context context = holder.itemView.getContext();
         holder.binding.titleText.setText(item.title);
         Badge.apply(context, holder.binding.statusText, item.status);
-        holder.binding.priceText.setText(context.getString(R.string.unit_price) + " "
+        holder.binding.priceText.setText(context.getString(R.string.unit_price) + "  "
                 + Fmt.money(item.priceAmount, item.currency) + " / " + item.unit);
         java.math.BigDecimal displayTotal = item.frozenTotalQty != null
                 ? item.frozenTotalQty : item.totalQuantity;
         holder.binding.progressBar.setProgress(Fmt.progress(displayTotal, item.moq));
         holder.binding.totalText.setText(context.getString(
-                        item.frozenTotalQty != null ? R.string.frozen_total : R.string.total_intent) + " "
-                + Fmt.quantity(displayTotal, item.unit) + " / " + context.getString(R.string.group_moq)
+                        item.frozenTotalQty != null ? R.string.frozen_total : R.string.total_intent) + "  "
+                + Fmt.quantity(displayTotal, item.unit) + "   " + context.getString(R.string.group_moq)
                 + " " + Fmt.quantity(item.moq, item.unit));
         holder.binding.deadlineText.setText(Fmt.date(item.deadlineAt, item.deadlineTimezone));
         if (item.myQuantity != null) {
             holder.binding.myQuantityText.setVisibility(android.view.View.VISIBLE);
             holder.binding.myQuantityText.setText(context.getString(R.string.my_quantity) + ": "
-                    + Fmt.quantity(item.myQuantity, item.unit) + " · "
+                    + Fmt.quantity(item.myQuantity, item.unit) + "   "
                     + com.crossborder.procurement.android.util.StatusText.of(context, item.myStatus));
         } else {
             holder.binding.myQuantityText.setVisibility(android.view.View.GONE);

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Operational notice: amber paper with a 3dp left rule (no shadow). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/amber_soft" />
+            <corners android:radius="@dimen/radius_sheet" />
+        </shape>
+    </item>
+    <item android:width="3dp" android:gravity="start">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/amber" />
+        </shape>
+    </item>
+</layer-list>

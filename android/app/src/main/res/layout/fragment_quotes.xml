@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Quotation register: one entry per row, no card stack. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,9 +10,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="24dp"
-        android:paddingEnd="20dp">
+        android:paddingStart="@dimen/space_5"
+        android:paddingTop="@dimen/space_5"
+        android:paddingEnd="@dimen/space_5">
 
         <TextView
             android:layout_width="match_parent"
@@ -22,9 +23,15 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:text="@string/quotes_subtitle"
             android:textAppearance="@style/Text.Caption" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/stroke_rule"
+            android:layout_marginTop="@dimen/space_4"
+            android:background="@color/line" />
     </LinearLayout>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -42,10 +49,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingStart="20dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="20dp"
-                android:paddingBottom="24dp" />
+                android:paddingStart="@dimen/space_5"
+                android:paddingTop="@dimen/space_1"
+                android:paddingEnd="@dimen/space_5"
+                android:paddingBottom="@dimen/space_6" />
 
             <LinearLayout
                 android:id="@+id/emptyState"
@@ -53,20 +60,21 @@
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="32dp"
+                android:padding="@dimen/space_7"
                 android:visibility="gone">
 
                 <ImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:alpha="0.35"
+                    android:alpha="0.3"
                     android:contentDescription="@string/quotes_title"
-                    android:src="@drawable/ic_quote" />
+                    android:src="@drawable/ic_quote"
+                    android:tint="@color/ink_secondary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="@dimen/space_3"
                     android:text="@string/no_quotes"
                     android:textAppearance="@style/Text.Caption" />
             </LinearLayout>

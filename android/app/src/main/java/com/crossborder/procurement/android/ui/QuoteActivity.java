@@ -2,14 +2,15 @@ package com.crossborder.procurement.android.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.widget.TextViewCompat;
 
 import com.crossborder.procurement.android.R;
 import com.crossborder.procurement.android.data.ApiCallback;
@@ -92,30 +93,37 @@ public class QuoteActivity extends AppCompatActivity {
             binding.acceptButton.setEnabled(false);
             return;
         }
-        binding.versionText.setText("V" + version.versionNo + " · " + data.quoteNo);
+        binding.versionText.setText(getString(R.string.quote_version_line,
+                version.versionNo, data.quoteNo));
         Badge.apply(this, binding.statusText, data.status);
         binding.productText.setText(version.productName);
         binding.quoteNoText.setText(version.spec == null ? "" : version.spec);
         binding.totalText.setText(Fmt.money(version.totalAmount, version.currency));
-        binding.unitPriceText.setText(Fmt.money(version.unitPrice, version.currency) + " / " + version.unit);
+        binding.unitPriceText.setText(getString(R.string.price_per_unit,
+                Fmt.money(version.unitPrice, version.currency), version.unit));
 
-        String moqText = getString(R.string.quantity) + ": " + Fmt.quantity(version.quantity, version.unit);
+        String moqText = getString(R.string.quantity) + ": "
+                + Fmt.quantity(version.quantity, version.unit);
         if (version.customerMoq != null) {
-            moqText += " · " + getString(R.string.single_moq) + ": "
+            moqText += "   " + getString(R.string.single_moq) + ": "
                     + Fmt.quantity(version.customerMoq, version.unit);
         }
         binding.moqText.setText(moqText);
         binding.subtotalText.setText(Fmt.money(version.subtotal, version.currency));
         binding.shippingText.setText(Fmt.money(version.shippingFee, version.currency));
         binding.serviceText.setText(Fmt.money(version.serviceFee, version.currency));
-        binding.discountText.setText("- " + Fmt.money(version.discount, version.currency));
+        boolean hasDiscount = version.discount != null
+                && version.discount.signum() != 0;
+        binding.discountRow.setVisibility(hasDiscount ? View.VISIBLE : View.GONE);
+        binding.discountText.setText(getString(R.string.discount_value,
+                Fmt.money(version.discount, version.currency)));
 
         binding.destinationText.setText(version.destination);
         binding.deliveryText.setText(version.deliveryTerms == null ? "" : version.deliveryTerms);
         binding.leadTimeText.setText(version.leadTimeDays == null ? ""
-                : getString(R.string.lead_time) + ": " + version.leadTimeDays + " days (estimate)");
-        binding.validityText.setText(getString(R.string.valid_until) + ": "
-                + Fmt.date(version.validUntil, version.validTimezone) + " (" + version.validTimezone + ")");
+                : getString(R.string.lead_time_value, version.leadTimeDays));
+        binding.validityText.setText(getString(R.string.valid_until_value,
+                Fmt.date(version.validUntil, version.validTimezone), version.validTimezone));
         binding.termsText.setText(version.termsText == null ? "" : version.termsText);
         binding.feesContainer.removeAllViews();
         if (version.fees != null) {
@@ -130,7 +138,7 @@ public class QuoteActivity extends AppCompatActivity {
                 String inclusion = "INCLUDED".equals(fee.inclusion) ? getString(R.string.fee_included)
                         : "EXTRA".equals(fee.inclusion) ? getString(R.string.fee_extra)
                         : getString(R.string.fee_not_applicable);
-                item.metaText.setText(inclusion + (fee.payer == null ? "" : " · " + fee.payer));
+                item.metaText.setText(inclusion + (fee.payer == null ? "" : "   " + fee.payer));
                 binding.feesContainer.addView(item.getRoot());
             }
         }
@@ -138,7 +146,7 @@ public class QuoteActivity extends AppCompatActivity {
         boolean acceptable = isAcceptable(data, version);
         binding.acceptButton.setEnabled(acceptable);
         binding.acceptButton.setAlpha(acceptable ? 1f : 0.5f);
-        binding.acceptWarning.setVisibility(acceptable ? View.VISIBLE : View.VISIBLE);
+        binding.acceptWarning.setVisibility(View.VISIBLE);
         if (!acceptable) {
             binding.acceptWarning.setText(reasonUnacceptable(data, version));
         } else {
@@ -171,10 +179,15 @@ public class QuoteActivity extends AppCompatActivity {
         } else {
             for (Models.Attachment attachment : standard.attachments) {
                 TextView link = new TextView(this);
-                link.setText("📎 " + attachment.fileName);
+                link.setText(attachment.fileName);
+                link.setTextAppearance(R.style.Text_Body);
                 link.setTextColor(getColor(R.color.brand_dark));
-                link.setTextSize(14f);
-                link.setPadding(0, dp(6), 0, dp(6));
+                link.setGravity(Gravity.CENTER_VERTICAL);
+                link.setCompoundDrawablePadding(dp(8));
+                TextViewCompat.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        link, R.drawable.ic_paperclip, 0, 0, 0);
+                link.setMinHeight(dp(48));
+                link.setPadding(0, dp(4), 0, dp(4));
                 link.setOnClickListener(v -> {
                     Intent intent = new Intent(QuoteActivity.this, AttachmentActivity.class);
                     intent.putExtra("attachmentId", attachment.id);
@@ -310,7 +323,8 @@ public class QuoteActivity extends AppCompatActivity {
                 .setMessage(R.string.decline_confirm)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.decline_quote, (dialog, which) ->
-                        ApiClient.api().declineQuote(quoteId, new Models.ReasonRequest("Customer declined"))
+                        ApiClient.api().declineQuote(quoteId,
+                                new Models.ReasonRequest(getString(R.string.decline_reason)))
                                 .enqueue(new ApiCallback<Void>(this) {
                                     @Override
                                     public void onSuccess(Void data) {

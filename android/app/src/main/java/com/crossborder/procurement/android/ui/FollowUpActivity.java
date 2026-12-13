@@ -79,13 +79,13 @@ public class FollowUpActivity extends AppCompatActivity {
         if (data.qcResult == null) {
             binding.qcText.setText(R.string.pending);
         } else {
-            binding.qcText.setText(data.qcResult + (data.qcNote == null ? "" : " · " + data.qcNote)
+            binding.qcText.setText(data.qcResult + (data.qcNote == null ? "" : "   " + data.qcNote)
                     + "\n" + Fmt.date(data.qcCheckedAt, data.customerTimezone));
         }
         if (data.shippedAt == null) {
             binding.shippingText.setText(R.string.pending);
         } else {
-            binding.shippingText.setText((data.carrier == null ? "" : data.carrier + " · ")
+            binding.shippingText.setText((data.carrier == null ? "" : data.carrier + "   ")
                     + (data.trackingNo == null ? "" : data.trackingNo) + "\n"
                     + Fmt.date(data.shippedAt, data.customerTimezone));
         }
@@ -119,7 +119,7 @@ public class FollowUpActivity extends AppCompatActivity {
             for (Models.ExceptionView exception : data.exceptions) {
                 ItemExceptionBinding item = ItemExceptionBinding.inflate(LayoutInflater.from(this),
                         binding.exceptionsContainer, false);
-                item.caseText.setText(exception.caseNo + " · " + exception.type);
+                item.caseText.setText(exception.caseNo + "   " + exception.type);
                 Badge.apply(this, item.statusText, exception.status);
                 item.descriptionText.setText(exception.description);
                 if (exception.proposedSolution != null) {

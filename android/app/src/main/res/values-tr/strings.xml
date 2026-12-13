@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RiPick</string>
 
@@ -43,7 +43,7 @@
     <string name="tab_demands">Talepler</string>
     <string name="tab_group_buys">Ortak alım</string>
     <string name="tab_notifications">Bildirimler</string>
-    <string name="tab_quotes">Teklif</string>
+    <string name="tab_quotes">Teklifler</string>
     <string name="quotes_title">Teklifler</string>
     <string name="quotes_subtitle">İncelemeniz için hazır teklifler</string>
     <string name="no_quotes">Henüz teklif yok</string>
@@ -203,7 +203,7 @@
     <string name="customer">Müşteri</string>
     <string name="country">Ülke</string>
     <string name="language">Dil</string>
-    <string name="language_note">English / Türkçe</string>
+    <string name="language_note">English / Türkçe / 中文</string>
     <string name="logout">Çıkış yap</string>
     <string name="logout_confirm">Bu cihazdan çıkış yapılsın mı?</string>
     <string name="server">Sunucu</string>
@@ -342,12 +342,12 @@
     <string name="label_warehouse">Ayrıntılı adres</string>
     <string name="helper_warehouse">Sokak, bina, depo veya teslim noktası.</string>
     <string name="upload_title">Fotoğraf veya dosya ekle</string>
-    <string name="upload_hint">JPG, PNG, PDF, DOCX, XLSX, PPTX · her biri en fazla 10 MB</string>
+    <string name="upload_hint">JPG, PNG, PDF, DOCX, XLSX, PPTX. Her biri en fazla 10 MB.</string>
     <string name="review_note">Gönderim bir talep oluşturur. Ekip, satın almadan önce teknik özellik, MOQ ve teslim fiyatını doğrular.</string>
     <string name="summary_attachments">Ekler</string>
     <string name="summary_destination">Teslimat</string>
     <string name="summary_quantity">Adet</string>
-    <string name="next_step">Sonraki adım  →</string>
+    <string name="next_step">Sonraki adım</string>
     <string name="products_section">Ürünler *</string>
     <string name="helper_products">Her ürün ayrı bir talep olur; kendi teklifi ve MOQ’su vardır.</string>
     <string name="add_another_product">+  Başka ürün ekle</string>
@@ -369,5 +369,23 @@
     <string name="shipping_standard">Sevkiyat standardı</string>
     <string name="shipping_standard_no_note">Ek sevkiyat notu yok.</string>
     <string name="shipping_standard_no_attachments">Ek yok.</string>
-    <string name="shipping_standard_uploader">Yükleyen: %1$s · %2$s</string>
+    <string name="shipping_standard_uploader">Yükleyen: %1$s   %2$s</string>
+
+    <!-- redesign additions -->
+    <string name="home_title">Tedarik masası</string>
+    <string name="no_brand">Markasız</string>
+    <string name="unit_pcs">adet</string>
+    <string name="price_per_unit">%1$s / %2$s</string>
+    <string name="quote_version_line">V%1$d   %2$s</string>
+    <string name="product_version_line">%1$s   V%2$d</string>
+    <string name="version_short">V%1$d</string>
+    <string name="version_title_line">V%1$d   %2$s</string>
+    <string name="lead_time_value">Tahmini süre: %1$d gün</string>
+    <string name="valid_until_value">Geçerlilik: %1$s (%2$s)</string>
+    <string name="discount_value">−%1$s</string>
+    <string name="decline_reason">Müşteri vazgeçti</string>
+    <string name="author_with_role">%1$s (%2$s)</string>
+    <string name="time_closed">kapandı</string>
+    <string name="time_days_hours">%1$d g %2$d sa</string>
+    <string name="time_hours_minutes">%1$d sa %2$d dk</string>
 </resources>

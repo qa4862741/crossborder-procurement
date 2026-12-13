@@ -1,22 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Catalogue row: thumbnail, identity, then a right-aligned money/MOQ column. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Card.CrossBorder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    app:cardCornerRadius="22dp">
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_3"
+    android:paddingBottom="@dimen/space_1">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="150dp"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
             android:background="@drawable/bg_image_fallback">
 
             <ImageView
@@ -32,15 +35,16 @@
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:textColor="@color/brand_dark"
-                android:textSize="44sp"
+                android:textSize="28sp"
                 android:textStyle="bold" />
         </FrameLayout>
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:layout_marginStart="@dimen/space_3"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/categoryText"
@@ -48,19 +52,17 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textAppearance="@style/Text.Label"
-                android:textSize="9.5sp" />
+                android:textAppearance="@style/Text.Label" />
 
             <TextView
                 android:id="@+id/nameText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:minLines="1"
                 android:textAppearance="@style/Text.Section"
-                android:textSize="14.5sp" />
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/subtitleText"
@@ -70,24 +72,51 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/Text.Caption"
-                android:textSize="11sp" />
+                android:textSize="11.5sp" />
 
             <TextView
-                android:id="@+id/priceText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:textAppearance="@style/Text.Section"
-                android:textColor="@color/brand_dark"
-                android:textSize="17sp" />
-
-            <TextView
-                android:id="@+id/moqText"
+                android:id="@+id/skuText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textAppearance="@style/Text.Caption"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/Text.Data"
+                android:textColor="@color/ink_secondary"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_2"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/priceText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:textAppearance="@style/Text.DataLarge"
+                android:textColor="@color/brand_dark"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/moqText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="end"
+                android:textAppearance="@style/Text.Data"
+                android:textColor="@color/ink_secondary"
                 android:textSize="10.5sp" />
         </LinearLayout>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_rule"
+        android:layout_marginTop="@dimen/space_3"
+        android:background="@color/line" />
+</LinearLayout>

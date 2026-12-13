@@ -1,7 +1,6 @@
 package com.crossborder.procurement.android.ui;
 
 import android.content.Intent;
-import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,8 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.crossborder.procurement.android.R;
 import com.crossborder.procurement.android.adapter.ProductAdapter;
@@ -50,19 +48,7 @@ public class ProductListFragment extends Fragment {
             intent.putExtra("productId", item.id);
             startActivity(intent);
         });
-        binding.recyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        int spacing = Math.round(getResources().getDisplayMetrics().density * 6);
-        binding.recyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
-            @Override
-            public void getItemOffsets(@NonNull Rect outRect, @NonNull View itemView,
-                                       @NonNull RecyclerView parent,
-                                       @NonNull RecyclerView.State state) {
-                outRect.left = spacing;
-                outRect.right = spacing;
-                outRect.top = spacing;
-                outRect.bottom = spacing;
-            }
-        });
+        binding.recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recyclerView.setAdapter(adapter);
         binding.swipeRefresh.setOnRefreshListener(() -> load(false));
         binding.searchButton.setOnClickListener(v -> search());
@@ -125,9 +111,9 @@ public class ProductListFragment extends Fragment {
                             requireContext(), R.color.chip_text));
                     chip.setChipStrokeColorResource(R.color.line);
                     chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
-                    chip.setChipCornerRadius(getResources().getDisplayMetrics().density * 24);
+                    chip.setChipCornerRadius(getResources().getDisplayMetrics().density * 2);
                     chip.setCheckedIconVisible(false);
-                    chip.setEnsureMinTouchTargetSize(false);
+                    chip.setEnsureMinTouchTargetSize(true);
                     chip.setTextSize(12.5f);
                     binding.categoryChips.addView(chip);
                 }

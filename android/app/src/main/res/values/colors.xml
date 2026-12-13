@@ -1,32 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  RiPick design tokens — Harbour Manifest.
+  Only this file defines colour values. Pages/drawables must reference these names.
+  Contrast (WCAG, measured): ink/manifest 13.58, steel/sheet 6.36,
+  harbour/sheet 7.55, white/harbour 7.75, seal/seal_soft 5.13,
+  amber/amber_soft 5.89, green/green_soft 5.46. All >= 4.5:1.
+-->
 <resources>
-    <color name="brand">#2F6BFF</color>
-    <color name="brand_dark">#1D4ED8</color>
-    <color name="brand_soft">#E8F1FF</color>
+    <!-- Primary: harbour water / container enamel -->
+    <color name="brand">#0F5B66</color>
+    <color name="brand_dark">#0A343A</color>
+    <color name="brand_soft">#E1EDEE</color>
 
-    <color name="background">#F2F7FF</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="surface_alt">#F7FAFF</color>
-    <color name="ink">#0B1B33</color>
-    <color name="ink_secondary">#64748B</color>
-    <color name="line">#E1EBF7</color>
-    <color name="line_strong">#C9D9EC</color>
+    <!-- Paper ground and sheets -->
+    <color name="background">#F1F3ED</color>
+    <color name="surface">#FCFCFA</color>
+    <color name="surface_alt">#F6F7F2</color>
+    <color name="ink">#14292C</color>
+    <color name="ink_secondary">#526064</color>
+    <color name="line">#D8DED3</color>
+    <color name="line_strong">#B7C1B4</color>
 
-    <color name="green">#0F7A55</color>
-    <color name="green_soft">#E5F8EF</color>
-    <color name="amber">#B54708</color>
-    <color name="amber_soft">#FFF4E5</color>
-    <color name="red">#C4322D</color>
-    <color name="red_soft">#FDECEA</color>
-    <color name="purple">#5B3DF5</color>
-    <color name="purple_soft">#EEE9FF</color>
-
-    <color name="lime">#D8F36B</color>
+    <!-- Stamps: completion / pending / rejection -->
+    <color name="green">#1D6B48</color>
+    <color name="green_soft">#E2EFE7</color>
+    <color name="amber">#7A4E00</color>
+    <color name="amber_soft">#F3E7D2</color>
+    <color name="red">#A83A2C</color>
+    <color name="red_soft">#F6E3DE</color>
+    <color name="purple">#0F5B66</color>
+    <color name="purple_soft">#E1EDEE</color>
+    <color name="lime">#D8E4A8</color>
     <color name="lime_dark">#3E5C00</color>
-    <color name="lime_soft">#F1FAD1</color>
+    <color name="lime_soft">#F1F5E2</color>
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent">#00000000</color>
 </resources>
-

@@ -11,7 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.crossborder.procurement.android.adapter.DemandAdapter;
+import com.crossborder.procurement.android.adapter.QuoteAdapter;
 import com.crossborder.procurement.android.data.ApiCallback;
 import com.crossborder.procurement.android.data.ApiClient;
 import com.crossborder.procurement.android.databinding.FragmentQuotesBinding;
@@ -23,7 +23,7 @@ import java.util.List;
 public class QuotesFragment extends Fragment {
 
     private FragmentQuotesBinding binding;
-    private DemandAdapter adapter;
+    private QuoteAdapter adapter;
 
     @Nullable
     @Override
@@ -35,7 +35,7 @@ public class QuotesFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        adapter = new DemandAdapter(item -> {
+        adapter = new QuoteAdapter(item -> {
             if (item.quoteId == null) {
                 return;
             }

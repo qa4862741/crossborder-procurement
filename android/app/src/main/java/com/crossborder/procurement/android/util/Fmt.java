@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -13,6 +14,8 @@ public final class Fmt {
 
     private static final DateTimeFormatter DATE_TIME =
             DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm", Locale.getDefault());
+    private static final DateTimeFormatter DAY =
+            DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.getDefault());
 
     private Fmt() {
     }
@@ -46,6 +49,16 @@ public final class Fmt {
         }
     }
 
+    /** Folio date for document headers. */
+    public static String today() {
+        return LocalDate.now().format(DAY);
+    }
+
+    /** Two-digit ledger count so mono columns line up. */
+    public static String count(int value) {
+        return String.format(Locale.US, "%02d", Math.max(0, value));
+    }
+
     public static Instant parse(String iso) {
         if (iso == null || iso.isBlank()) {
             return null;
@@ -55,24 +68,6 @@ public final class Fmt {
         } catch (Exception ex) {
             return null;
         }
-    }
-
-    public static String remaining(String deadlineIso) {
-        Instant deadline = parse(deadlineIso);
-        if (deadline == null) {
-            return "";
-        }
-        Duration duration = Duration.between(Instant.now(), deadline);
-        if (duration.isNegative()) {
-            return "closed";
-        }
-        long days = duration.toDays();
-        long hours = duration.toHours() % 24;
-        if (days > 0) {
-            return days + "d " + hours + "h";
-        }
-        long minutes = duration.toMinutes() % 60;
-        return hours + "h " + minutes + "m";
     }
 
     public static int progress(BigDecimal total, BigDecimal moq) {

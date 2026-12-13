@@ -2,6 +2,7 @@ package com.crossborder.procurement.android.adapter;
 
 import android.content.Context;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -49,20 +50,29 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> 
         Models.Product item = items.get(position);
         Context context = holder.itemView.getContext();
         holder.binding.nameText.setText(item.name);
-        holder.binding.subtitleText.setText(item.subtitle == null ? "" : item.subtitle);
-        String category = item.category + (item.brand == null ? "" : " · " + item.brand);
-        holder.binding.categoryText.setText(category);
+        holder.binding.categoryText.setText(item.category == null ? "" : item.category);
+
+        String subtitle = item.subtitle;
+        if (subtitle == null || subtitle.isBlank()) {
+            subtitle = item.brand;
+        }
+        holder.binding.subtitleText.setText(subtitle == null ? "" : subtitle);
+
+        String sku = item.sku != null && !item.sku.isBlank() ? item.sku : item.productNo;
+        holder.binding.skuText.setText(context.getString(R.string.sku) + " "
+                + (sku == null ? "-" : sku));
+
         holder.binding.priceText.setText(Fmt.money(item.priceAmount, item.currency));
         holder.binding.moqText.setText(context.getString(R.string.moq_short) + " "
                 + Fmt.quantity(item.moq, item.unit));
         if (item.imageUrl == null || item.imageUrl.isBlank()) {
-            holder.binding.productImage.setVisibility(android.view.View.INVISIBLE);
-            holder.binding.imageFallback.setVisibility(android.view.View.VISIBLE);
+            holder.binding.productImage.setVisibility(View.INVISIBLE);
+            holder.binding.imageFallback.setVisibility(View.VISIBLE);
             String name = item.name == null || item.name.isBlank() ? "R" : item.name;
             holder.binding.imageFallback.setText(name.substring(0, 1).toUpperCase());
         } else {
-            holder.binding.imageFallback.setVisibility(android.view.View.GONE);
-            holder.binding.productImage.setVisibility(android.view.View.VISIBLE);
+            holder.binding.imageFallback.setVisibility(View.GONE);
+            holder.binding.productImage.setVisibility(View.VISIBLE);
             ImageLoader.load(holder.binding.productImage, item.imageUrl);
         }
         holder.itemView.setOnClickListener(view -> listener.open(item));

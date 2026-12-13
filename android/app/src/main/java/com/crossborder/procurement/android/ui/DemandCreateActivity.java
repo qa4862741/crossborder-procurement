@@ -337,11 +337,11 @@ public class DemandCreateActivity extends AppCompatActivity {
             String qty = text(row.binding.lineQty);
             String unit = text(row.binding.lineUnit);
             String description = text(row.binding.lineDescription);
-            meta.append("• ").append(title.isEmpty() ? "-" : title)
-                    .append("  ·  ").append(brand.isEmpty() ? "No Brand" : brand)
-                    .append("  ·  ").append(model.isEmpty() ? "-" : model)
-                    .append("  ·  ").append(qty.isEmpty() ? "-" : qty)
-                    .append(" ").append(unit.isEmpty() ? "pcs" : unit);
+            meta.append(title.isEmpty() ? "-" : title)
+                    .append("   ").append(brand.isEmpty() ? getString(R.string.no_brand) : brand)
+                    .append("   ").append(model.isEmpty() ? "-" : model)
+                    .append("   ").append(qty.isEmpty() ? "-" : qty)
+                    .append(" ").append(unit.isEmpty() ? getString(R.string.unit_pcs) : unit);
             if (!description.isEmpty()) {
                 meta.append("\n  ").append(description);
             }
@@ -356,10 +356,10 @@ public class DemandCreateActivity extends AppCompatActivity {
         String shipping = text(binding.shippingInput);
         binding.summaryDestination.setText(getString(R.string.summary_destination) + ": "
                 + (destination.length() == 0 ? "-" : destination.toString())
-                + " · " + shipping);
+                + "   " + shipping);
         String files = getString(R.string.summary_attachments) + ": " + attachmentIds.size();
         if (productRows.size() > 1) {
-            files += " · " + getString(R.string.attachments_first_product);
+            files += "   " + getString(R.string.attachments_first_product);
         }
         binding.summaryFiles.setText(files);
     }
@@ -535,11 +535,13 @@ public class DemandCreateActivity extends AppCompatActivity {
         return text.isEmpty() ? null : new BigDecimal(text);
     }
 
+    /** Protocol default sent to the backend; the summary shows a localized label instead. */
     private String brandOrDefault(ProductRow row) {
         String brand = text(row.binding.lineBrand);
         return brand.isEmpty() ? "No Brand" : brand;
     }
 
+    /** Protocol default sent to the backend; the summary shows a localized label instead. */
     private String defaultUnit(ProductRow row) {
         String unit = text(row.binding.lineUnit);
         return unit.isEmpty() ? "pcs" : unit;

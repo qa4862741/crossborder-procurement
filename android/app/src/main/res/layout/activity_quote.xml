@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  The one loud screen: a document letterhead (stamp + quote id + 34sp condensed total)
+  followed by quiet rule-separated tables and a tear-off shipping-standard strip.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -25,67 +29,59 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="32dp">
+            android:paddingStart="@dimen/space_5"
+            android:paddingEnd="@dimen/space_5"
+            android:paddingBottom="@dimen/space_7">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/versionText"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="@style/Text.Caption" />
-
-                <TextView
-                    android:id="@+id/statusText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_status"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/productText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textAppearance="@style/Text.Title"
-                android:textSize="22sp" />
-
-            <TextView
-                android:id="@+id/quoteNoText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textAppearance="@style/Text.Caption" />
-
+            <!-- letterhead -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Card.CrossBorder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp">
+                android:layout_marginTop="@dimen/space_2">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/space_5">
 
-                    <TextView
-                        android:id="@+id/totalText"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/Text.Title"
-                        android:textSize="28sp" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/versionText"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/Text.Data"
+                            android:textColor="@color/ink_secondary"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/statusText"
+                            style="@style/Text.Stamp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_2"
+                            android:background="@drawable/bg_stamp_neutral"
+                            android:maxLines="2" />
+                    </LinearLayout>
 
                     <TextView
-                        android:id="@+id/moqText"
+                        android:id="@+id/productText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3"
+                        android:maxLines="3"
+                        android:textAppearance="@style/Text.Letterhead"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:id="@+id/quoteNoText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -93,35 +89,125 @@
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="14dp"
-                        android:layout_marginBottom="10dp"
+                        android:layout_height="@dimen/stroke_rule"
+                        android:layout_marginTop="@dimen/space_4"
                         android:background="@color/line" />
 
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:text="@string/total"
+                        android:textAppearance="@style/Text.Label" />
+
+                    <TextView
+                        android:id="@+id/totalText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/Text.LetterheadAmount" />
+
+                    <TextView
+                        android:id="@+id/unitPriceText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_1"
+                        android:textAppearance="@style/Text.Data"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/moqText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/Text.Data"
+                        android:textColor="@color/ink_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- tear-off shipping standard, visually attached to the letterhead -->
+            <LinearLayout
+                android:id="@+id/shippingStandardSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:background="@drawable/bg_rule_dashed" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/surface"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_4">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/shipping_standard"
+                        android:textAppearance="@style/Text.Section"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/shippingNoteText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:textAppearance="@style/Text.Body" />
+
+                    <LinearLayout
+                        android:id="@+id/shippingAttachmentsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/shippingMetaText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:textAppearance="@style/Text.Caption" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- cost table -->
+            <TextView
+                android:id="@+id/feesTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:text="@string/fees"
+                android:textAppearance="@style/Text.Section" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.CrossBorder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_4"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingEnd="@dimen/space_4"
+                    android:paddingBottom="@dimen/space_2">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/unit_price"
-                            android:textAppearance="@style/Text.Caption" />
-
-                        <TextView
-                            android:id="@+id/unitPriceText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="@style/Text.Body" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="@dimen/space_2"
+                        android:paddingBottom="@dimen/space_2">
 
                         <TextView
                             android:layout_width="0dp"
@@ -134,14 +220,22 @@
                             android:id="@+id/subtotalText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/Text.Body" />
+                            android:gravity="end"
+                            android:textAppearance="@style/Text.Data" />
                     </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/stroke_rule"
+                        android:background="@color/line" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="@dimen/space_2"
+                        android:paddingBottom="@dimen/space_2">
 
                         <TextView
                             android:layout_width="0dp"
@@ -154,14 +248,22 @@
                             android:id="@+id/shippingText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/Text.Body" />
+                            android:gravity="end"
+                            android:textAppearance="@style/Text.Data" />
                     </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/stroke_rule"
+                        android:background="@color/line" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="@dimen/space_2"
+                        android:paddingBottom="@dimen/space_2">
 
                         <TextView
                             android:layout_width="0dp"
@@ -174,14 +276,23 @@
                             android:id="@+id/serviceText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/Text.Body" />
+                            android:gravity="end"
+                            android:textAppearance="@style/Text.Data" />
                     </LinearLayout>
 
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/stroke_rule"
+                        android:background="@color/line" />
+
                     <LinearLayout
+                        android:id="@+id/discountRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="@dimen/space_2"
+                        android:paddingBottom="@dimen/space_2">
 
                         <TextView
                             android:layout_width="0dp"
@@ -194,37 +305,40 @@
                             android:id="@+id/discountText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/Text.Body" />
+                            android:gravity="end"
+                            android:textAppearance="@style/Text.Data"
+                            android:textColor="@color/green" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:id="@+id/feesTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="@string/fees"
-                android:textAppearance="@style/Text.Section" />
 
             <LinearLayout
                 android:id="@+id/feesContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="@dimen/space_1"
                 android:orientation="vertical" />
+
+            <!-- terms / destination table -->
+            <TextView
+                android:id="@+id/termsTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:text="@string/purchase_terms"
+                android:textAppearance="@style/Text.Section" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Card.CrossBorder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp">
+                android:layout_marginTop="@dimen/space_2">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/space_4">
 
                     <TextView
                         android:id="@+id/destinationText"
@@ -236,131 +350,79 @@
                         android:id="@+id/deliveryText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="@dimen/space_1"
                         android:textAppearance="@style/Text.Caption" />
 
                     <TextView
                         android:id="@+id/leadTimeText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="2dp"
                         android:textAppearance="@style/Text.Caption" />
 
                     <TextView
                         android:id="@+id/validityText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:textAppearance="@style/Text.Caption" />
+                        android:layout_marginTop="@dimen/space_2"
+                        android:textAppearance="@style/Text.Data"
+                        android:textColor="@color/ink_secondary"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:id="@+id/termsTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/purchase_terms"
-                android:textAppearance="@style/Text.Section" />
 
             <TextView
                 android:id="@+id/termsText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="@dimen/space_2"
                 android:textAppearance="@style/Text.Caption" />
 
-            <LinearLayout
-                android:id="@+id/shippingStandardSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/shipping_standard"
-                    android:textAppearance="@style/Text.Section" />
-
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.CrossBorder"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:id="@+id/shippingNoteText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="@style/Text.Body" />
-
-                        <LinearLayout
-                            android:id="@+id/shippingAttachmentsContainer"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="vertical" />
-
-                        <TextView
-                            android:id="@+id/shippingMetaText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:textAppearance="@style/Text.Caption" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
+            <!-- operational notice -->
             <TextView
                 android:id="@+id/acceptWarning"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_soft"
-                android:padding="12dp"
+                android:layout_marginTop="@dimen/space_5"
+                android:background="@drawable/bg_note_warn"
+                android:padding="@dimen/space_3"
                 android:text="@string/accept_warning"
                 android:textAppearance="@style/Text.Caption"
-                android:textColor="@color/brand_dark" />
+                android:textColor="@color/amber" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/acceptButton"
                 style="@style/Widget.CrossBorder.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/space_4"
                 android:text="@string/accept_quote" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/space_2"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/adjustButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.CrossBorder.Button.Outline"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="@dimen/space_2"
                     android:layout_weight="1"
-                    android:text="@string/request_adjustment" />
+                    android:text="@string/request_adjustment"
+                    android:textSize="13sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/declineButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.CrossBorder.Button.Outline"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/decline_quote"
-                    android:textColor="@color/red" />
+                    android:textColor="@color/red"
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <ProgressBar
@@ -368,7 +430,7 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="12dp" />
+                android:layout_marginTop="@dimen/space_3" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -19,6 +19,7 @@ import com.crossborder.procurement.android.data.ApiClient;
 import com.crossborder.procurement.android.data.SessionManager;
 import com.crossborder.procurement.android.databinding.FragmentDemandListBinding;
 import com.crossborder.procurement.android.model.Models;
+import com.crossborder.procurement.android.util.Fmt;
 import com.crossborder.procurement.android.util.StatusText;
 import com.google.android.material.chip.Chip;
 
@@ -63,6 +64,7 @@ public class DemandListFragment extends Fragment {
         binding.promoButton.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), DemandCreateActivity.class)));
 
+        binding.dateText.setText(Fmt.today());
         bindGreeting();
         buildStatusChips();
         binding.homeScroll.setFocusableInTouchMode(true);
@@ -117,9 +119,9 @@ public class DemandListFragment extends Fragment {
             chip.setTextColor(ContextCompat.getColorStateList(requireContext(), R.color.chip_text));
             chip.setChipStrokeColorResource(R.color.line);
             chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
-            chip.setChipCornerRadius(getResources().getDisplayMetrics().density * 24);
+            chip.setChipCornerRadius(getResources().getDisplayMetrics().density * 2);
             chip.setCheckedIconVisible(false);
-            chip.setEnsureMinTouchTargetSize(false);
+            chip.setEnsureMinTouchTargetSize(true);
             chip.setFocusable(false);
             chip.setFocusableInTouchMode(false);
             chip.setTextSize(12.5f);
@@ -157,6 +159,7 @@ public class DemandListFragment extends Fragment {
                         List<Models.DemandSummary> items = data == null || data.items == null
                                 ? java.util.Collections.emptyList() : data.items;
                         adapter.submit(items);
+                        updateLedger(items);
                         binding.emptyState.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
                     }
 
@@ -169,6 +172,36 @@ public class DemandListFragment extends Fragment {
                         super.onError(message);
                     }
                 });
+    }
+
+    /**
+     * The folio ledger is derived from the loaded page; no API contract change.
+     * "Active" excludes closed states, "quoted" counts rows with a quotation,
+     * "group" counts group intents.
+     */
+    private void updateLedger(List<Models.DemandSummary> items) {
+        int active = 0;
+        int quoted = 0;
+        int group = 0;
+        if (items != null) {
+            for (Models.DemandSummary item : items) {
+                String s = item.status;
+                boolean closed = "COMPLETED".equals(s) || "CANCELLED".equals(s)
+                        || "CLOSED_LOST".equals(s);
+                if (s != null && !closed) {
+                    active++;
+                }
+                if (item.quoteId != null || "QUOTED".equals(s)) {
+                    quoted++;
+                }
+                if ("GROUP_INTENT".equals(s)) {
+                    group++;
+                }
+            }
+        }
+        binding.activeCountText.setText(Fmt.count(active));
+        binding.quotedCountText.setText(Fmt.count(quoted));
+        binding.groupCountText.setText(Fmt.count(group));
     }
 
     @Override

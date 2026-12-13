@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Catalogue sheet: plate, price block, aligned specification table, fixed quote bar. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -30,11 +31,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingBottom="24dp">
+                android:paddingBottom="@dimen/space_6">
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="300dp"
+                    android:layout_height="220dp"
+                    android:layout_marginStart="@dimen/space_5"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:layout_marginEnd="@dimen/space_5"
                     android:background="@drawable/bg_image_fallback">
 
                     <ImageView
@@ -50,7 +54,7 @@
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:textColor="@color/brand_dark"
-                        android:textSize="64sp"
+                        android:textSize="56sp"
                         android:textStyle="bold" />
                 </FrameLayout>
 
@@ -58,30 +62,27 @@
                     style="@style/Card.CrossBorder"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="-28dp"
-                    android:layout_marginEnd="16dp"
-                    app:cardCornerRadius="28dp">
+                    android:layout_marginStart="@dimen/space_5"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:layout_marginEnd="@dimen/space_5">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="20dp">
+                        android:padding="@dimen/space_5">
 
                         <TextView
                             android:id="@+id/categoryText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_status"
-                            android:textAppearance="@style/Text.Label"
-                            android:textColor="@color/brand_dark" />
+                            android:textAppearance="@style/Text.Label" />
 
                         <TextView
                             android:id="@+id/nameText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
+                            android:layout_marginTop="@dimen/space_1"
                             android:textAppearance="@style/Text.Title"
                             android:textSize="24sp" />
 
@@ -89,22 +90,37 @@
                             android:id="@+id/subtitleText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="@dimen/space_1"
                             android:textAppearance="@style/Text.Body"
                             android:textColor="@color/ink_secondary" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/stroke_rule"
+                            android:layout_marginTop="@dimen/space_4"
+                            android:background="@color/line" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_4"
+                            android:text="@string/reference_price"
+                            android:textAppearance="@style/Text.Label" />
 
                         <TextView
                             android:id="@+id/priceText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:textAppearance="@style/Text.Kpi"
-                            android:textColor="@color/brand_dark" />
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/Text.DataLarge"
+                            android:textColor="@color/brand_dark"
+                            android:textSize="26sp" />
 
                         <TextView
                             android:id="@+id/priceNoteText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
                             android:textAppearance="@style/Text.Caption"
                             android:textSize="11.5sp" />
 
@@ -112,27 +128,132 @@
                             android:id="@+id/moqText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:textAppearance="@style/Text.Body" />
+                            android:layout_marginTop="@dimen/space_2"
+                            android:textAppearance="@style/Text.Data"
+                            android:textSize="12.5sp" />
 
                         <View
                             android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginTop="18dp"
-                            android:layout_marginBottom="14dp"
+                            android:layout_height="@dimen/stroke_rule"
+                            android:layout_marginTop="@dimen/space_4"
                             android:background="@color/line" />
 
-                        <TextView
-                            android:id="@+id/metaText"
+                        <!-- aligned specification table -->
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:lineSpacingMultiplier="1.4"
-                            android:textAppearance="@style/Text.Caption" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingTop="@dimen/space_2"
+                            android:paddingBottom="@dimen/space_2">
+
+                            <TextView
+                                android:layout_width="120dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/brand"
+                                android:textAppearance="@style/Text.Label" />
+
+                            <TextView
+                                android:id="@+id/brandValue"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="end"
+                                android:maxLines="2"
+                                android:textAppearance="@style/Text.Data" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/stroke_rule"
+                            android:background="@color/line" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingTop="@dimen/space_2"
+                            android:paddingBottom="@dimen/space_2">
+
+                            <TextView
+                                android:layout_width="120dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/sku"
+                                android:textAppearance="@style/Text.Label" />
+
+                            <TextView
+                                android:id="@+id/skuValue"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="end"
+                                android:maxLines="2"
+                                android:textAppearance="@style/Text.Data" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/stroke_rule"
+                            android:background="@color/line" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingTop="@dimen/space_2"
+                            android:paddingBottom="@dimen/space_2">
+
+                            <TextView
+                                android:layout_width="120dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/product_code"
+                                android:textAppearance="@style/Text.Label" />
+
+                            <TextView
+                                android:id="@+id/codeValue"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="end"
+                                android:maxLines="2"
+                                android:textAppearance="@style/Text.Data" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/stroke_rule"
+                            android:background="@color/line" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingTop="@dimen/space_2"
+                            android:paddingBottom="@dimen/space_2">
+
+                            <TextView
+                                android:layout_width="120dp"
+                                android:layout_height="wrap_content"
+                                android:text="@string/published_on"
+                                android:textAppearance="@style/Text.Label" />
+
+                            <TextView
+                                android:id="@+id/publishedValue"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="end"
+                                android:maxLines="2"
+                                android:textAppearance="@style/Text.Data" />
+                        </LinearLayout>
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="20dp"
+                            android:layout_marginTop="@dimen/space_5"
                             android:text="@string/specifications"
                             android:textAppearance="@style/Text.Section" />
 
@@ -140,13 +261,13 @@
                             android:id="@+id/specText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="@dimen/space_1"
                             android:textAppearance="@style/Text.Body" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="18dp"
+                            android:layout_marginTop="@dimen/space_5"
                             android:text="@string/description"
                             android:textAppearance="@style/Text.Section" />
 
@@ -154,15 +275,15 @@
                             android:id="@+id/descriptionText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="@dimen/space_1"
                             android:textAppearance="@style/Text.Body" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="18dp"
+                            android:layout_marginTop="@dimen/space_5"
                             android:background="@drawable/bg_soft"
-                            android:padding="14dp"
+                            android:padding="@dimen/space_3"
                             android:text="@string/quote_from_product_hint"
                             android:textAppearance="@style/Text.Caption"
                             android:textColor="@color/brand_dark" />
@@ -178,17 +299,21 @@
             android:layout_gravity="center" />
     </FrameLayout>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke_rule"
+        android:background="@color/line" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface"
-        android:elevation="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="12dp">
+        android:paddingStart="@dimen/space_5"
+        android:paddingTop="@dimen/space_3"
+        android:paddingEnd="@dimen/space_5"
+        android:paddingBottom="@dimen/space_3">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -200,15 +325,16 @@
                 android:id="@+id/bottomPriceText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/Text.Section"
-                android:textSize="16sp" />
+                android:textAppearance="@style/Text.DataLarge"
+                android:textSize="17sp" />
 
             <TextView
                 android:id="@+id/bottomMoqText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
-                android:textAppearance="@style/Text.Caption"
+                android:textAppearance="@style/Text.Data"
+                android:textColor="@color/ink_secondary"
                 android:textSize="10.5sp" />
         </LinearLayout>
 
@@ -217,7 +343,7 @@
             style="@style/Widget.CrossBorder.Button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="168dp"
+            android:minWidth="0dp"
             android:text="@string/request_quote"
             android:textSize="13.5sp" />
     </LinearLayout>

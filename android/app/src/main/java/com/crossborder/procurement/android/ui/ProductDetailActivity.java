@@ -55,28 +55,23 @@ public class ProductDetailActivity extends AppCompatActivity {
     private void render(Models.Product data) {
         binding.nameText.setText(data.name);
         binding.subtitleText.setText(data.subtitle == null ? "" : data.subtitle);
-        binding.categoryText.setText(data.category);
+        binding.categoryText.setText(data.category == null ? "" : data.category);
         binding.priceText.setText(Fmt.money(data.priceAmount, data.currency));
-        binding.bottomPriceText.setText(Fmt.money(data.priceAmount, data.currency) + " / " + data.unit);
+        binding.bottomPriceText.setText(getString(R.string.price_per_unit,
+                Fmt.money(data.priceAmount, data.currency), data.unit));
         binding.priceNoteText.setText(data.priceNote == null
                 ? getString(R.string.quote_from_product_hint) : data.priceNote);
-        binding.moqText.setText(getString(R.string.moq) + ": " + Fmt.quantity(data.moq, data.unit));
+        binding.moqText.setText(getString(R.string.moq) + ": "
+                + Fmt.quantity(data.moq, data.unit));
         binding.bottomMoqText.setText(getString(R.string.moq_short) + " "
                 + Fmt.quantity(data.moq, data.unit));
 
-        StringBuilder meta = new StringBuilder();
-        if (data.brand != null) {
-            meta.append(getString(R.string.brand)).append(": ").append(data.brand).append("\n");
-        }
-        if (data.sku != null) {
-            meta.append(getString(R.string.sku)).append(": ").append(data.sku).append("\n");
-        }
-        meta.append(getString(R.string.product_code)).append(": ").append(data.productNo);
-        if (data.publishedAt != null) {
-            meta.append("\n").append(getString(R.string.published_on)).append(": ")
-                    .append(Fmt.date(data.publishedAt, null));
-        }
-        binding.metaText.setText(meta.toString());
+        binding.brandValue.setText(data.brand == null || data.brand.isBlank() ? "-" : data.brand);
+        binding.skuValue.setText(data.sku == null || data.sku.isBlank() ? "-" : data.sku);
+        binding.codeValue.setText(data.productNo == null ? "-" : data.productNo);
+        binding.publishedValue.setText(data.publishedAt == null
+                ? "-" : Fmt.date(data.publishedAt, null));
+
         binding.specText.setText(data.spec == null ? "-" : data.spec);
         binding.descriptionText.setText(data.description == null ? "-" : data.description);
         if (data.imageUrl == null || data.imageUrl.isBlank()) {

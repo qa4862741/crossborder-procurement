@@ -7,53 +7,62 @@ import androidx.core.content.ContextCompat;
 
 import com.crossborder.procurement.android.R;
 
+/**
+ * Renders a business status as a customs stamp: a bordered rectangle whose
+ * border style (dashed / solid / heavy) and text both carry meaning, so the
+ * state stays readable without relying on colour alone.
+ */
 public final class Badge {
 
     private Badge() {
     }
 
     public static void apply(Context context, TextView view, String status) {
+        view.setTextAppearance(R.style.Text_Stamp);
         view.setText(StatusText.of(context, status));
         int background;
         int foreground;
         if (status == null) {
-            background = R.color.line;
+            background = R.drawable.bg_stamp_neutral;
             foreground = R.color.ink_secondary;
         } else {
             switch (status) {
                 case "NEED_INFO":
-                case "WITHDRAWN":
-                case "SUPERSEDED":
                 case "PENDING_VERIFICATION":
                 case "CLOSED_PENDING_VERIFICATION":
                 case "OPEN":
                 case "BUDGET":
-                    background = R.color.amber_soft;
+                case "DRAFT":
+                case "WITHDRAWN":
+                case "SUPERSEDED":
+                    background = R.drawable.bg_stamp_pending;
                     foreground = R.color.amber;
                     break;
+                case "SUBMITTED":
+                case "PROCESSING":
                 case "QUOTED":
                 case "SENT":
                 case "RECRUITING":
-                case "PROCUREMENT":
-                case "IN_PROGRESS":
-                    background = R.color.brand_soft;
-                    foreground = R.color.brand_dark;
-                    break;
+                case "GROUP_INTENT":
                 case "INTENT_CONFIRMED":
                 case "FOLLOW_UP":
+                case "PROCUREMENT":
                 case "QC":
                 case "SHIPPING":
-                case "FORMED":
-                case "ACCEPTED":
-                    background = R.color.purple_soft;
-                    foreground = R.color.purple;
+                case "IN_PROGRESS":
+                case "FORMAL":
+                case "PUBLISHED":
+                    background = R.drawable.bg_stamp_active;
+                    foreground = R.color.brand_dark;
                     break;
+                case "ACCEPTED":
                 case "COMPLETED":
                 case "DELIVERED":
                 case "CLOSED":
                 case "RESOLVED":
                 case "ACTIVE":
-                    background = R.color.green_soft;
+                case "FORMED":
+                    background = R.drawable.bg_stamp_good;
                     foreground = R.color.green;
                     break;
                 case "CANCELLED":
@@ -61,16 +70,16 @@ public final class Badge {
                 case "EXPIRED":
                 case "FAILED":
                 case "WITHDRAWN_AFTER_FREEZE":
-                    background = R.color.red_soft;
+                case "ARCHIVED":
+                    background = R.drawable.bg_stamp_bad;
                     foreground = R.color.red;
                     break;
                 default:
-                    background = R.color.line;
+                    background = R.drawable.bg_stamp_neutral;
                     foreground = R.color.ink_secondary;
             }
         }
-        view.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                ContextCompat.getColor(context, background)));
+        view.setBackgroundResource(background);
         view.setTextColor(ContextCompat.getColor(context, foreground));
     }
 }

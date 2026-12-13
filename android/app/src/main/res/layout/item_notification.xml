@@ -1,56 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Card.CrossBorder"
+<!-- Update register row with an unread mark. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
+    android:background="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground">
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/space_3"
+    android:paddingBottom="@dimen/space_1">
+
+    <View
+        android:id="@+id/unreadDot"
+        android:layout_width="7dp"
+        android:layout_height="7dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="@dimen/space_2"
+        android:background="@drawable/bg_dot" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="14dp">
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/space_3">
+
+        <TextView
+            android:id="@+id/titleText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/Text.Section"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/bodyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/Text.Body"
+            android:textSize="12.5sp" />
+
+        <TextView
+            android:id="@+id/timeText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_1"
+            android:textAppearance="@style/Text.Data"
+            android:textColor="@color/ink_secondary"
+            android:textSize="10sp" />
 
         <View
-            android:id="@+id/unreadDot"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="10dp"
-            android:background="@drawable/bg_dot" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/titleText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/Text.Section"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/bodyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:textAppearance="@style/Text.Body"
-                android:textSize="12.5sp" />
-
-            <TextView
-                android:id="@+id/timeText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:textAppearance="@style/Text.Caption"
-                android:textSize="10sp" />
-        </LinearLayout>
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/stroke_rule"
+            android:layout_marginTop="@dimen/space_3"
+            android:background="@color/line" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</LinearLayout>

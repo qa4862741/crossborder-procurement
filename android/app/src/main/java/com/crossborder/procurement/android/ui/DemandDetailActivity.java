@@ -2,6 +2,7 @@ package com.crossborder.procurement.android.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
@@ -9,6 +10,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.widget.TextViewCompat;
 
 import com.crossborder.procurement.android.R;
 import com.crossborder.procurement.android.data.ApiCallback;
@@ -93,7 +95,7 @@ public class DemandDetailActivity extends AppCompatActivity {
         Models.DemandVersion version = data.currentVersion;
         if (version != null) {
             binding.productTitle.setText(version.title);
-            binding.versionLabel.setText("V" + version.versionNo);
+            binding.versionLabel.setText(getString(R.string.version_short, version.versionNo));
             binding.specText.setText(version.spec == null ? "-" : version.spec);
             binding.quantityText.setText(getString(R.string.quantity) + ": "
                     + Fmt.quantity(version.quantity, version.unit));
@@ -107,10 +109,16 @@ public class DemandDetailActivity extends AppCompatActivity {
         if (data.attachments != null && !data.attachments.isEmpty()) {
             for (Models.Attachment attachment : data.attachments) {
                 TextView link = new TextView(this);
-                link.setText("📎 " + attachment.fileName);
-                link.setTextColor(getColor(R.color.brand));
-                link.setPadding(0, 4, 0, 4);
+                link.setText(attachment.fileName);
+                link.setTextColor(getColor(R.color.brand_dark));
+                link.setGravity(Gravity.CENTER_VERTICAL);
                 link.setTextAppearance(R.style.Text_Caption);
+                int pad = Math.round(8 * getResources().getDisplayMetrics().density);
+                link.setPadding(0, pad, 0, pad);
+                link.setCompoundDrawablePadding(pad);
+                TextViewCompat.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        link, R.drawable.ic_paperclip, 0, 0, 0);
+                link.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
                 link.setOnClickListener(v -> {
                     Intent intent = new Intent(this, AttachmentActivity.class);
                     intent.putExtra("attachmentId", attachment.id);
@@ -144,7 +152,8 @@ public class DemandDetailActivity extends AppCompatActivity {
         binding.quoteCard.setVisibility(View.VISIBLE);
         Models.QuoteVersion version = data.quote.currentVersion;
         Badge.apply(this, binding.quoteStatus, data.quote.status);
-        binding.quoteTitle.setText(version.productName + " · V" + version.versionNo);
+        binding.quoteTitle.setText(getString(R.string.product_version_line,
+                version.productName, version.versionNo));
         binding.quoteTotal.setText(Fmt.money(version.totalAmount, version.currency));
         binding.quoteValidity.setText(getString(R.string.valid_until) + ": "
                 + Fmt.date(version.validUntil, version.validTimezone));
@@ -163,8 +172,12 @@ public class DemandDetailActivity extends AppCompatActivity {
         for (Models.Message message : data.messages) {
             ItemMessageBinding item = ItemMessageBinding.inflate(LayoutInflater.from(this),
                     binding.messagesContainer, false);
-            item.authorText.setText(message.authorName +
-                    ("OPERATOR".equals(message.authorType) ? " · " + getString(R.string.role_operator) : ""));
+            String author = message.authorName;
+            if ("OPERATOR".equals(message.authorType)) {
+                author = getString(R.string.author_with_role, author,
+                        getString(R.string.role_operator));
+            }
+            item.authorText.setText(author);
             item.timeText.setText(Fmt.date(message.createdAt, data.customerTimezone));
             item.contentText.setText(message.content);
             binding.messagesContainer.addView(item.getRoot());
@@ -179,8 +192,9 @@ public class DemandDetailActivity extends AppCompatActivity {
         for (Models.DemandVersion version : data.versions) {
             ItemVersionBinding item = ItemVersionBinding.inflate(LayoutInflater.from(this),
                     binding.versionsContainer, false);
-            item.versionText.setText("V" + version.versionNo + " · " + version.title);
-            item.detailText.setText(Fmt.quantity(version.quantity, version.unit) + " · "
+            item.versionText.setText(getString(R.string.version_title_line,
+                    version.versionNo, version.title));
+            item.detailText.setText(Fmt.quantity(version.quantity, version.unit) + "   "
                     + destination(version));
             item.timeText.setText(Fmt.date(version.createdAt, data.customerTimezone));
             binding.versionsContainer.addView(item.getRoot());

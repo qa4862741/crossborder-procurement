@@ -1,7 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- RiPick spacing / radius / stroke tokens. Pages must reference these names. -->
 <resources>
+    <!-- legacy aliases kept for existing pages -->
     <dimen name="screen_padding">20dp</dimen>
     <dimen name="card_padding">16dp</dimen>
     <dimen name="gap">12dp</dimen>
     <dimen name="gap_small">8dp</dimen>
+
+    <!-- spacing scale, 4dp base -->
+    <dimen name="space_1">4dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_5">20dp</dimen>
+    <dimen name="space_6">24dp</dimen>
+    <dimen name="space_7">32dp</dimen>
+    <dimen name="space_8">40dp</dimen>
+
+    <!-- document geometry: sheets are nearly square; stamps are rectangular -->
+    <dimen name="radius_sheet">2dp</dimen>
+    <dimen name="radius_field">2dp</dimen>
+    <dimen name="radius_stamp">2dp</dimen>
+    <dimen name="stroke_rule">1dp</dimen>
+    <dimen name="stroke_stamp">1.5dp</dimen>
+    <dimen name="touch_min">48dp</dimen>
+    <dimen name="icon_button">48dp</dimen>
+    <dimen name="rule_dashed_width">5dp</dimen>
+    <dimen name="rule_dashed_gap">4dp</dimen>
 </resources>

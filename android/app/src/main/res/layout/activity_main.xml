@@ -14,7 +14,7 @@
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="1dp"
+        android:layout_height="@dimen/stroke_rule"
         android:background="@color/line" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
@@ -24,9 +24,12 @@
         android:background="@color/surface"
         android:elevation="0dp"
         app:itemActiveIndicatorStyle="@style/Widget.CrossBorder.NavIndicator"
+        app:itemIconSize="22dp"
         app:itemIconTint="@color/nav_item"
         app:itemPaddingBottom="8dp"
         app:itemPaddingTop="8dp"
+        app:itemTextAppearanceActive="@style/Text.NavActive"
+        app:itemTextAppearanceInactive="@style/Text.Nav"
         app:itemTextColor="@color/nav_item"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav" />

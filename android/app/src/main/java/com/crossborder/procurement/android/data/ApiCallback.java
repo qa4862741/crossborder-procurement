@@ -63,7 +63,9 @@ public abstract class ApiCallback<T> implements Callback<T> {
         if (throwable instanceof IOException) {
             onError(context.getString(com.crossborder.procurement.android.R.string.network_error));
         } else {
-            onError(throwable.getMessage() == null ? "Request failed" : throwable.getMessage());
+            onError(throwable.getMessage() == null
+                    ? context.getString(com.crossborder.procurement.android.R.string.request_failed)
+                    : throwable.getMessage());
         }
     }
 
