@@ -35,7 +35,6 @@ public class ProfileFragment extends Fragment {
         if (user != null) {
             binding.nameText.setText(user.displayName);
             binding.usernameText.setText("@" + user.username);
-            binding.roleText.setText(roleLabel(user.role));
         }
         if (customer != null) {
             binding.customerText.setText(customer.name);
@@ -53,16 +52,6 @@ public class ProfileFragment extends Fragment {
                     startActivity(intent);
                 })
                 .show());
-    }
-
-    private String roleLabel(String role) {
-        if ("ADMIN".equals(role)) {
-            return getString(R.string.role_admin);
-        }
-        if ("OPERATOR".equals(role)) {
-            return getString(R.string.role_operator);
-        }
-        return getString(R.string.role_customer);
     }
 
     @Override
