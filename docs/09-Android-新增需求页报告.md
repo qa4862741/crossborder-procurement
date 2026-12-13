@@ -1,6 +1,6 @@
 ﻿# Android「新增需求」页重做报告
 
-> 分支：`qa4862741/android-add-demand`（HEAD `e27f4dd`，实现提交 `4868dfc`），基于本地 `main`（`eed5972`）。
+> 分支：`qa4862741/android-add-demand`（实现提交 `4868dfc`），基于本地 `main`（`eed5972`）。
 > Compare：https://github.com/qa4862741/crossborder-procurement/compare/main...qa4862741/android-add-demand
 > 参考图：`ref-add-demand-123done.png`（123done 的 Add Product 表单页，1179×1454）。
 > 本文第 1 节是施工前的设计计划（`frontend-design` skill 要求），第 2 节起是施工结果与验证。
