@@ -49,6 +49,23 @@ public final class AuthDtos {
     ) {
     }
 
+    public record UpdateProfileRequest(
+            @NotBlank(message = "请输入昵称")
+            @Size(max = 80)
+            String nickname,
+            @NotBlank(message = "请输入国家")
+            @Size(max = 8)
+            String country,
+            @NotBlank(message = "请输入公司名称")
+            @Size(max = 160)
+            String companyName,
+            @NotBlank(message = "请输入用户名")
+            @Pattern(regexp = "^[A-Za-z0-9._-]{4,32}$",
+                    message = "用户名需为 4-32 位字母、数字、点、下划线或短横线")
+            String username
+    ) {
+    }
+
     public record CustomerView(
             Long id,
             String code,

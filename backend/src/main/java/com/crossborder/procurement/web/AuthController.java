@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,6 +34,12 @@ public class AuthController {
     @GetMapping("/me")
     public AuthDtos.MeResponse me() {
         return authService.me(currentUser.require());
+    }
+
+    @PutMapping("/me")
+    public AuthDtos.MeResponse updateProfile(
+            @Valid @RequestBody AuthDtos.UpdateProfileRequest request) {
+        return authService.updateProfile(currentUser.require(), request);
     }
 
     @PostMapping("/logout")

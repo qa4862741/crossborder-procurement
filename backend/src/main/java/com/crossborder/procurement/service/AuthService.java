@@ -110,6 +110,36 @@ public class AuthService {
         return new AuthDtos.MeResponse(toView(user), customer == null ? null : toView(customer));
     }
 
+    @Transactional
+    public AuthDtos.MeResponse updateProfile(AuthUser authUser,
+                                             AuthDtos.UpdateProfileRequest request) {
+        AppUser user = userRepository.findById(authUser.id())
+                .orElseThrow(() -> ApiException.unauthorized("账号不存在"));
+        String username = request.username().trim();
+        userRepository.findByUsernameIgnoreCase(username).ifPresent(existing -> {
+            if (!existing.getId().equals(user.getId())) {
+                throw ApiException.conflict("USERNAME_TAKEN", "用户名已被注册，请换一个");
+            }
+        });
+        String nickname = request.nickname().trim();
+        String country = request.country().trim().toUpperCase(Locale.ROOT);
+        user.setUsername(username);
+        user.setDisplayName(nickname);
+        userRepository.save(user);
+
+        Customer customer = user.getCustomerId() == null ? null
+                : customerRepository.findById(user.getCustomerId()).orElse(null);
+        if (customer != null) {
+            customer.setContactName(nickname);
+            customer.setName(request.companyName().trim());
+            customer.setCountry(country);
+            customerRepository.save(customer);
+        }
+        auditService.logAs(user.getId(), user.getDisplayName(), "UPDATE_PROFILE", "CUSTOMER",
+                customer == null ? null : customer.getId(), null, null);
+        return new AuthDtos.MeResponse(toView(user), customer == null ? null : toView(customer));
+    }
+
     public AuthDtos.UserView toView(AppUser user) {
         return new AuthDtos.UserView(user.getId(), user.getUsername(), user.getDisplayName(),
                 user.getRole().name(), user.getCustomerId(), user.getStatus().name());
