@@ -1,0 +1,48 @@
+# RiPick backend reverse proxy with automatic HTTPS (Let's Encrypt).
+#
+# The DuckDNS hostname and ACME email come from environment variables so no
+# secret or personal domain is committed to the repository:
+#   DUCKDNS_DOMAIN=ripick.duckdns.org
+#   ACME_EMAIL=you@example.com
+#
+# bootstrap.sh installs this file to /etc/caddy/Caddyfile and loads the values
+# from /etc/caddy/caddy.env. For a manual install:
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   sudo sh -c 'echo "DUCKDNS_DOMAIN=ripick.duckdns.org" > /etc/caddy/caddy.env'
+#   sudo sh -c 'echo "ACME_EMAIL=you@example.com" >> /etc/caddy/caddy.env'
+#   sudo systemctl edit --full caddy   # add EnvironmentFile=-/etc/caddy/caddy.env
+#   sudo systemctl restart caddy
+{
+	email {$ACME_EMAIL:admin@example.com}
+	# Uncomment while debugging certificate issuance:
+	# debug
+}
+
+{$DUCKDNS_DOMAIN:ripick.example.duckdns.org} {
+	encode zstd gzip
+
+	# Never expose the H2 console, even though it is disabled in production.
+	@h2 path /h2-console /h2-console/*
+	respond @h2 404
+
+	# The Spring Boot process listens on localhost only (SERVER_ADDRESS=127.0.0.1).
+	reverse_proxy 127.0.0.1:8080 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Real-IP {remote_host}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/ripick-access.log {
+			roll_size 20MiB
+			roll_keep 5
+			roll_keep_for 720h
+		}
+	}
+}

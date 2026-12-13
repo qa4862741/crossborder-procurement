@@ -2,6 +2,13 @@ plugins {
     id 'com.android.application'
 }
 
+// Backend base URL injected into BuildConfig. Override from the command line:
+//   ./gradlew assembleDebug -PapiBaseUrl=http://192.168.1.10:8081/
+//   ./gradlew assembleRelease -PapiBaseUrl=https://ripick.duckdns.org/
+def apiBaseUrlOverride = project.findProperty('apiBaseUrl')
+def debugApiBaseUrl = apiBaseUrlOverride ?: 'http://10.0.2.2:8080/'
+def releaseApiBaseUrl = apiBaseUrlOverride ?: 'https://procurement.example.com/'
+
 android {
     namespace 'com.crossborder.procurement.android'
     compileSdk 34
@@ -12,7 +19,7 @@ android {
         targetSdk 34
         versionCode 1
         versionName "1.0.0"
-        buildConfigField "String", "API_BASE_URL", "\"http://10.0.2.2:8080/\""
+        buildConfigField "String", "API_BASE_URL", "\"${debugApiBaseUrl}\""
         vectorDrawables {
             useSupportLibrary true
         }
@@ -21,11 +28,14 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix ""
+            buildConfigField "String", "API_BASE_URL", "\"${debugApiBaseUrl}\""
         }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            buildConfigField "String", "API_BASE_URL", "\"https://procurement.example.com/\""
+            // Release builds must use HTTPS; the network security config also
+            // rejects cleartext traffic for this variant.
+            buildConfigField "String", "API_BASE_URL", "\"${releaseApiBaseUrl}\""
         }
     }
 

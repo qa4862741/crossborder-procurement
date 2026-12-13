@@ -63,6 +63,7 @@ public class ProfileFragment extends Fragment {
             binding.contactText.setText(customer.contactName == null ? "-" : customer.contactName);
             binding.countryText.setText(customer.country);
         }
+        binding.serverText.setText(ApiClient.currentBaseUrl());
     }
 
     private void showEditProfileDialog() {
