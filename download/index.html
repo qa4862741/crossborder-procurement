@@ -9,14 +9,12 @@
   ============================================================================
   RELEASE EDIT BLOCK  —— 每次发版只需要改这一块（以及下方带 @release 标记的行）
 
-    VERSION      : 1.0.5
-    VERSION_CODE : 6
+    VERSION      : 1.0.6
+    VERSION_CODE : 7
     RELEASE_DATE : 2026-12-21
-    APK_FILE     : ripick-1.0.5.apk        （与本文件同目录）
-    SHA256       : 69c1c23275d235c800e09b90eb1fa1bbb69e16d03a465245a68d8a40b16bfef1
-    CHANGELOG    : 见下方 <ul class="changelog">
-          <li>新增应用内多语言：中文 / English / Türkçe，可在页面右上角语言按钮或「我的」切换 <span class="tag">新</span></li>
-          <li>语言选择弹窗与选项固定英文（Language / Follow system / English / Chinese / Turkish），其余界面随所选语言切换 <span class="tag">新</span></li> 列表
+    APK_FILE     : ripick-1.0.6.apk        （与本文件同目录）
+    SHA256       : 18f825c476baef7e7e58f928032dfd8431846e4594ff88f1a345cfcf62f88b3a
+    CHANGELOG    : 见下方 <ul class="changelog"> 列表
 
   改完后：
     1. 把新 APK 放到 download/ 目录，文件名与 APK_FILE 一致；
@@ -306,7 +304,7 @@
         </p>
         <div class="cta-row">
           <!-- @release:apk -->
-          <a class="btn btn-primary" href="ripick-1.0.5.apk" download="ripick-1.0.5.apk">
+          <a class="btn btn-primary" href="ripick-1.0.6.apk" download="ripick-1.0.6.apk">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -317,7 +315,7 @@
         </div>
         <div class="meta-line">
           <!-- @release:version-date -->
-          <span><span data-i18n="meta.version">版本</span> <b>v1.0.5</b></span>
+          <span><span data-i18n="meta.version">版本</span> <b>v1.0.6</b></span>
           <span><span data-i18n="meta.updated">更新于</span> <b>2026-12-21</b></span>
           <span><span data-i18n="meta.size">大小</span> <b id="apkSize" data-i18n="meta.size.value">约 6.0 MB</b></span>
           <span><span data-i18n="meta.android">Android</span> <b>7.0+</b></span>
@@ -339,9 +337,11 @@
     <section class="release">
       <div class="panel">
         <h2 data-i18n="changelog.title">本次更新</h2>
-        <p class="subtle" data-i18n="changelog.subtitle">版本 1.0.5 · 2026-12-21</p>
+        <p class="subtle" data-i18n="changelog.subtitle">版本 1.0.6 · 2026-12-21</p>
         <!-- @release:changelog -->
         <ul class="changelog">
+                    <li data-i18n-html="changelog.g1">拼单区分国内（中国）拼单与国外拼单，国内拼单免邮费 <span class="tag">新</span></li>
+          <li data-i18n-html="changelog.g2">拼单列表支持「全部 / 国内 / 国外」筛选，卡片与详情显示拼单类型 <span class="tag">新</span></li>
           <li data-i18n-html="changelog.1">新增应用内多语言：中文 / English / Türkçe，可在页面右上角语言按钮或「我的」切换 <span class="tag">新</span></li>
           <li data-i18n-html="changelog.2">语言选择弹窗与选项固定英文（Language / Follow system / English / Chinese / Turkish），其余界面随所选语言切换 <span class="tag">新</span></li>
           <li data-i18n-html="changelog.3">合并统一皮肤：首页、登录、报价单、个人中心等界面风格与配色统一 <span class="tag">新</span></li>
@@ -361,12 +361,12 @@
         <h2 data-i18n="file.title">文件信息</h2>
         <p class="subtle" data-i18n="file.subtitle">下载后建议核对 SHA-256，确认安装包完整。</p>
         <div class="facts">
-          <div class="fact"><span data-i18n="file.name">文件名</span><span>ripick-1.0.5.apk</span></div>
+          <div class="fact"><span data-i18n="file.name">文件名</span><span>ripick-1.0.6.apk</span></div>
           <div class="fact"><span data-i18n="file.package">包名</span><span>com.crossborder.procurement.android</span></div>
           <!-- @release:sha -->
           <div class="fact" style="display:block">
             <span style="display:block;margin-bottom:6px">SHA-256</span>
-            <span class="hash" id="sha256">69c1c23275d235c800e09b90eb1fa1bbb69e16d03a465245a68d8a40b16bfef1</span><br>
+            <span class="hash" id="sha256">18f825c476baef7e7e58f928032dfd8431846e4594ff88f1a345cfcf62f88b3a</span><br>
             <button class="copy-btn" type="button" id="copyHash" data-i18n="file.copy">复制校验值</button>
           </div>
         </div>
@@ -396,7 +396,7 @@
         <div class="step">
           <div>
             <h3 data-i18n="install.step3.title">安装并打开</h3>
-            <p data-i18n-html="install.step3.body">在通知栏或文件管理器中点击 <code>ripick-1.0.5.apk</code> 完成安装，打开 RiPick。
+            <p data-i18n-html="install.step3.body">在通知栏或文件管理器中点击 <code>ripick-1.0.6.apk</code> 完成安装，打开 RiPick。
                已安装旧版时会直接覆盖升级，无需先卸载。</p>
           </div>
         </div>
@@ -455,8 +455,10 @@
         'qr.fallback': '二维码服务暂时不可用。<br>请直接在手机浏览器打开本页地址下载。',
         'qr.caption': '扫码用手机打开本页 · 二维码依赖 <b>api.qrserver.com</b>',
         'changelog.title': '本次更新',
-        'changelog.subtitle': '版本 1.0.5 · 2026-12-21',
-        'changelog.1': '新增应用内多语言：中文 / English / Türkçe，可在页面右上角语言按钮或「我的」切换 <span class="tag">新</span>',
+        'changelog.subtitle': '版本 1.0.6 · 2026-12-21',
+        'changelog.g1': '拼单区分国内（中国）拼单与国外拼单，国内拼单免邮费 <span class="tag">新</span>',
+    'changelog.g2': '拼单列表支持「全部 / 国内 / 国外」筛选，卡片与详情显示拼单类型 <span class="tag">新</span>',
+    'changelog.1': '新增应用内多语言：中文 / English / Türkçe，可在页面右上角语言按钮或「我的」切换 <span class="tag">新</span>',
         'changelog.2': '语言选择弹窗与选项固定英文（Language / Follow system / English / Chinese / Turkish），其余界面随所选语言切换 <span class="tag">新</span>',
         'changelog.3': '合并统一皮肤：首页、登录、报价单、个人中心等界面风格与配色统一 <span class="tag">新</span>',
         'changelog.4': '切换到稳定公网入口 <code>ripick.pages.dev</code>，后续后端隧道变更无需重装',
@@ -482,7 +484,7 @@
         'install.step2.title': '允许安装未知应用',
         'install.step2.body': '系统提示时，进入「设置 → 应用 → 特殊权限 → 安装未知应用」，允许你使用的浏览器安装应用。部分机型路径为「设置 → 安全 → 未知来源」。',
         'install.step3.title': '安装并打开',
-        'install.step3.body': '在通知栏或文件管理器中点击 <code>ripick-1.0.5.apk</code> 完成安装，打开 RiPick。已安装旧版时会直接覆盖升级，无需先卸载。',
+        'install.step3.body': '在通知栏或文件管理器中点击 <code>ripick-1.0.6.apk</code> 完成安装，打开 RiPick。已安装旧版时会直接覆盖升级，无需先卸载。',
         'install.step4.title': '登录使用',
         'install.step4.body': '使用客户账号登录。本版已接入稳定公网后端（HTTPS），安装后直接登录即可使用。',
         'install.warn': '安全提示：请只从本页下载安装包，并核对 SHA-256。不要安装来源不明的「RiPick」APK，签名不一致会导致无法覆盖升级。',
@@ -513,8 +515,10 @@
         'qr.fallback': 'The QR code service is temporarily unavailable.<br>Please open this page directly in your phone’s browser to download.',
         'qr.caption': 'Scan with your phone to open this page · QR code by <b>api.qrserver.com</b>',
         'changelog.title': 'What’s new',
-        'changelog.subtitle': 'Version 1.0.5 · 2026-12-21',
-        'changelog.1': 'Added in-app multilingual support: 中文 / English / Türkçe, switchable from the language button at the top right or from Profile <span class="tag">New</span>',
+        'changelog.subtitle': 'Version 1.0.6 · 2026-12-21',
+        'changelog.g1': 'Group buys are now split into Domestic (China) and International; domestic group buys have no shipping fee <span class="tag">New</span>',
+    'changelog.g2': 'Group buy list can be filtered by All / Domestic / International; cards and details show the group-buy type <span class="tag">New</span>',
+    'changelog.1': 'Added in-app multilingual support: 中文 / English / Türkçe, switchable from the language button at the top right or from Profile <span class="tag">New</span>',
         'changelog.2': 'The language dialog and its options stay in English (Language / Follow system / English / Chinese / Turkish); the rest of the UI follows the selected language <span class="tag">New</span>',
         'changelog.3': 'Unified theme: consistent visual style and colors across Home, Login, Quotes, Profile and more <span class="tag">New</span>',
         'changelog.4': 'Switched to the stable public endpoint <code>ripick.pages.dev</code>; future backend tunnel changes no longer require reinstalling',
@@ -540,7 +544,7 @@
         'install.step2.title': 'Allow unknown apps',
         'install.step2.body': 'When prompted, go to Settings → Apps → Special access → Install unknown apps and allow your browser to install apps. On some devices the path is Settings → Security → Unknown sources.',
         'install.step3.title': 'Install and open',
-        'install.step3.body': 'Tap <code>ripick-1.0.5.apk</code> in the notification bar or file manager to finish installing, then open RiPick. If an older version is already installed, it upgrades in place—no need to uninstall first.',
+        'install.step3.body': 'Tap <code>ripick-1.0.6.apk</code> in the notification bar or file manager to finish installing, then open RiPick. If an older version is already installed, it upgrades in place—no need to uninstall first.',
         'install.step4.title': 'Sign in and start',
         'install.step4.body': 'Sign in with your customer account. This version connects to the stable public backend (HTTPS), so you can sign in and start using it right after installation.',
         'install.warn': 'Security tip: only download the package from this page and verify its SHA-256. Do not install “RiPick” APKs from untrusted sources; a different signature will prevent in-place upgrades.',
@@ -571,8 +575,10 @@
         'qr.fallback': 'QR kod hizmeti geçici olarak kullanılamıyor.<br>İndirmek için lütfen bu sayfayı doğrudan telefonunuzun tarayıcısında açın.',
         'qr.caption': 'Telefonunuzla bu sayfayı açmak için QR kodu okutun · QR kod: <b>api.qrserver.com</b>',
         'changelog.title': 'Bu sürümde neler yeni',
-        'changelog.subtitle': 'Sürüm 1.0.5 · 2026-12-21',
-        'changelog.1': 'Uygulama içi çok dillilik eklendi: 中文 / English / Türkçe; sağ üstteki dil düğmesinden veya Profil’den geçiş yapabilirsiniz <span class="tag">Yeni</span>',
+        'changelog.subtitle': 'Sürüm 1.0.6 · 2026-12-21',
+        'changelog.g1': 'Ortak alımlar Yurt içi (Çin) ve Yurt dışı olarak ayrıldı; yurt içi ortak alımlarda kargo ücreti yoktur <span class="tag">Yeni</span>',
+    'changelog.g2': 'Ortak alım listesi Tümü / Yurt içi / Yurt dışı olarak filtrelenebilir; kartlar ve ayrıntılar türü gösterir <span class="tag">Yeni</span>',
+    'changelog.1': 'Uygulama içi çok dillilik eklendi: 中文 / English / Türkçe; sağ üstteki dil düğmesinden veya Profil’den geçiş yapabilirsiniz <span class="tag">Yeni</span>',
         'changelog.2': 'Dil seçim penceresi ve seçenekleri sabit olarak İngilizce (Language / Follow system / English / Chinese / Turkish); diğer arayüz seçilen dile göre değişir <span class="tag">Yeni</span>',
         'changelog.3': 'Birleşik tema: Ana sayfa, Giriş, Teklifler, Profil ve diğer ekranlarda tutarlı stil ve renkler <span class="tag">Yeni</span>',
         'changelog.4': 'Kararlı genel uç nokta <code>ripick.pages.dev</code> adresine geçildi; sonraki arka uç tüneli değişiklikleri yeniden kurulum gerektirmez',
@@ -598,7 +604,7 @@
         'install.step2.title': 'Bilinmeyen uygulamalara izin verin',
         'install.step2.body': 'Sistem istediğinde Ayarlar → Uygulamalar → Özel erişim → Bilinmeyen uygulamaları yükleme bölümüne gidip kullandığınız tarayıcıya uygulama yükleme izni verin. Bazı modellerde yol Ayarlar → Güvenlik → Bilinmeyen kaynaklar şeklindedir.',
         'install.step3.title': 'Kurun ve açın',
-        'install.step3.body': 'Kurulumu tamamlamak için bildirim çubuğunda veya dosya yöneticisinde <code>ripick-1.0.5.apk</code> dosyasına dokunun, ardından RiPick’i açın. Eski bir sürüm yüklüyse önce kaldırmanız gerekmez; doğrudan üzerine yükseltilir.',
+        'install.step3.body': 'Kurulumu tamamlamak için bildirim çubuğunda veya dosya yöneticisinde <code>ripick-1.0.6.apk</code> dosyasına dokunun, ardından RiPick’i açın. Eski bir sürüm yüklüyse önce kaldırmanız gerekmez; doğrudan üzerine yükseltilir.',
         'install.step4.title': 'Giriş yapın ve kullanın',
         'install.step4.body': 'Müşteri hesabınızla giriş yapın. Bu sürüm kararlı genel arka uç sunucusuna (HTTPS) bağlanır; kurulumdan sonra doğrudan giriş yapıp kullanabilirsiniz.',
         'install.warn': 'Güvenlik ipucu: Kurulum paketini yalnızca bu sayfadan indirin ve SHA-256 değerini doğrulayın. Bilinmeyen kaynaklardan gelen “RiPick” APK’larını kurmayın; imza farklıysa üzerine yükseltme yapılamaz.',
@@ -755,7 +761,7 @@
   (function () {
     var el = document.getElementById('apkSize');
     if (!el || !window.fetch) return;
-    fetch('ripick-1.0.5.apk', { method: 'HEAD' })
+    fetch('ripick-1.0.6.apk', { method: 'HEAD' })
       .then(function (r) {
         var len = r.headers.get('Content-Length');
         if (!r.ok || !len) return;
