@@ -28,7 +28,7 @@ public final class LanguageManager {
 
     private static final String PREFS = "app_language";
     private static final String KEY_MODE = "mode";
-    private static final String[] MODES = {MODE_SYSTEM, MODE_ZH, MODE_EN, MODE_TR};
+    private static final String[] MODES = {MODE_SYSTEM, MODE_EN, MODE_ZH, MODE_TR};
 
     private static SharedPreferences preferences;
 
@@ -115,7 +115,7 @@ public final class LanguageManager {
         return Locale.forLanguageTag(MODE_EN);
     }
 
-    /** Short code shown in the top-bar language button: zh / EN / TR. */
+    /** Fixed-English short code shown in the top-bar button: EN / ZH / TR. */
     public static String shortCode(Context context) {
         String language = effectiveLocale().getLanguage();
         if ("zh".equals(language)) {
@@ -127,37 +127,22 @@ public final class LanguageManager {
         return context.getString(R.string.language_short_en);
     }
 
-    /** Localized label for one of the four modes. */
+    /** Fixed-English label for one of the four modes (never localized). */
     public static String modeLabel(Context context, String mode) {
-        if (MODE_ZH.equals(mode)) {
-            return context.getString(R.string.language_zh);
-        }
         if (MODE_EN.equals(mode)) {
-            return context.getString(R.string.language_en);
+            return context.getString(R.string.language_option_en);
+        }
+        if (MODE_ZH.equals(mode)) {
+            return context.getString(R.string.language_option_zh);
         }
         if (MODE_TR.equals(mode)) {
-            return context.getString(R.string.language_tr);
+            return context.getString(R.string.language_option_tr);
         }
-        return context.getString(R.string.language_follow_system);
+        return context.getString(R.string.language_option_follow_system);
     }
 
-    /** Value shown in the Profile row: current language name, or "Follow system (X)". */
+    /** Fixed-English value shown in the Profile language row. */
     public static String currentLabel(Context context) {
-        String mode = getMode();
-        if (MODE_SYSTEM.equals(mode)) {
-            return context.getString(R.string.language_follow_system_with, autonym(context));
-        }
-        return modeLabel(context, mode);
-    }
-
-    private static String autonym(Context context) {
-        String language = effectiveLocale().getLanguage();
-        int res = R.string.language_en;
-        if ("zh".equals(language)) {
-            res = R.string.language_zh;
-        } else if ("tr".equals(language)) {
-            res = R.string.language_tr;
-        }
-        return context.getString(res);
+        return modeLabel(context, getMode());
     }
 }

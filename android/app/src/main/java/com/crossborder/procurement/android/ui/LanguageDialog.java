@@ -25,7 +25,7 @@ public final class LanguageDialog {
             }
         }
         new AlertDialog.Builder(context)
-                .setTitle(R.string.language)
+                .setTitle(R.string.language_picker_title)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
                     String selected = modes[which];

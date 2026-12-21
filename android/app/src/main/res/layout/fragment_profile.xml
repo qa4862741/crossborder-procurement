@@ -193,7 +193,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/language"
+                        android:text="@string/language_row_label"
                         android:textAppearance="@style/Text.Label" />
 
                     <TextView

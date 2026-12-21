@@ -217,15 +217,16 @@
     <string name="role">Role</string>
     <string name="customer">Customer</string>
     <string name="country">Country</string>
-    <string name="language">Language</string>
-    <string name="language_note">English / Türkçe / 中文</string>
-    <string name="language_follow_system">Follow system</string>
-    <string name="language_follow_system_with">Follow system (%1$s)</string>
-    <string name="language_zh">中文</string>
-    <string name="language_en">English</string>
-    <string name="language_tr">Türkçe</string>
-    <string name="language_short_zh">中</string>
+    <!-- Language selector copy is intentionally fixed English (not localized).
+         Defined only here in the base locale so every locale falls back to it. -->
+    <string name="language_picker_title">Language</string>
+    <string name="language_row_label">Language</string>
+    <string name="language_option_follow_system">Follow system</string>
+    <string name="language_option_en">English</string>
+    <string name="language_option_zh">Chinese</string>
+    <string name="language_option_tr">Turkish</string>
     <string name="language_short_en">EN</string>
+    <string name="language_short_zh">ZH</string>
     <string name="language_short_tr">TR</string>
     <string name="language_button_desc">Language: %1$s</string>
     <string name="logout">Sign out</string>
