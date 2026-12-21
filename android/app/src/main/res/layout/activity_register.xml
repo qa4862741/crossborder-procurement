@@ -62,6 +62,12 @@
                         android:textAppearance="@style/Text.Caption"
                         android:textSize="11.5sp" />
                 </LinearLayout>
+
+                <com.crossborder.procurement.android.ui.LanguageButton
+                    android:id="@+id/languageButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/touch_min"
+                    android:layout_marginStart="@dimen/space_1" />
             </LinearLayout>
 
             <ScrollView

@@ -31,11 +31,12 @@ SAME_AS_EN_ALLOWED = {
     'label_model', 'label_model_required', 'price_per_unit', 'quote_version_line',
     'product_version_line', 'version_short', 'version_title_line', 'discount_value',
     'author_with_role', 'hint_email_example', 'language_note', 'language_zh',
-    'language_en', 'language_tr',
+    'language_en', 'language_tr', 'language_short_zh', 'language_short_en',
+    'language_short_tr',
 }
 
-# Keys whose raw Chinese text is expected in non-zh files (autonyms).
-CJK_ALLOWED_IN_OTHER_LOCALES = {'language_note', 'language_zh'}
+# Keys whose raw Chinese text is expected in non-zh files (autonyms / short codes).
+CJK_ALLOWED_IN_OTHER_LOCALES = {'language_note', 'language_zh', 'language_short_zh'}
 
 # Numeric step markers 01..04 in activity_demand_create.xml are geometry labels,
 # not translatable copy.

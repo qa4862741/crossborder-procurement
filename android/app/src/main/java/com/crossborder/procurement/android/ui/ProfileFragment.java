@@ -39,7 +39,7 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         bindProfile(SessionManager.get().getUser(), SessionManager.get().getCustomer());
         binding.languageValue.setText(LanguageManager.currentLabel(requireContext()));
-        binding.languageRow.setOnClickListener(v -> showLanguageDialog());
+        binding.languageRow.setOnClickListener(v -> LanguageDialog.show(requireContext()));
         binding.editProfileButton.setOnClickListener(v -> showEditProfileDialog());
         binding.logoutButton.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setMessage(R.string.logout_confirm)
@@ -67,35 +67,6 @@ public class ProfileFragment extends Fragment {
             binding.countryText.setText(customer.country);
         }
         binding.serverText.setText(ApiClient.currentBaseUrl());
-    }
-
-    private void showLanguageDialog() {
-        if (binding == null) {
-            return;
-        }
-        String[] modes = LanguageManager.modes();
-        String[] labels = new String[modes.length];
-        int checked = 0;
-        String current = LanguageManager.getMode();
-        for (int i = 0; i < modes.length; i++) {
-            labels[i] = LanguageManager.modeLabel(requireContext(), modes[i]);
-            if (modes[i].equals(current)) {
-                checked = i;
-            }
-        }
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.language)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    String selected = modes[which];
-                    if (!selected.equals(LanguageManager.getMode())) {
-                        // AppCompat recreates the current Activity with the new locale;
-                        // SessionManager keeps the signed-in session in SharedPreferences.
-                        LanguageManager.setMode(requireContext(), selected);
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
     }
 
     private void showEditProfileDialog() {

@@ -224,6 +224,10 @@
     <string name="language_zh">中文</string>
     <string name="language_en">English</string>
     <string name="language_tr">Türkçe</string>
+    <string name="language_short_zh">中</string>
+    <string name="language_short_en">EN</string>
+    <string name="language_short_tr">TR</string>
+    <string name="language_button_desc">Dil: %1$s</string>
     <string name="logout">Çıkış yap</string>
     <string name="logout_confirm">Bu cihazdan çıkış yapılsın mı?</string>
     <string name="server">Sunucu</string>

@@ -6,16 +6,30 @@
     android:background="@drawable/bg_home_gradient"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/app_bar_height"
-        android:background="@android:color/transparent"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@color/home_ink"
-        app:title="@string/demand_detail"
-        app:titleTextAppearance="@style/Text.Letterhead"
-        app:titleTextColor="@color/home_ink" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="@color/home_ink"
+            app:title="@string/demand_detail"
+            app:titleTextAppearance="@style/Text.Letterhead"
+            app:titleTextColor="@color/home_ink" />
+
+        <com.crossborder.procurement.android.ui.LanguageButton
+            android:id="@+id/languageButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginEnd="@dimen/space_3" />
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"

@@ -115,6 +115,18 @@ public final class LanguageManager {
         return Locale.forLanguageTag(MODE_EN);
     }
 
+    /** Short code shown in the top-bar language button: zh / EN / TR. */
+    public static String shortCode(Context context) {
+        String language = effectiveLocale().getLanguage();
+        if ("zh".equals(language)) {
+            return context.getString(R.string.language_short_zh);
+        }
+        if ("tr".equals(language)) {
+            return context.getString(R.string.language_short_tr);
+        }
+        return context.getString(R.string.language_short_en);
+    }
+
     /** Localized label for one of the four modes. */
     public static String modeLabel(Context context, String mode) {
         if (MODE_ZH.equals(mode)) {
