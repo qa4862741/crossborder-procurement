@@ -11,6 +11,7 @@ const App = (() => {
         demandStatus: '',
         demandQuery: '',
         groupStatus: '',
+        groupScope: '',
         groupQuery: '',
         productStatus: '',
         productQuery: '',
@@ -33,7 +34,8 @@ const App = (() => {
         OPEN: '待处理', IN_PROGRESS: '处理中', RESOLVED: '已解决',
         ACTIVE: '有效', WITHDRAWN_AFTER_FREEZE: '截止后撤回',
         FORMAL: '正式报价', BUDGET: '预算估算',
-        PUBLISHED: '已发布', ARCHIVED: '已下架'
+        PUBLISHED: '已发布', ARCHIVED: '已下架',
+        DOMESTIC: '国内（中国）拼单', OVERSEAS: '国外拼单'
     };
 
     const BADGE_CLASS = {
@@ -44,7 +46,7 @@ const App = (() => {
         PENDING_VERIFICATION: 'amber', PROCUREMENT: 'blue', QC: 'purple', SHIPPING: 'purple',
         DELIVERED: 'green', CLOSED: 'green', OPEN: 'amber', IN_PROGRESS: 'blue', RESOLVED: 'green',
         ACTIVE: 'green', WITHDRAWN_AFTER_FREEZE: 'red', FORMAL: 'blue', BUDGET: 'amber',
-        PUBLISHED: 'green', ARCHIVED: 'red'
+        PUBLISHED: 'green', ARCHIVED: 'red', DOMESTIC: 'purple', OVERSEAS: 'blue'
     };
 
     function label(value) {
@@ -877,41 +879,55 @@ const App = (() => {
         setTitle('拼单管理', '一个团对应一个 SKU、相同单位与一致的采购交付条件');
         const query = new URLSearchParams();
         if (state.groupStatus) query.set('status', state.groupStatus);
+        if (state.groupScope) query.set('scope', state.groupScope);
         if (state.groupQuery) query.set('q', state.groupQuery);
         query.set('size', '50');
         const data = await api(`/api/admin/group-buys?${query}`);
         const options = ['', 'DRAFT', 'RECRUITING', 'CLOSED_PENDING_VERIFICATION', 'FORMED', 'FAILED', 'CANCELLED']
             .map((value) => `<option value="${value}" ${state.groupStatus === value ? 'selected' : ''}>${value ? label(value) : '全部状态'}</option>`).join('');
+        const scopeOptions = ['', 'DOMESTIC', 'OVERSEAS']
+            .map((value) => `<option value="${value}" ${state.groupScope === value ? 'selected' : ''}>${value ? scopeLabel(value) : '全部类型'}</option>`).join('');
         $('#view').innerHTML = `
             <div class="card">
                 <div class="toolbar">
                     <select id="group-status">${options}</select>
+                    <select id="group-scope">${scopeOptions}</select>
                     <input id="group-query" placeholder="团号或标题" value="${escapeHtml(state.groupQuery)}">
                     <button class="btn" onclick="App.filterGroups()">筛选</button>
                     <span class="spacer"></span>
                     <button class="btn primary" onclick="App.groupEditor(null)">新建拼单</button>
                 </div>
-                <table><thead><tr><th>团号</th><th>商品</th><th>状态</th><th>总量 / MOQ</th><th>价格</th><th>截止</th><th></th></tr></thead>
+                <table><thead><tr><th>团号</th><th>商品</th><th>类型</th><th>状态</th><th>总量 / MOQ</th><th>价格</th><th>截止</th><th></th></tr></thead>
                 <tbody>${data.items.map((item) => `
                     <tr><td class="mono">${escapeHtml(item.groupNo)}</td>
-                    <td>${escapeHtml(item.title)}</td><td>${badge(item.status)} ${item.procurementPaused ? '<span class="badge red">采购暂停</span>' : ''}</td>
+                    <td>${escapeHtml(item.title)}</td><td>${badge(item.scope || 'OVERSEAS')}</td>
+                    <td>${badge(item.status)} ${item.procurementPaused ? '<span class="badge red">采购暂停</span>' : ''}</td>
                     <td>${item.frozenTotalQty ?? item.totalQuantity} / ${item.moq} ${escapeHtml(item.unit)} ${item.moqReached ? '<span class="badge green">已达 MOQ</span>' : ''}</td>
                     <td>${money(item.priceAmount, item.currency)}</td>
                     <td class="muted">${fmtDate(item.deadlineAt, item.deadlineTimezone)}</td>
-                    <td><a class="btn small" href="#/group-buys/${item.id}">管理</a></td></tr>`).join('') || '<tr><td colspan="7"><div class="empty">暂无拼单</div></td></tr>'}
+                    <td><a class="btn small" href="#/group-buys/${item.id}">管理</a></td></tr>`).join('') || '<tr><td colspan="8"><div class="empty">暂无拼单</div></td></tr>'}
                 </tbody></table>
             </div>`;
     }
 
+    function scopeLabel(value) {
+        if (value === 'DOMESTIC') return '国内（中国）拼单';
+        if (value === 'OVERSEAS') return '国外拼单';
+        return value || '国外拼单';
+    }
+
     function filterGroups() {
         state.groupStatus = $('#group-status').value;
+        state.groupScope = $('#group-scope').value;
         state.groupQuery = $('#group-query').value.trim();
         route();
     }
 
     async function pageGroup(id) {
         const group = await api(`/api/admin/group-buys/${id}`);
-        setTitle(group.title, `${group.groupNo} · 条款版本 V${group.termsVersion}`);
+        const groupScope = group.scope || 'OVERSEAS';
+        const domestic = groupScope === 'DOMESTIC';
+        setTitle(group.title, `${group.groupNo} · ${scopeLabel(groupScope)} · 条款版本 V${group.termsVersion}`);
         const participantRows = (group.participants || []).map((item) => `
             <tr><td class="mono">${escapeHtml(item.customerCode || '')}</td><td>${escapeHtml(item.customerName || '')}</td>
             <td class="mono">${escapeHtml(item.demandNo || '')}</td><td>${item.quantity} ${escapeHtml(group.unit)}</td>
@@ -937,13 +953,15 @@ const App = (() => {
                 <div class="card">
                     <div class="card-head"><div><h3>固定条款</h3><div class="sub">发布后不可覆盖，改价/改截止需关闭原团新建</div></div>${badge(group.status)}</div>
                     <dl class="kv">
+                        <dt>拼单类型</dt><dd>${badge(groupScope)}${domestic ? ' <span class="badge green">免邮费</span>' : ''}</dd>
                         <dt>SKU / 商品</dt><dd>${escapeHtml(group.skuCode || '-')} · ${escapeHtml(group.productName)}</dd>
                         <dt>规格</dt><dd>${escapeHtml(group.spec || '-')}</dd>
                         <dt>单位 / 步长</dt><dd>${escapeHtml(group.unit)} / ${group.stepQty}</dd>
                         <dt>团 MOQ / 单客最小</dt><dd>${group.moq} / ${group.minParticipantQty}</dd>
                         <dt>价格</dt><dd><b>${money(group.priceAmount, group.currency)}</b> / ${escapeHtml(group.unit)}</dd>
                         <dt>价格口径</dt><dd>${escapeHtml(group.priceTerms || '-')}</dd>
-                        <dt>目的地</dt><dd>${escapeHtml([group.destinationCountry, group.destinationDetail].filter(Boolean).join(' / '))}</dd>
+                        <dt>目的地</dt><dd>${domestic ? 'CN（中国，国内拼单）' : escapeHtml([group.destinationCountry, group.destinationDetail].filter(Boolean).join(' / '))}</dd>
+                        <dt>邮费</dt><dd>${domestic ? '免邮费' : money(group.shippingFee ?? 0, group.currency)}</dd>
                         <dt>截止时间</dt><dd>${fmtDate(group.deadlineAt, group.deadlineTimezone)}（${escapeHtml(group.deadlineTimezone)}）</dd>
                         <dt>退出规则</dt><dd>${escapeHtml(group.exitRule || '-')}</dd>
                         <dt>失败处理</dt><dd>${escapeHtml(group.failureRule || '-')}</dd>
@@ -963,18 +981,28 @@ const App = (() => {
         let group = null;
         if (id) group = await api(`/api/admin/group-buys/${id}`);
         const g = group || {
+            scope: 'OVERSEAS',
             title: '', skuCode: '', productName: '', spec: '', unit: '台', stepQty: 20, moq: 100,
             minParticipantQty: 20, priceAmount: '', currency: 'USD', priceTerms: '达到团 MOQ 后的单价，含品控与目的地派送；税费另按 D05 确认。',
-            destinationCountry: 'TR', destinationDetail: 'Istanbul', deadlineAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+            destinationCountry: 'TR', destinationDetail: 'Istanbul', shippingFee: 0,
+            deadlineAt: new Date(Date.now() + 7 * 86400000).toISOString(),
             deadlineTimezone: 'Europe/Istanbul', exitRule: '招募截止前可退出；截止后只能提交变更或取消申请。',
             failureRule: '未达 MOQ 或货源不可用则不成团，不生成采购单，不显示退款成功。',
             serviceTerms: '运营人工核实采购条件；成团不代表已付款或已锁货。'
         };
+        const initialDomestic = g.scope === 'DOMESTIC';
         openModal({
             title: id ? '编辑拼单草稿' : '新建拼单',
-            subtitle: '团 MOQ 与单客户最小参与量分别管理，数量必须符合步长',
+            subtitle: '团 MOQ 与单客户最小参与量分别管理，数量必须符合步长；国内（中国）拼单免邮费',
             wide: true,
             body: `<div class="form-grid">
+                <div class="full">
+                    <span class="field-label">拼单类型</span>
+                    <div class="scope-options">
+                        <label class="checkline"><input type="radio" name="scope" value="DOMESTIC" ${initialDomestic ? 'checked' : ''}> 国内（中国）拼单</label>
+                        <label class="checkline"><input type="radio" name="scope" value="OVERSEAS" ${initialDomestic ? '' : 'checked'}> 国外拼单</label>
+                    </div>
+                </div>
                 <label class="full">团标题<input name="title" value="${escapeHtml(g.title)}" required></label>
                 <label>SKU<input name="skuCode" value="${escapeHtml(g.skuCode || '')}"></label>
                 <label>商品名称<input name="productName" value="${escapeHtml(g.productName)}" required></label>
@@ -986,8 +1014,10 @@ const App = (() => {
                 <label>达到 MOQ 后单价<input name="priceAmount" type="number" step="0.01" value="${g.priceAmount}" required></label>
                 <label>币种<input name="currency" value="${escapeHtml(g.currency)}" required></label>
                 <label class="full">价格口径<textarea name="priceTerms">${escapeHtml(g.priceTerms || '')}</textarea></label>
-                <label>目的国<input name="destinationCountry" value="${escapeHtml(g.destinationCountry)}" required></label>
-                <label>目的地说明<input name="destinationDetail" value="${escapeHtml(g.destinationDetail || '')}"></label>
+                <label>目的国<input name="destinationCountry" value="${escapeHtml(initialDomestic ? 'CN' : g.destinationCountry)}" required></label>
+                <label data-scope="overseas">目的地说明<input name="destinationDetail" value="${escapeHtml(g.destinationDetail || '')}"></label>
+                <label data-scope="overseas">邮费（${escapeHtml(g.currency)}）<input name="shippingFee" type="number" step="0.01" min="0" value="${Number(g.shippingFee || 0)}"></label>
+                <div class="full scope-note" data-scope="domestic">国内拼单免邮费：目的国固定为中国（CN），无需填写国际目的地与邮费。</div>
                 <label>截止时间（${escapeHtml(g.deadlineTimezone)}）<input name="deadlineAt" type="datetime-local" value="${toZonedInput(new Date(g.deadlineAt), g.deadlineTimezone)}" required></label>
                 <label>截止时区<input name="deadlineTimezone" value="${escapeHtml(g.deadlineTimezone)}" required></label>
                 <label class="full">退出规则<textarea name="exitRule">${escapeHtml(g.exitRule || '')}</textarea></label>
@@ -996,13 +1026,17 @@ const App = (() => {
             </div>`,
             submitText: id ? '保存条款' : '创建草稿',
             onSubmit: async (fd) => {
+                const scope = fd.get('scope') === 'DOMESTIC' ? 'DOMESTIC' : 'OVERSEAS';
+                const domestic = scope === 'DOMESTIC';
                 const body = {
                     title: fd.get('title'), skuCode: fd.get('skuCode'), productName: fd.get('productName'),
                     spec: fd.get('spec'), unit: fd.get('unit'), stepQty: Number(fd.get('stepQty')),
                     moq: Number(fd.get('moq')), minParticipantQty: Number(fd.get('minParticipantQty')),
                     priceAmount: Number(fd.get('priceAmount')), currency: fd.get('currency'),
-                    priceTerms: fd.get('priceTerms'), destinationCountry: fd.get('destinationCountry'),
-                    destinationDetail: fd.get('destinationDetail'),
+                    priceTerms: fd.get('priceTerms'), scope,
+                    destinationCountry: domestic ? 'CN' : fd.get('destinationCountry'),
+                    destinationDetail: domestic ? null : (fd.get('destinationDetail') || null),
+                    shippingFee: domestic ? 0 : Number(fd.get('shippingFee') || 0),
                     deadlineAt: fromZonedInput(fd.get('deadlineAt'), fd.get('deadlineTimezone')),
                     deadlineTimezone: fd.get('deadlineTimezone'), exitRule: fd.get('exitRule'),
                     failureRule: fd.get('failureRule'), serviceTerms: fd.get('serviceTerms')
@@ -1016,6 +1050,40 @@ const App = (() => {
                 if (location.hash === `#/group-buys/${saved.id}`) route();
             }
         });
+        const form = $('#modal-form');
+        if (!form) return;
+        let overseasCountry = initialDomestic ? 'TR' : (g.destinationCountry || 'TR');
+        let overseasDetail = g.destinationDetail || '';
+        let overseasFee = Number(g.shippingFee || 0);
+        const countryInput = form.querySelector('input[name="destinationCountry"]');
+        const detailInput = form.querySelector('input[name="destinationDetail"]');
+        const feeInput = form.querySelector('input[name="shippingFee"]');
+        const syncScope = () => {
+            const scope = form.querySelector('input[name="scope"]:checked').value;
+            const domestic = scope === 'DOMESTIC';
+            form.querySelectorAll('[data-scope="overseas"]').forEach((el) => {
+                el.style.display = domestic ? 'none' : '';
+                el.querySelectorAll('input, textarea, select').forEach((input) => { input.disabled = domestic; });
+            });
+            form.querySelectorAll('[data-scope="domestic"]').forEach((el) => {
+                el.style.display = domestic ? '' : 'none';
+            });
+            countryInput.readOnly = domestic;
+            if (domestic) {
+                countryInput.value = 'CN';
+            } else {
+                countryInput.value = overseasCountry;
+                detailInput.value = overseasDetail;
+                feeInput.value = overseasFee;
+            }
+        };
+        countryInput.addEventListener('input', () => {
+            if (!countryInput.readOnly) overseasCountry = countryInput.value;
+        });
+        detailInput.addEventListener('input', () => { overseasDetail = detailInput.value; });
+        feeInput.addEventListener('input', () => { overseasFee = feeInput.value; });
+        form.querySelectorAll('input[name="scope"]').forEach((radio) => radio.addEventListener('change', syncScope));
+        syncScope();
     }
 
     async function publishGroup(id) {

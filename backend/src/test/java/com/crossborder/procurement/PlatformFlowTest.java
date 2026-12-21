@@ -516,6 +516,98 @@ class PlatformFlowTest {
     }
 
     @Test
+    void domesticGroupForcesChinaDestinationAndFreeShipping() throws Exception {
+        String customer = login("customer1", "customer123");
+        String operator = login("operator", "operator123");
+        Map<String, Object> payload = groupPayload("Domestic group", "TR", "Istanbul",
+                Instant.now().plus(1, ChronoUnit.HOURS));
+        payload.put("scope", "DOMESTIC");
+        payload.put("shippingFee", new BigDecimal("25.00"));
+        JsonNode created = json(apiPost("/api/admin/group-buys", operator, payload));
+        assertThat(created.get("scope").asText()).isEqualTo("DOMESTIC");
+        assertThat(created.get("destinationCountry").asText()).isEqualTo("CN");
+        assertThat(created.path("destinationDetail").isMissingNode()
+                || created.path("destinationDetail").isNull()).isTrue();
+        assertThat(created.get("shippingFee").decimalValue()).isEqualByComparingTo("0");
+        long groupId = created.get("id").asLong();
+
+        JsonNode published = json(apiPost("/api/admin/group-buys/" + groupId + "/publish", operator, Map.of()));
+        assertThat(published.get("status").asText()).isEqualTo("RECRUITING");
+        assertThat(published.get("scope").asText()).isEqualTo("DOMESTIC");
+        assertThat(published.get("shippingFee").decimalValue()).isEqualByComparingTo("0");
+
+        JsonNode joined = json(postJson("/api/customer/group-buys/" + groupId + "/participate", customer,
+                Map.of("quantity", 40), "domestic-join"));
+        assertThat(joined.get("scope").asText()).isEqualTo("DOMESTIC");
+        assertThat(joined.get("shippingFee").decimalValue()).isEqualByComparingTo("0");
+        long demandId = joined.get("myDemandId").asLong();
+        JsonNode demand = json(apiGet("/api/customer/demands/" + demandId, customer));
+        JsonNode version = demand.get("currentVersion");
+        assertThat(version.get("destinationCountry").asText()).isEqualTo("CN");
+        assertThat(version.path("destinationDetail").isMissingNode()
+                || version.path("destinationDetail").isNull()).isTrue();
+
+        JsonNode domesticPage = json(apiGet("/api/customer/group-buys?scope=DOMESTIC", customer));
+        assertThat(domesticPage.get("total").asLong()).isEqualTo(1);
+        assertThat(domesticPage.get("items").get(0).get("scope").asText()).isEqualTo("DOMESTIC");
+        JsonNode overseasPage = json(apiGet("/api/customer/group-buys?scope=OVERSEAS", customer));
+        assertThat(overseasPage.get("total").asLong()).isZero();
+        JsonNode adminDomestic = json(apiGet("/api/admin/group-buys?scope=DOMESTIC", operator));
+        assertThat(adminDomestic.get("total").asLong()).isEqualTo(1);
+        JsonNode adminOverseas = json(apiGet("/api/admin/group-buys?scope=OVERSEAS", operator));
+        assertThat(adminOverseas.get("total").asLong()).isZero();
+    }
+
+    @Test
+    void overseasGroupDefaultsScopeAndKeepsShippingFee() throws Exception {
+        String customer = login("customer1", "customer123");
+        String operator = login("operator", "operator123");
+        Map<String, Object> legacy = groupPayload("Legacy overseas group", "TR", "Istanbul",
+                Instant.now().plus(1, ChronoUnit.HOURS));
+        JsonNode legacyCreated = json(apiPost("/api/admin/group-buys", operator, legacy));
+        assertThat(legacyCreated.get("scope").asText()).isEqualTo("OVERSEAS");
+        assertThat(legacyCreated.get("shippingFee").decimalValue()).isEqualByComparingTo("0");
+        assertThat(legacyCreated.get("destinationCountry").asText()).isEqualTo("TR");
+        assertThat(legacyCreated.get("destinationDetail").asText()).isEqualTo("Istanbul");
+        json(apiPost("/api/admin/group-buys/" + legacyCreated.get("id").asLong() + "/publish",
+                operator, Map.of()));
+
+        Map<String, Object> paid = groupPayload("Overseas group with shipping", "TR", "Istanbul",
+                Instant.now().plus(1, ChronoUnit.HOURS));
+        paid.put("scope", "OVERSEAS");
+        paid.put("shippingFee", new BigDecimal("25.50"));
+        JsonNode paidCreated = json(apiPost("/api/admin/group-buys", operator, paid));
+        assertThat(paidCreated.get("scope").asText()).isEqualTo("OVERSEAS");
+        assertThat(paidCreated.get("shippingFee").decimalValue()).isEqualByComparingTo("25.50");
+        long paidId = paidCreated.get("id").asLong();
+        json(apiPost("/api/admin/group-buys/" + paidId + "/publish", operator, Map.of()));
+        JsonNode adminDetail = json(apiGet("/api/admin/group-buys/" + paidId, operator));
+        assertThat(adminDetail.get("shippingFee").decimalValue()).isEqualByComparingTo("25.50");
+        assertThat(adminDetail.get("scope").asText()).isEqualTo("OVERSEAS");
+
+        JsonNode overseasPage = json(apiGet("/api/customer/group-buys?scope=OVERSEAS", customer));
+        assertThat(overseasPage.get("total").asLong()).isEqualTo(2);
+        JsonNode domesticPage = json(apiGet("/api/customer/group-buys?scope=DOMESTIC", customer));
+        assertThat(domesticPage.get("total").asLong()).isZero();
+    }
+
+    @Test
+    void groupScopeValidationRejectsInvalidTerms() throws Exception {
+        String operator = login("operator", "operator123");
+        Map<String, Object> missingDestination = groupPayload("Missing destination", "TR", "Istanbul",
+                Instant.now().plus(1, ChronoUnit.HOURS));
+        missingDestination.remove("destinationCountry");
+        MvcResult missingDest = postJson("/api/admin/group-buys", operator, missingDestination, null);
+        assertThat(missingDest.getResponse().getStatus()).isEqualTo(400);
+
+        Map<String, Object> negativeFee = groupPayload("Negative fee", "TR", "Istanbul",
+                Instant.now().plus(1, ChronoUnit.HOURS));
+        negativeFee.put("shippingFee", new BigDecimal("-1"));
+        MvcResult negative = postJson("/api/admin/group-buys", operator, negativeFee, null);
+        assertThat(negative.getResponse().getStatus()).isEqualTo(400);
+    }
+
+    @Test
     void ac17_procurementPolicyGate() throws Exception {
         String customer = login("customer1", "customer123");
         String operator = login("operator", "operator123");
@@ -667,8 +759,16 @@ class PlatformFlowTest {
     }
 
     private long createPublishedGroup(String operator, Instant deadline) throws Exception {
+        Map<String, Object> payload = groupPayload("Anker 737 group", "TR", "Istanbul", deadline);
+        long groupId = id(postJson("/api/admin/group-buys", operator, payload, null));
+        json(apiPost("/api/admin/group-buys/" + groupId + "/publish", operator, Map.of()));
+        return groupId;
+    }
+
+    private Map<String, Object> groupPayload(String title, String destinationCountry,
+                                             String destinationDetail, Instant deadline) {
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("title", "Anker 737 group");
+        payload.put("title", title);
         payload.put("skuCode", "ANK-737");
         payload.put("productName", "Anker 737 Power Bank");
         payload.put("spec", "A1289 24000mAh");
@@ -679,16 +779,14 @@ class PlatformFlowTest {
         payload.put("priceAmount", new BigDecimal("36.00"));
         payload.put("currency", "USD");
         payload.put("priceTerms", "MOQ price");
-        payload.put("destinationCountry", "TR");
-        payload.put("destinationDetail", "Istanbul");
+        payload.put("destinationCountry", destinationCountry);
+        payload.put("destinationDetail", destinationDetail);
         payload.put("deadlineAt", deadline.toString());
         payload.put("deadlineTimezone", "Europe/Istanbul");
         payload.put("exitRule", "allowed before deadline");
         payload.put("failureRule", "no purchase order");
         payload.put("serviceTerms", "manual verification");
-        long groupId = id(postJson("/api/admin/group-buys", operator, payload, null));
-        json(apiPost("/api/admin/group-buys/" + groupId + "/publish", operator, Map.of()));
-        return groupId;
+        return payload;
     }
 
     private MvcResult apiGet(String url, String token) throws Exception {

@@ -133,6 +133,13 @@
 
     <string name="group_buys">Group buys</string>
     <string name="group_subtitle">Pool demand for the same SKU and terms</string>
+    <string name="group_scope_all">All</string>
+    <string name="group_scope_domestic">Domestic (China)</string>
+    <string name="group_scope_overseas">Overseas</string>
+    <string name="group_scope_domestic_group">Domestic (China) group buy</string>
+    <string name="group_scope_overseas_group">Overseas group buy</string>
+    <string name="group_scope_domestic_free_shipping">Domestic (China) group buy · Free shipping</string>
+    <string name="group_free_shipping">Free shipping</string>
     <string name="group_no">Group no.</string>
     <string name="group_moq">Group MOQ</string>
     <string name="total_intent">Current intent</string>

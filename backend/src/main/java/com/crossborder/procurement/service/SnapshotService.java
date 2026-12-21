@@ -67,8 +67,12 @@ public class SnapshotService {
         snapshot.put("currency", group.getCurrency());
         snapshot.put("priceTerms", group.getPriceTerms());
         snapshot.put("moq", group.getMoq());
-        snapshot.put("destination", group.getDestinationCountry() + " " +
-                (group.getDestinationDetail() == null ? "" : group.getDestinationDetail()));
+        snapshot.put("scope", group.getScope() == null ? "OVERSEAS" : group.getScope().name());
+        snapshot.put("shippingFee", group.getShippingFee() == null ? BigDecimal.ZERO : group.getShippingFee());
+        snapshot.put("destination", group.getDestinationDetail() == null
+                || group.getDestinationDetail().isBlank()
+                ? group.getDestinationCountry()
+                : group.getDestinationCountry() + " " + group.getDestinationDetail());
         snapshot.put("deadlineAt", group.getDeadlineAt());
         snapshot.put("deadlineTimezone", group.getDeadlineTimezone());
         snapshot.put("serviceTerms", group.getServiceTerms());

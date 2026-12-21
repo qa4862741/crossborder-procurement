@@ -133,6 +133,13 @@
 
     <string name="group_buys">Ortak alımlar</string>
     <string name="group_subtitle">Aynı SKU ve koşullar için talepleri birleştirin</string>
+    <string name="group_scope_all">Tümü</string>
+    <string name="group_scope_domestic">Yurt içi (Çin)</string>
+    <string name="group_scope_overseas">Yurt dışı</string>
+    <string name="group_scope_domestic_group">Yurt içi (Çin) grup alımı</string>
+    <string name="group_scope_overseas_group">Yurt dışı grup alımı</string>
+    <string name="group_scope_domestic_free_shipping">Yurt içi (Çin) grup alımı · Ücretsiz kargo</string>
+    <string name="group_free_shipping">Ücretsiz kargo</string>
     <string name="group_no">Grup no.</string>
     <string name="group_moq">Grup MOQ</string>
     <string name="total_intent">Mevcut niyet</string>

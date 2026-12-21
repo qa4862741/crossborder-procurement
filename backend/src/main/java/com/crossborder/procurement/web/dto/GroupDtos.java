@@ -1,5 +1,6 @@
 package com.crossborder.procurement.web.dto;
 
+import com.crossborder.procurement.domain.enums.GroupScope;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -46,11 +47,15 @@ public final class GroupDtos {
             String currency,
             @Size(max = 2000)
             String priceTerms,
-            @NotBlank(message = "请填写目的国")
+            /* Nullable for backward compatibility: omitted scope defaults to OVERSEAS. */
+            GroupScope scope,
+            /* Required for OVERSEAS; ignored/fixed to CN for DOMESTIC. */
             @Size(max = 8)
             String destinationCountry,
             @Size(max = 300)
             String destinationDetail,
+            @DecimalMin(value = "0", message = "邮费不能为负数")
+            BigDecimal shippingFee,
             @NotNull(message = "请填写截止时间")
             Instant deadlineAt,
             @NotBlank(message = "请填写截止时区")
@@ -118,7 +123,9 @@ public final class GroupDtos {
             BigDecimal myQuantity,
             String myStatus,
             Boolean procurementPaused,
-            String result
+            String result,
+            String scope,
+            BigDecimal shippingFee
     ) {
     }
 
@@ -165,7 +172,9 @@ public final class GroupDtos {
             Integer myParticipationVersion,
             Long myDemandId,
             List<ParticipantView> participants,
-            List<String> allowedActions
+            List<String> allowedActions,
+            String scope,
+            BigDecimal shippingFee
     ) {
     }
 

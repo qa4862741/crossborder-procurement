@@ -87,7 +87,7 @@ public class AdminService {
                 .search(FollowUpStage.PENDING_VERIFICATION, null, PageRequest.of(0, 8)).getContent().stream()
                 .map(opsAssembler::summary).toList();
         List<com.crossborder.procurement.web.dto.GroupDtos.Summary> dueGroups = groupRepository
-                .search(GroupBuyStatus.CLOSED_PENDING_VERIFICATION, null, PageRequest.of(0, 8)).getContent()
+                .search(GroupBuyStatus.CLOSED_PENDING_VERIFICATION, null, null, PageRequest.of(0, 8)).getContent()
                 .stream().map(group -> groupAssembler.summary(group, null)).toList();
 
         return new OpsDtos.WorkbenchView(pendingInfo, awaiting.size(), acceptedPending, groupsDue,

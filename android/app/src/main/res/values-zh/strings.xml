@@ -133,6 +133,13 @@
 
     <string name="group_buys">拼单</string>
     <string name="group_subtitle">同一 SKU 与条款合并需求</string>
+    <string name="group_scope_all">全部</string>
+    <string name="group_scope_domestic">国内（中国）</string>
+    <string name="group_scope_overseas">国外</string>
+    <string name="group_scope_domestic_group">国内（中国）拼单</string>
+    <string name="group_scope_overseas_group">国外拼单</string>
+    <string name="group_scope_domestic_free_shipping">国内（中国）拼单 · 免邮费</string>
+    <string name="group_free_shipping">免邮费</string>
     <string name="group_no">拼单编号</string>
     <string name="group_moq">拼单起订量</string>
     <string name="total_intent">当前意向</string>
