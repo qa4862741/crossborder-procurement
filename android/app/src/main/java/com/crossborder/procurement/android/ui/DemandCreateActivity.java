@@ -640,10 +640,10 @@ public class DemandCreateActivity extends AppCompatActivity {
             String unit = text(row.binding.lineUnit);
             String description = text(row.binding.lineDescription);
             item.reviewTitle.setText(productTitle.isEmpty() ? "-" : productTitle);
-            item.reviewMeta.setText((brand.isEmpty() ? "No Brand" : brand)
+            item.reviewMeta.setText((brand.isEmpty() ? getString(R.string.no_brand) : brand)
                     + " · " + (model.isEmpty() ? "-" : model)
                     + " · " + (qty.isEmpty() ? "-" : qty)
-                    + " " + (unit.isEmpty() ? "pcs" : unit));
+                    + " " + (unit.isEmpty() ? getString(R.string.unit_pcs) : unit));
             if (description.isEmpty()) {
                 item.reviewDescription.setVisibility(View.GONE);
             } else {

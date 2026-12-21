@@ -3,6 +3,7 @@ package com.crossborder.procurement.android.data;
 import android.content.Context;
 
 import com.crossborder.procurement.android.BuildConfig;
+import com.crossborder.procurement.android.util.LanguageManager;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -61,7 +62,7 @@ public final class ApiClient {
                 .addInterceptor(chain -> {
                     okhttp3.Request.Builder builder = chain.request().newBuilder()
                             .header("Accept", "application/json")
-                            .header("Accept-Language", "tr");
+                            .header("Accept-Language", LanguageManager.effectiveLocale().toLanguageTag());
                     String token = SessionManager.get().getToken();
                     if (token != null && !token.isEmpty()) {
                         builder.header("Authorization", "Bearer " + token);

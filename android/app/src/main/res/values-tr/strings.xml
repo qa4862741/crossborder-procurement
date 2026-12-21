@@ -219,6 +219,11 @@
     <string name="country">Ülke</string>
     <string name="language">Dil</string>
     <string name="language_note">English / Türkçe / 中文</string>
+    <string name="language_follow_system">Sistemi takip et</string>
+    <string name="language_follow_system_with">Sistemi takip et (%1$s)</string>
+    <string name="language_zh">中文</string>
+    <string name="language_en">English</string>
+    <string name="language_tr">Türkçe</string>
     <string name="logout">Çıkış yap</string>
     <string name="logout_confirm">Bu cihazdan çıkış yapılsın mı?</string>
     <string name="server">Sunucu</string>

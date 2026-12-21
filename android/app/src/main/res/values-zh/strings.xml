@@ -219,6 +219,11 @@
     <string name="country">国家</string>
     <string name="language">语言</string>
     <string name="language_note">英文 / 土耳其语 / 中文</string>
+    <string name="language_follow_system">跟随系统</string>
+    <string name="language_follow_system_with">跟随系统（%1$s）</string>
+    <string name="language_zh">中文</string>
+    <string name="language_en">English</string>
+    <string name="language_tr">Türkçe</string>
     <string name="logout">退出登录</string>
     <string name="logout_confirm">退出此设备？</string>
     <string name="server">服务器</string>
