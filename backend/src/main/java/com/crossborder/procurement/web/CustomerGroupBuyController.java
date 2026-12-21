@@ -2,6 +2,7 @@ package com.crossborder.procurement.web;
 
 import com.crossborder.procurement.common.PageResponse;
 import com.crossborder.procurement.domain.enums.GroupBuyStatus;
+import com.crossborder.procurement.domain.enums.GroupScope;
 import com.crossborder.procurement.security.AuthUser;
 import com.crossborder.procurement.security.CurrentUser;
 import com.crossborder.procurement.service.GroupBuyService;
@@ -30,9 +31,10 @@ public class CustomerGroupBuyController {
     @GetMapping
     public PageResponse<GroupDtos.Summary> list(
             @RequestParam(required = false) GroupBuyStatus status,
+            @RequestParam(required = false) GroupScope scope,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return groupBuyService.customerList(currentUser.requireCustomer(), status, page, size);
+        return groupBuyService.customerList(currentUser.requireCustomer(), status, scope, page, size);
     }
 
     @GetMapping("/{id}")

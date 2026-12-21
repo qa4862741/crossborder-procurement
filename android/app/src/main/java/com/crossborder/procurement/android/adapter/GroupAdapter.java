@@ -11,6 +11,7 @@ import com.crossborder.procurement.android.databinding.ItemGroupBinding;
 import com.crossborder.procurement.android.model.Models;
 import com.crossborder.procurement.android.util.Badge;
 import com.crossborder.procurement.android.util.Fmt;
+import com.crossborder.procurement.android.util.ScopeText;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +49,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.Holder> {
         Models.GroupSummary item = items.get(position);
         android.content.Context context = holder.itemView.getContext();
         holder.binding.titleText.setText(item.title);
+        holder.binding.scopeText.setText(ScopeText.groupLabel(context, item.scope));
         Badge.apply(context, holder.binding.statusText, item.status);
         holder.binding.priceText.setText(context.getString(R.string.unit_price) + "  "
                 + Fmt.money(item.priceAmount, item.currency) + " / " + item.unit);

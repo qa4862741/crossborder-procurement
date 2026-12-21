@@ -10,6 +10,7 @@ import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -20,6 +21,7 @@ import com.crossborder.procurement.android.data.ApiClient;
 import com.crossborder.procurement.android.databinding.FragmentGroupListBinding;
 import com.crossborder.procurement.android.model.Models;
 import com.crossborder.procurement.android.util.StatusText;
+import com.google.android.material.chip.Chip;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,10 +31,12 @@ public class GroupListFragment extends Fragment {
     private static final String[] STATUS_VALUES = {
             null, "RECRUITING", "CLOSED_PENDING_VERIFICATION", "FORMED", "FAILED", "CANCELLED"
     };
+    private static final String[] SCOPE_VALUES = {null, "DOMESTIC", "OVERSEAS"};
 
     private FragmentGroupListBinding binding;
     private GroupAdapter adapter;
     private String status;
+    private String scope;
     private boolean firstLoad = true;
 
     @Nullable
@@ -74,6 +78,43 @@ public class GroupListFragment extends Fragment {
             public void onNothingSelected(AdapterView<?> parent) {
             }
         });
+
+        String[] scopeLabels = {
+                getString(R.string.group_scope_all),
+                getString(R.string.group_scope_domestic),
+                getString(R.string.group_scope_overseas)
+        };
+        binding.scopeChips.removeAllViews();
+        for (int i = 0; i < SCOPE_VALUES.length; i++) {
+            Chip chip = new Chip(requireContext());
+            chip.setText(scopeLabels[i]);
+            chip.setCheckable(true);
+            chip.setChecked(i == 0);
+            chip.setId(View.generateViewId());
+            chip.setTag(i);
+            chip.setChipBackgroundColor(ContextCompat.getColorStateList(
+                    requireContext(), R.color.chip_bg));
+            chip.setTextColor(ContextCompat.getColorStateList(
+                    requireContext(), R.color.chip_text));
+            chip.setChipStrokeColorResource(R.color.line);
+            chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
+            chip.setChipCornerRadius(getResources().getDimension(R.dimen.radius_field));
+            chip.setCheckedIconVisible(false);
+            chip.setEnsureMinTouchTargetSize(true);
+            chip.setTextSize(12.5f);
+            binding.scopeChips.addView(chip);
+        }
+        binding.scopeChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                return;
+            }
+            Chip selected = group.findViewById(checkedIds.get(0));
+            if (selected == null || !(selected.getTag() instanceof Integer)) {
+                return;
+            }
+            scope = SCOPE_VALUES[(Integer) selected.getTag()];
+            load(false);
+        });
     }
 
     @Override
@@ -89,7 +130,7 @@ public class GroupListFragment extends Fragment {
         if (!fromPull) {
             binding.progress.setVisibility(View.VISIBLE);
         }
-        ApiClient.api().groupBuys(status, 0, 50)
+        ApiClient.api().groupBuys(status, scope, 0, 50)
                 .enqueue(new ApiCallback<Models.Page<Models.GroupSummary>>(requireContext()) {
                     @Override
                     public void onSuccess(Models.Page<Models.GroupSummary> data) {

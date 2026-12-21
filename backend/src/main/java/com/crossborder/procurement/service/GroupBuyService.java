@@ -16,6 +16,7 @@ import com.crossborder.procurement.domain.enums.FollowUpSource;
 import com.crossborder.procurement.domain.enums.FollowUpStage;
 import com.crossborder.procurement.domain.enums.GroupBuyStatus;
 import com.crossborder.procurement.domain.enums.GroupResult;
+import com.crossborder.procurement.domain.enums.GroupScope;
 import com.crossborder.procurement.domain.enums.NotificationType;
 import com.crossborder.procurement.domain.enums.ParticipationStatus;
 import com.crossborder.procurement.domain.enums.QuoteStatus;
@@ -76,11 +77,14 @@ public class GroupBuyService {
     private final Clock clock;
 
     @Transactional(readOnly = true)
-    public PageResponse<GroupDtos.Summary> customerList(AuthUser user, GroupBuyStatus status, int page, int size) {
+    public PageResponse<GroupDtos.Summary> customerList(AuthUser user, GroupBuyStatus status, GroupScope scope,
+                                                        int page, int size) {
         PageRequest pageable = PageRequest.of(Math.max(page, 0), clamp(size));
         List<GroupBuyStatus> statuses = status != null && CUSTOMER_VISIBLE.contains(status)
                 ? List.of(status) : CUSTOMER_VISIBLE;
-        Page<GroupBuy> result = groupRepository.findByStatusInOrderByIdDesc(statuses, pageable);
+        Page<GroupBuy> result = scope == null
+                ? groupRepository.findByStatusInOrderByIdDesc(statuses, pageable)
+                : groupRepository.findByStatusInAndScopeOrderByIdDesc(statuses, scope, pageable);
         return PageResponse.of(result.map(group -> assembler.summary(group, user)));
     }
 
@@ -90,9 +94,10 @@ public class GroupBuyService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<GroupDtos.Summary> adminList(GroupBuyStatus status, String q, int page, int size) {
+    public PageResponse<GroupDtos.Summary> adminList(GroupBuyStatus status, String q, GroupScope scope,
+                                                     int page, int size) {
         PageRequest pageable = PageRequest.of(Math.max(page, 0), clamp(size));
-        Page<GroupBuy> result = groupRepository.search(status, blankToNull(q), pageable);
+        Page<GroupBuy> result = groupRepository.search(status, scope, blankToNull(q), pageable);
         return PageResponse.of(result.map(group -> assembler.summary(group, null)));
     }
 
@@ -634,6 +639,17 @@ public class GroupBuyService {
                 || group.getMinParticipantQty().remainder(group.getStepQty()).compareTo(BigDecimal.ZERO) != 0) {
             throw ApiException.unprocessable("GROUP_STEP_MISMATCH", "MOQ 和最小参与量必须是步长的整数倍");
         }
+        GroupScope scope = group.getScope() == null ? GroupScope.OVERSEAS : group.getScope();
+        if (scope == GroupScope.DOMESTIC) {
+            if (!"CN".equalsIgnoreCase(group.getDestinationCountry())
+                    || group.getShippingFee() == null
+                    || group.getShippingFee().compareTo(BigDecimal.ZERO) != 0) {
+                throw ApiException.unprocessable("GROUP_DOMESTIC_TERMS_INVALID",
+                        "国内拼单目的国必须为中国（CN）且免邮费");
+            }
+        } else if (group.getDestinationCountry() == null || group.getDestinationCountry().isBlank()) {
+            throw ApiException.unprocessable("GROUP_DESTINATION_REQUIRED", "请填写目的国");
+        }
     }
 
     private void apply(GroupBuy group, GroupDtos.SaveRequest request) {
@@ -649,8 +665,28 @@ public class GroupBuyService {
         group.setPriceAmount(request.priceAmount().setScale(4, RoundingMode.HALF_UP));
         group.setCurrency(request.currency().trim().toUpperCase());
         group.setPriceTerms(request.priceTerms());
-        group.setDestinationCountry(request.destinationCountry());
-        group.setDestinationDetail(request.destinationDetail());
+        GroupScope scope = request.scope() == null ? GroupScope.OVERSEAS : request.scope();
+        group.setScope(scope);
+        if (scope == GroupScope.DOMESTIC) {
+            // Domestic (China) group buys always deliver inside China and never charge shipping.
+            group.setDestinationCountry("CN");
+            group.setDestinationDetail(null);
+            group.setShippingFee(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+        } else {
+            String destinationCountry = request.destinationCountry() == null
+                    ? null : request.destinationCountry().trim();
+            if (destinationCountry == null || destinationCountry.isEmpty()) {
+                throw ApiException.badRequest("DESTINATION_REQUIRED", "请填写目的国");
+            }
+            BigDecimal shippingFee = request.shippingFee() == null
+                    ? BigDecimal.ZERO : request.shippingFee();
+            if (shippingFee.compareTo(BigDecimal.ZERO) < 0) {
+                throw ApiException.badRequest("SHIPPING_FEE_INVALID", "邮费不能为负数");
+            }
+            group.setDestinationCountry(destinationCountry);
+            group.setDestinationDetail(request.destinationDetail());
+            group.setShippingFee(shippingFee.setScale(2, RoundingMode.HALF_UP));
+        }
         group.setDeadlineAt(request.deadlineAt());
         group.setDeadlineTimezone(request.deadlineTimezone());
         group.setExitRule(request.exitRule());

@@ -1,6 +1,7 @@
 package com.crossborder.procurement.domain;
 
 import com.crossborder.procurement.domain.enums.GroupBuyStatus;
+import com.crossborder.procurement.domain.enums.GroupScope;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -30,6 +31,13 @@ public class GroupBuy extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 28)
     private GroupBuyStatus status = GroupBuyStatus.DRAFT;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private GroupScope scope = GroupScope.OVERSEAS;
+
+    @Column(name = "shipping_fee", nullable = false, precision = 18, scale = 2)
+    private BigDecimal shippingFee = BigDecimal.ZERO;
 
     @Column(name = "sku_code", length = 64)
     private String skuCode;

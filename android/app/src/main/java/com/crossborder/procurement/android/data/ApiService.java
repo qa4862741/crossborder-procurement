@@ -88,6 +88,7 @@ public interface ApiService {
 
     @GET("api/customer/group-buys")
     Call<Models.Page<Models.GroupSummary>> groupBuys(@Query("status") String status,
+                                                     @Query("scope") String scope,
                                                      @Query("page") int page,
                                                      @Query("size") int size);
 

@@ -8,6 +8,7 @@ import com.crossborder.procurement.domain.GroupParticipation;
 import com.crossborder.procurement.domain.enums.FollowUpSource;
 import com.crossborder.procurement.domain.enums.GroupBuyStatus;
 import com.crossborder.procurement.domain.enums.GroupResult;
+import com.crossborder.procurement.domain.enums.GroupScope;
 import com.crossborder.procurement.domain.enums.ParticipationStatus;
 import com.crossborder.procurement.repo.CustomerRepository;
 import com.crossborder.procurement.repo.DemandRepository;
@@ -54,7 +55,7 @@ public class GroupAssembler {
                 group.getCurrency(), imageUrl,
                 mine == null ? null : remainingQuantity(mine),
                 mine == null ? null : mine.getStatus().name(),
-                group.isProcurementPaused(), group.getResult());
+                group.isProcurementPaused(), group.getResult(), scope(group), shippingFee(group));
     }
 
     public GroupDtos.Detail detail(GroupBuy group, AuthUser viewer) {
@@ -87,7 +88,18 @@ public class GroupAssembler {
                 mine == null ? null : mine.getId(),
                 mine == null || mine.getRowVersion() == null ? null : mine.getRowVersion().intValue(),
                 mine == null ? null : mine.getDemandId(),
-                participants, allowedActions(group, mine, viewer));
+                participants, allowedActions(group, mine, viewer), scope(group), shippingFee(group));
+    }
+
+    private String scope(GroupBuy group) {
+        return (group.getScope() == null ? GroupScope.OVERSEAS : group.getScope()).name();
+    }
+
+    private java.math.BigDecimal shippingFee(GroupBuy group) {
+        if ((group.getScope() == null ? GroupScope.OVERSEAS : group.getScope()) == GroupScope.DOMESTIC) {
+            return java.math.BigDecimal.ZERO;
+        }
+        return group.getShippingFee() == null ? java.math.BigDecimal.ZERO : group.getShippingFee();
     }
 
     private List<GroupDtos.ParticipantView> participants(Long groupId) {

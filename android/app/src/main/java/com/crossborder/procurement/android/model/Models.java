@@ -273,6 +273,8 @@ public final class Models {
         public String myStatus;
         public Boolean procurementPaused;
         public String result;
+        public String scope;
+        public BigDecimal shippingFee;
     }
 
     public static class GroupDetail {
@@ -319,6 +321,8 @@ public final class Models {
         public Long myDemandId;
         public List<Participant> participants;
         public List<String> allowedActions;
+        public String scope;
+        public BigDecimal shippingFee;
     }
 
     public static class Participant {

@@ -2,6 +2,7 @@ package com.crossborder.procurement.repo;
 
 import com.crossborder.procurement.domain.GroupBuy;
 import com.crossborder.procurement.domain.enums.GroupBuyStatus;
+import com.crossborder.procurement.domain.enums.GroupScope;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +20,9 @@ public interface GroupBuyRepository extends JpaRepository<GroupBuy, Long> {
 
     Page<GroupBuy> findByStatusInOrderByIdDesc(Collection<GroupBuyStatus> statuses, Pageable pageable);
 
+    Page<GroupBuy> findByStatusInAndScopeOrderByIdDesc(Collection<GroupBuyStatus> statuses, GroupScope scope,
+                                                       Pageable pageable);
+
     Page<GroupBuy> findByStatusInAndTitleContainingIgnoreCaseOrderByIdDesc(
             Collection<GroupBuyStatus> statuses, String title, Pageable pageable);
 
@@ -33,9 +37,11 @@ public interface GroupBuyRepository extends JpaRepository<GroupBuy, Long> {
     @Query("""
             select g from GroupBuy g
             where (:status is null or g.status = :status)
+              and (:scope is null or g.scope = :scope)
               and (:q is null or lower(g.title) like lower(concat('%', :q, '%'))
                    or lower(g.groupNo) like lower(concat('%', :q, '%')))
             order by g.id desc
             """)
-    Page<GroupBuy> search(@Param("status") GroupBuyStatus status, @Param("q") String q, Pageable pageable);
+    Page<GroupBuy> search(@Param("status") GroupBuyStatus status, @Param("scope") GroupScope scope,
+                          @Param("q") String q, Pageable pageable);
 }

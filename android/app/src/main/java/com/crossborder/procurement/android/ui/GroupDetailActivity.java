@@ -62,8 +62,11 @@ public class GroupDetailActivity extends AppCompatActivity {
     }
 
     private void render(Models.GroupDetail data) {
+        boolean domestic = com.crossborder.procurement.android.util.ScopeText.isDomestic(data.scope);
         Badge.apply(this, binding.statusText, data.status);
         binding.groupNoText.setText(data.groupNo);
+        binding.scopeText.setText(domestic
+                ? R.string.group_scope_domestic_free_shipping : R.string.group_scope_overseas_group);
         binding.titleText.setText(data.title);
         binding.specText.setText(data.spec == null ? "" : data.spec);
         binding.priceText.setText(getString(R.string.price_per_unit,
@@ -85,7 +88,7 @@ public class GroupDetailActivity extends AppCompatActivity {
         binding.myStatusText.setText(data.myStatus == null
                 ? getString(R.string.not_joined) : com.crossborder.procurement.android.util.StatusText.of(this, data.myStatus));
 
-        binding.termsText.setText(buildTerms(data));
+        binding.termsText.setText(buildTerms(data, domestic));
 
         boolean recruiting = "RECRUITING".equals(data.status);
         Instant deadline = Fmt.parse(data.deadlineAt);
@@ -136,7 +139,7 @@ public class GroupDetailActivity extends AppCompatActivity {
         binding.statusNote.setVisibility(View.VISIBLE);
     }
 
-    private String buildTerms(Models.GroupDetail data) {
+    private String buildTerms(Models.GroupDetail data, boolean domestic) {
         StringBuilder builder = new StringBuilder();
         builder.append(getString(R.string.group_moq)).append(": ").append(Fmt.quantity(data.moq, data.unit))
                 .append("\n").append(getString(R.string.min_participant_qty)).append(": ")
@@ -146,6 +149,29 @@ public class GroupDetailActivity extends AppCompatActivity {
                 .append("\n").append(getString(R.string.deadline)).append(": ")
                 .append(Fmt.date(data.deadlineAt, data.deadlineTimezone)).append(" (")
                 .append(data.deadlineTimezone).append(")");
+        if (domestic) {
+            // Domestic (China) group buys never show an international destination or shipping fee.
+            builder.append("\n\n").append(getString(R.string.shipping_fee)).append(": ")
+                    .append(getString(R.string.group_free_shipping));
+        } else {
+            StringBuilder destination = new StringBuilder();
+            if (data.destinationCountry != null && !data.destinationCountry.trim().isEmpty()) {
+                destination.append(data.destinationCountry.trim());
+            }
+            if (data.destinationDetail != null && !data.destinationDetail.trim().isEmpty()) {
+                if (destination.length() > 0) {
+                    destination.append(" / ");
+                }
+                destination.append(data.destinationDetail.trim());
+            }
+            if (destination.length() > 0) {
+                builder.append("\n\n").append(getString(R.string.destination)).append(": ")
+                        .append(destination);
+            }
+            builder.append("\n\n").append(getString(R.string.shipping_fee)).append(": ")
+                    .append(Fmt.money(data.shippingFee == null ? BigDecimal.ZERO : data.shippingFee,
+                            data.currency));
+        }
         if (data.priceTerms != null) {
             builder.append("\n\n").append(getString(R.string.price_terms)).append(": ").append(data.priceTerms);
         }
