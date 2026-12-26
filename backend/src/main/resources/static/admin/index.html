@@ -4,21 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>锐采 RiPick · 运营后台</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/admin/styles.css">
 </head>
 <body>
 <div id="login-screen" class="login-screen">
+    <div class="lang-switch lang-switch-login" id="login-lang-switch" role="group" aria-label="语言" data-i18n-aria="lang.label">
+        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+        <button type="button" class="lang-btn" data-lang="tr" aria-pressed="false">Türkçe</button>
+    </div>
     <div class="login-card">
         <div class="brand-mark">RP</div>
-        <h1>锐采 RiPick</h1>
-        <p class="muted">跨境代采询报价与拼单平台 · 运营后台</p>
+        <h1 data-i18n="brand.name">锐采 RiPick</h1>
+        <p class="muted" data-i18n="login.tagline">跨境代采询报价与拼单平台 · 运营后台</p>
         <form id="login-form">
-            <label>登录名<input name="username" autocomplete="username" required placeholder="operator"></label>
-            <label>密码<input name="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
-            <button class="btn primary block" type="submit">登录</button>
+            <label><span data-i18n="login.username">登录名</span><input name="username" autocomplete="username" required placeholder="operator"></label>
+            <label><span data-i18n="login.password">密码</span><input name="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+            <button class="btn primary block" type="submit" data-i18n="login.submit">登录</button>
             <div id="login-error" class="error-text"></div>
         </form>
-        <div class="demo-hint">演示账号：operator / operator123 · admin / admin123</div>
+        <div class="demo-hint" data-i18n="login.demoHint">演示账号：operator / operator123 · admin / admin123</div>
     </div>
 </div>
 
@@ -26,36 +32,41 @@
     <aside class="sidebar">
         <div class="brand">
             <div class="brand-mark small">RP</div>
-            <div><b>锐采 RiPick</b><span>运营工作台</span></div>
+            <div><b data-i18n="brand.name">锐采 RiPick</b><span data-i18n="brand.sub">运营工作台</span></div>
         </div>
         <nav id="nav">
-            <a href="#/workbench" data-route="workbench"><i>◧</i>工作台</a>
-            <a href="#/demands" data-route="demands"><i>▤</i>采购需求</a>
-            <a href="#/products" data-route="products"><i>▦</i>商品管理</a>
-            <a href="#/group-buys" data-route="group-buys"><i>◫</i>拼单管理</a>
-            <a href="#/follow-ups" data-route="follow-ups"><i>➜</i>采购跟进</a>
-            <a href="#/exceptions" data-route="exceptions"><i>!</i>异常与取消</a>
-            <div class="nav-sep">基础数据</div>
-            <a href="#/customers" data-route="customers"><i>◉</i>客户主体</a>
-            <a href="#/users" data-route="users"><i>◎</i>账号权限</a>
-            <a href="#/metrics" data-route="metrics"><i>◔</i>试点指标</a>
-            <a href="#/audit" data-route="audit"><i>≡</i>审计日志</a>
-            <a href="#/settings" data-route="settings"><i>⚙</i>系统设置</a>
+            <a href="#/workbench" data-route="workbench"><i>◧</i><span data-i18n="nav.workbench">工作台</span></a>
+            <a href="#/demands" data-route="demands"><i>▤</i><span data-i18n="nav.demands">采购需求</span></a>
+            <a href="#/products" data-route="products"><i>▦</i><span data-i18n="nav.products">商品管理</span></a>
+            <a href="#/group-buys" data-route="group-buys"><i>◫</i><span data-i18n="nav.groupBuys">拼单管理</span></a>
+            <a href="#/follow-ups" data-route="follow-ups"><i>➜</i><span data-i18n="nav.followUps">采购跟进</span></a>
+            <a href="#/exceptions" data-route="exceptions"><i>!</i><span data-i18n="nav.exceptions">异常与取消</span></a>
+            <div class="nav-sep" data-i18n="nav.sectionBaseData">基础数据</div>
+            <a href="#/customers" data-route="customers"><i>◉</i><span data-i18n="nav.customers">客户主体</span></a>
+            <a href="#/users" data-route="users"><i>◎</i><span data-i18n="nav.users">账号权限</span></a>
+            <a href="#/metrics" data-route="metrics"><i>◔</i><span data-i18n="nav.metrics">试点指标</span></a>
+            <a href="#/audit" data-route="audit"><i>≡</i><span data-i18n="nav.audit">审计日志</span></a>
+            <a href="#/settings" data-route="settings"><i>⚙</i><span data-i18n="nav.settings">系统设置</span></a>
         </nav>
         <div class="sidebar-foot">
             <div id="current-user" class="current-user"></div>
-            <button class="btn ghost small" onclick="App.logout()">退出登录</button>
+            <button class="btn ghost small" onclick="App.logout()" data-i18n="sidebar.logout">退出登录</button>
         </div>
     </aside>
     <main class="main">
         <header class="topbar">
-            <div>
-                <h1 id="page-title">工作台</h1>
+            <div class="topbar-title">
+                <h1 id="page-title" data-i18n="page.workbench.title">工作台</h1>
                 <p id="page-subtitle" class="muted"></p>
             </div>
             <div class="top-actions">
-                <span id="storage-note" class="pill">数据实时</span>
-                <button class="btn ghost" onclick="App.refresh()">刷新</button>
+                <div class="lang-switch" id="app-lang-switch" role="group" aria-label="语言" data-i18n-aria="lang.label">
+                    <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+                    <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+                    <button type="button" class="lang-btn" data-lang="tr" aria-pressed="false">Türkçe</button>
+                </div>
+                <span id="storage-note" class="pill" data-i18n="topbar.live">数据实时</span>
+                <button class="btn ghost" onclick="App.refresh()" data-i18n="topbar.refresh">刷新</button>
             </div>
         </header>
         <section id="view" class="view"></section>
@@ -64,6 +75,7 @@
 
 <div id="modal-root"></div>
 <div id="toast" class="toast"></div>
+<script src="/admin/i18n.js"></script>
 <script src="/admin/app.js"></script>
 </body>
 </html>
