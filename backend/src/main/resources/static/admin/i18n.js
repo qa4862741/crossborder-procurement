@@ -27,7 +27,7 @@
             'sidebar.logout': "退出登录",
             'topbar.live': "数据实时",
             'topbar.refresh': "刷新",
-            'lang.label': "语言",
+            'lang.label': "Language",
 
             'common.loading': "加载中…",
             'common.empty': "暂无",
@@ -1479,7 +1479,7 @@
             'sidebar.logout': "Çıkış yap",
             'topbar.live': "Canlı veri",
             'topbar.refresh': "Yenile",
-            'lang.label': "Dil",
+            'lang.label': "Language",
 
             'common.loading': "Yükleniyor…",
             'common.empty': "Kayıt yok",
@@ -2185,7 +2185,7 @@
 
     window.AdminI18n = {
         languages: ['zh', 'en', 'tr'],
-        nativeNames: { zh: '中文', en: 'English', tr: 'Türkçe' },
+        nativeNames: { zh: 'Chinese', en: 'English', tr: 'Turkish' },
         htmlLang: { zh: 'zh-CN', en: 'en', tr: 'tr' },
         locale: { zh: 'zh-CN', en: 'en-US', tr: 'tr-TR' },
         messages: messages
