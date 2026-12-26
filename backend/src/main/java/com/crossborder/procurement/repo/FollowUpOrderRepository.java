@@ -29,7 +29,7 @@ public interface FollowUpOrderRepository extends JpaRepository<FollowUpOrder, Lo
     @Query("""
             select f from FollowUpOrder f
             where (:stage is null or f.stage = :stage)
-              and (:q is null or lower(f.orderNo) like lower(concat('%', :q, '%')))
+              and (:q is null or lower(f.orderNo) like lower(concat('%', cast(:q as string), '%')))
             order by f.id desc
             """)
     Page<FollowUpOrder> search(@Param("stage") FollowUpStage stage, @Param("q") String q, Pageable pageable);

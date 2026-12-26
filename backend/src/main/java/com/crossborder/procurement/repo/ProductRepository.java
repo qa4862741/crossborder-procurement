@@ -20,10 +20,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             where (:status is null or p.status = :status)
               and (:category is null or p.category = :category)
               and (:q is null
-                   or lower(p.name) like lower(concat('%', :q, '%'))
-                   or lower(p.brand) like lower(concat('%', :q, '%'))
-                   or lower(p.sku) like lower(concat('%', :q, '%'))
-                   or lower(p.category) like lower(concat('%', :q, '%')))
+                   or lower(p.name) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(p.brand) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(p.sku) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(p.category) like lower(concat('%', cast(:q as string), '%')))
             order by p.publishedAt desc, p.id desc
             """)
     Page<Product> search(@Param("status") ProductStatus status,

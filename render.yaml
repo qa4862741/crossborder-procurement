@@ -1,0 +1,47 @@
+# Render Blueprint for the RiPick backend: free, no credit card.
+#
+# Architecture: Render Free Web Service (Docker, 512 MB, sleeps after 15 idle
+# minutes) + Neon Free PostgreSQL (1 GB, no card). Attachments are stored in
+# Neon too (STORAGE_MODE=db) because the Render instance disk is ephemeral.
+# Full steps: docs/18-无卡免费云部署（Render+Neon）.md
+#
+# Fill in the Neon connection string in the Render "Blueprint" form (the
+# sync:false field shows an input / blue button). Use the DIRECT (non-pooler)
+# Neon connection string in this form:
+#   postgres://<user>:<password>@<host>/<database>?sslmode=require
+# Never commit real passwords or secrets to this file.
+services:
+  - type: web
+    name: ripick-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: STORAGE_MODE
+        value: db
+      - key: DEMO_DATA
+        value: "true"
+      # Render generates a random 256-bit secret on first sync and keeps it
+      # stable across re-deploys, so JWTs stay valid until the service is
+      # recreated from scratch.
+      - key: JWT_SECRET
+        generateValue: true
+      # Neon connection string, e.g.
+      # postgres://neondb_owner:<password>@ep-xxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+      # sync: false means "ask in the Render dashboard / Blueprint form" and
+      # never stores the value in git.
+      - key: DATABASE_URL
+        sync: false
+      # Optional tuning (the Docker image already defaults to these values):
+      # - key: JAVA_OPTS
+      #   value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"
+      # - key: DB_POOL_SIZE
+      #   value: "5"
+      # - key: DB_SSLMODE
+      #   value: require

@@ -35,7 +35,7 @@ public interface DemandRepository extends JpaRepository<Demand, Long> {
     @Query("""
             select d from Demand d
             where (:status is null or d.status = :status)
-              and (:q is null or lower(d.demandNo) like lower(concat('%', :q, '%')))
+              and (:q is null or lower(d.demandNo) like lower(concat('%', cast(:q as string), '%')))
             order by d.id desc
             """)
     Page<Demand> search(@Param("status") DemandStatus status, @Param("q") String q, Pageable pageable);

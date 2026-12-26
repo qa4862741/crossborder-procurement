@@ -11,6 +11,7 @@ public class AppProperties {
 
     private Jwt jwt = new Jwt();
     private Upload upload = new Upload();
+    private Storage storage = new Storage();
     private Demo demo = new Demo();
 
     @Getter
@@ -26,6 +27,13 @@ public class AppProperties {
         private String dir = "./storage";
         private long maxSizeBytes = 10 * 1024 * 1024;
         private int maxFiles = 9;
+    }
+
+    @Getter
+    @Setter
+    public static class Storage {
+        /** {@code file}: local directory (h2/mysql default); {@code db}: PostgreSQL attachment_blob. */
+        private String mode = "file";
     }
 
     @Getter

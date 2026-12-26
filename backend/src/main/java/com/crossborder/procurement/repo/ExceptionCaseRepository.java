@@ -23,7 +23,7 @@ public interface ExceptionCaseRepository extends JpaRepository<ExceptionCase, Lo
             select e from ExceptionCase e
             where (:status is null or e.status = :status)
               and (:type is null or e.type = :type)
-              and (:q is null or lower(e.caseNo) like lower(concat('%', :q, '%')))
+              and (:q is null or lower(e.caseNo) like lower(concat('%', cast(:q as string), '%')))
             order by e.id desc
             """)
     Page<ExceptionCase> search(@Param("status") ExceptionStatus status,

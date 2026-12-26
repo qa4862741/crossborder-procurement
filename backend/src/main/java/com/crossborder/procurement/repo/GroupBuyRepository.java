@@ -38,8 +38,8 @@ public interface GroupBuyRepository extends JpaRepository<GroupBuy, Long> {
             select g from GroupBuy g
             where (:status is null or g.status = :status)
               and (:scope is null or g.scope = :scope)
-              and (:q is null or lower(g.title) like lower(concat('%', :q, '%'))
-                   or lower(g.groupNo) like lower(concat('%', :q, '%')))
+              and (:q is null or lower(g.title) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(g.groupNo) like lower(concat('%', cast(:q as string), '%')))
             order by g.id desc
             """)
     Page<GroupBuy> search(@Param("status") GroupBuyStatus status, @Param("scope") GroupScope scope,

@@ -17,10 +17,9 @@ import com.crossborder.procurement.repo.ProductRepository;
 import com.crossborder.procurement.repo.QuoteRepository;
 import com.crossborder.procurement.repo.QuoteShippingStandardRepository;
 import com.crossborder.procurement.security.AuthUser;
-import jakarta.annotation.PostConstruct;
+import com.crossborder.procurement.service.storage.AttachmentBlobStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,8 +27,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -46,6 +43,7 @@ import java.util.zip.ZipInputStream;
 public class AttachmentService {
 
     private final AppProperties properties;
+    private final AttachmentBlobStore blobStore;
     private final AttachmentRepository attachmentRepository;
     private final DemandRepository demandRepository;
     private final QuoteRepository quoteRepository;
@@ -54,19 +52,6 @@ public class AttachmentService {
     private final GroupBuyRepository groupBuyRepository;
     private final ProductRepository productRepository;
     private final QuoteShippingStandardRepository quoteShippingStandardRepository;
-
-    private Path root;
-
-    @PostConstruct
-    void initialize() {
-        try {
-            root = Path.of(properties.getUpload().getDir()).toAbsolutePath().normalize();
-            Files.createDirectories(root);
-            log.info("Attachment storage directory: {}", root);
-        } catch (IOException ex) {
-            throw new IllegalStateException("无法创建附件存储目录: " + properties.getUpload().getDir(), ex);
-        }
-    }
 
     @Transactional
     public Attachment upload(MultipartFile file, AuthUser user) {
@@ -90,15 +75,6 @@ public class AttachmentService {
         }
         String original = sanitizeName(file.getOriginalFilename());
         String storedName = UUID.randomUUID().toString().replace("-", "") + type.extension();
-        Path target = root.resolve(storedName).normalize();
-        if (!target.startsWith(root)) {
-            throw ApiException.badRequest("FILE_PATH_INVALID", "非法文件名");
-        }
-        try {
-            Files.write(target, bytes);
-        } catch (IOException ex) {
-            throw new IllegalStateException("保存附件失败", ex);
-        }
         Attachment attachment = new Attachment();
         attachment.setOwnerType(AttachmentOwnerType.TEMP);
         attachment.setOwnerId(0L);
@@ -108,16 +84,24 @@ public class AttachmentService {
         attachment.setSizeBytes(bytes.length);
         attachment.setSha256(sha256(bytes));
         attachment.setUploadedBy(user.id());
+        return saveWithBytes(attachment, bytes);
+    }
+
+    /**
+     * Persists the metadata row first (so the attachment id exists for the
+     * {@code attachment_blob} foreign key), then stores the bytes through the
+     * configured backend. A backend failure rolls back the row and cleans up
+     * any partially written file/blob.
+     */
+    private Attachment saveWithBytes(Attachment attachment, byte[] bytes) {
+        Attachment saved = attachmentRepository.save(attachment);
         try {
-            return attachmentRepository.save(attachment);
+            blobStore.store(saved, bytes);
         } catch (RuntimeException ex) {
-            try {
-                Files.deleteIfExists(target);
-            } catch (IOException ignored) {
-                // best effort cleanup
-            }
+            blobStore.delete(saved);
             throw ex;
         }
+        return saved;
     }
 
     /**
@@ -132,12 +116,6 @@ public class AttachmentService {
             throw ApiException.badRequest("FILE_TYPE_NOT_ALLOWED", "演示图片格式不支持");
         }
         String storedName = UUID.randomUUID().toString().replace("-", "") + type.extension();
-        Path target = root.resolve(storedName).normalize();
-        try {
-            Files.write(target, bytes);
-        } catch (IOException ex) {
-            throw new IllegalStateException("保存演示图片失败", ex);
-        }
         Attachment attachment = new Attachment();
         attachment.setOwnerType(AttachmentOwnerType.PRODUCT);
         attachment.setOwnerId(productId);
@@ -147,7 +125,7 @@ public class AttachmentService {
         attachment.setSizeBytes(bytes.length);
         attachment.setSha256(sha256(bytes));
         attachment.setUploadedBy(uploadedBy);
-        return attachmentRepository.save(attachment);
+        return saveWithBytes(attachment, bytes);
     }
 
     @Transactional
@@ -271,11 +249,12 @@ public class AttachmentService {
 
     public Resource open(Long id, AuthUser user) {
         Attachment attachment = requireAuthorized(id, user);
-        Path path = root.resolve(attachment.getStoredName()).normalize();
-        if (!path.startsWith(root) || !Files.exists(path)) {
-            throw ApiException.notFound("附件文件不存在");
-        }
-        return new FileSystemResource(path);
+        return blobStore.open(attachment);
+    }
+
+    /** {@code file} or {@code db}; exposed for diagnostics/tests. */
+    public String storageMode() {
+        return blobStore.mode();
     }
 
     public Attachment requireById(Long id) {

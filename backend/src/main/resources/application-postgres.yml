@@ -1,0 +1,43 @@
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  # The JDBC URL / username / password are resolved in PostgresDataSourceConfig from
+  # DATABASE_URL (postgres://user:pass@host:port/db?sslmode=require) or from
+  # DB_HOST / DB_PORT / DB_NAME / DB_USER / DB_PASSWORD / DB_SSLMODE.
+  # TLS is on by default (sslmode=require), which Neon requires.
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  h2:
+    console:
+      enabled: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration-postgres
+    baseline-on-migrate: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        # Store java.time.Instant as TIMESTAMP(6) (UTC) so the schema matches the
+        # Flyway migrations and the H2/MySQL behaviour.
+        type:
+          preferred_instant_jdbc_type: TIMESTAMP
+
+app:
+  storage:
+    # Render free instances have an ephemeral disk, so PostgreSQL is the default
+    # attachment store under the postgres profile. STORAGE_MODE=file still works.
+    mode: ${STORAGE_MODE:db}
+  demo:
+    enabled: ${DEMO_DATA:false}
+
+logging:
+  level:
+    # hibernate.type.preferred_instant_jdbc_type is an incubating setting and
+    # Hibernate logs the notice repeatedly while building metadata; keep Render
+    # logs readable (the setting itself is intentional, see spring.jpa above).
+    org.hibernate.orm.incubating: ERROR
